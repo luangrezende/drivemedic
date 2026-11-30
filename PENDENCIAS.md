@@ -2,6 +2,17 @@
 
 ## Abertas
 
+### PEND-018 — Actions de CI/release em Node 20 e sem SHA fixo
+- Prioridade: P3
+- Categoria: geral
+- Data: 2026-11-30
+- Local: .github/workflows/release.yml, .github/workflows/ci.yml
+- Problema: actions/checkout@v4 e actions/setup-dotnet@v4 usam Node 20 (descontinuado, forçado para Node 24) e estão por tag, não por SHA
+- Impacto: não avaliado
+- Evidência: Anotação no run 46523868009 (Release v2.5.0)
+- Solução sugerida: a definir
+- Origem: release 2.5.0
+
 ## Resolvidas
 
 ### PEND-017 — Espaço: percentuais com cores sem significado e barras sempre vermelhas
