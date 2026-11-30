@@ -5,6 +5,7 @@ using DriveMedic.Core.Disks;
 using DriveMedic.Core.Localization;
 using DriveMedic.Core.Monitoring;
 using DriveMedic.Core.Tweaks;
+using DriveMedic.Core.Updates;
 using DriveMedic.Desktop.ViewModels;
 
 namespace DriveMedic.Tests;
@@ -115,6 +116,17 @@ internal static class DemoData
         var weather = catalog.Single(a => a.Id == "weather");
         vm.Apps.Show(installed, [new RemovedApp(weather.Id, weather.Name, ["Microsoft.BingWeather_8wekyb3d8bbwe"], new DateTime(2026, 11, 28, 15, 0, 0, DateTimeKind.Utc))]);
     }
+
+    /// <summary>The Updates page: a few everyday programs with a newer version in winget.</summary>
+    public static IReadOnlyList<AppUpdate> Updates() =>
+    [
+        new("Mozilla Firefox (x64 en-US)", "Mozilla.Firefox", "131.0", "132.0.1", "winget"),
+        new("Notepad++ (64-bit x64)", "Notepad++.Notepad++", "8.6.9", "8.7.1", "winget"),
+        new("VLC media player", "VideoLAN.VLC", "3.0.20", "3.0.21", "winget"),
+        new("Zoom Workplace", "Zoom.Zoom", "6.1.0", "6.2.5", "winget"),
+        new("PowerToys (Preview) x64", "Microsoft.PowerToys", "0.85.1", "0.86.0", "winget"),
+        new("App Installer", "Microsoft.AppInstaller", "1.23.1911.0", "1.24.25200.0", "winget"),
+    ];
 
     /// <summary>What the Diagnostics page shows on a PC with a few real-world troubles (sample events, localized by the rules).</summary>
     public static DiagnosticReport Diagnostics()

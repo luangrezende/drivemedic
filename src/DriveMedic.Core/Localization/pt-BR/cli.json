@@ -119,5 +119,11 @@
   "      watches processor, memory and disk and records spikes with the program behind them": "      observa processador, memória e disco e registra os picos com o programa responsável",
   "  dmedic apps [--remove ids | --suggested]": "  dmedic apps [--remove ids | --suggested]",
   "      preinstalled apps you may not need; without options, lists the ones on this PC": "      apps pré-instalados que talvez você não use; sem opções, lista os que estão neste PC",
-  "not on this PC": "não existe neste PC"
+  "not on this PC": "não existe neste PC",
+  "      programs with a newer version in winget; without options, lists them": "      programas com versão nova no winget; sem opções, lista",
+  "  dmedic updates [--update ids | --all]": "  dmedic updates [--update ids | --all]",
+  "Everything up to date.": "Tudo atualizado.",
+  "None of these programs has an update. Run \"dmedic updates\" to see the ids.": "Nenhum desses programas tem atualização. Rode \"dmedic updates\" para ver os ids.",
+  "Update with --update id1,id2 or --all.": "Atualize com --update id1,id2 ou --all.",
+  "{0}: updated to {1}": "{0}: atualizado para {1}"
 }

@@ -2,6 +2,7 @@ using Avalonia;
 using DriveMedic.Core;
 using DriveMedic.Core.Disks;
 using DriveMedic.Core.Scanning;
+using DriveMedic.Desktop.ViewModels;
 
 namespace DriveMedic.Desktop;
 
@@ -15,12 +16,26 @@ internal static class Program
         {
             return CheckHealthAsync().GetAwaiter().GetResult();
         }
-        using var instance = new Mutex(true, @"Local\DriveMedic.Desktop", out var first);
-        if (!first)
+        // The elevated copy waits for the one that started it to close; a second normal start just exits.
+        var elevated = args.Contains(AdminRelaunch.Argument, StringComparer.OrdinalIgnoreCase);
+        using var instance = SingleInstance.Acquire(SingleInstance.Name, elevated ? TimeSpan.FromSeconds(30) : TimeSpan.Zero);
+        if (instance is null)
         {
             return 0;
         }
-        return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        try
+        {
+            // "Always open as administrator": hand over to an elevated copy; if UAC is declined, open as is.
+            if (AdminRelaunch.ShouldElevateAtStart(Elevation.IsAdmin(), Settings.Load(AppPaths.Default).AlwaysAdmin, args) && AdminRelaunch.Start())
+            {
+                return 0;
+            }
+            return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        }
+        finally
+        {
+            instance.ReleaseMutex();
+        }
     }
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();

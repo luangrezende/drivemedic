@@ -29,7 +29,7 @@ public sealed record Tile(string Title, string Detail, TileLevel Level)
     public bool IsProblem => Level == TileLevel.Problem;
 }
 
-/// <summary>Dashboard page: one tile per area (diagnostics, disks, live monitor, cleanup, tweaks, apps) with its
+/// <summary>Dashboard page: one tile per area (diagnostics, disks, live monitor, cleanup, tweaks, updates, apps) with its
 /// state in a line or two and a button to the page. It only reads the other pages' view models and updates when they
 /// change.</summary>
 public sealed partial class DashboardViewModel : ObservableObject
@@ -45,10 +45,12 @@ public sealed partial class DashboardViewModel : ObservableObject
         Watch(main.Disks, nameof(DisksViewModel.IsLoading), nameof(DisksViewModel.Error));
         Watch(main.Tweaks, nameof(TweaksViewModel.IsLoading), nameof(TweaksViewModel.ChangedCount), nameof(TweaksViewModel.IsBusy));
         Watch(main.Apps, nameof(AppsViewModel.IsLoading), nameof(AppsViewModel.Error), nameof(AppsViewModel.IsBusy));
+        Watch(main.Updates, nameof(UpdatesViewModel.IsLoading), nameof(UpdatesViewModel.Error), nameof(UpdatesViewModel.IsBusy));
         main.Disks.Disks.CollectionChanged += Changed;
         main.Tweaks.Groups.CollectionChanged += Changed;
         main.Apps.Suggested.CollectionChanged += Changed;
         main.Apps.Removed.CollectionChanged += Changed;
+        main.Updates.Rows.CollectionChanged += Changed;
         main.Monitor.Spikes.CollectionChanged += Changed;
     }
 
@@ -143,6 +145,19 @@ public sealed partial class DashboardViewModel : ObservableObject
             },
             TileLevel.None);
 
+    // ---------- updates ----------
+
+    private UpdatesViewModel Updates => main.Updates;
+
+    public Tile UpdatesTile => Updates.IsLoading ? new(L.T("Checking for updates..."), "", TileLevel.None)
+        : Updates.HasError ? new(L.T("Could not check for updates"), "", TileLevel.None)
+        : Updates.Rows.Count switch
+        {
+            0 => new(L.T("Everything up to date"), "", TileLevel.Good),
+            1 => new(L.T("1 update available"), "", TileLevel.Attention),
+            var n => new(L.F("{0} updates available", n), "", TileLevel.Attention),
+        };
+
     // ---------- apps ----------
 
     private AppsViewModel Apps => main.Apps;
@@ -179,6 +194,9 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     [RelayCommand]
     private void OpenTweaks() => main.SelectedNav = main.NavTweaks;
+
+    [RelayCommand]
+    private void OpenUpdates() => main.SelectedNav = main.NavUpdates;
 
     [RelayCommand]
     private void OpenApps() => main.SelectedNav = main.NavApps;

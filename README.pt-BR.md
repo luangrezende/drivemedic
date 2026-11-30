@@ -18,7 +18,7 @@ abra `DriveMedic.exe`. O zip também traz `dmedic.exe`, a versão de linha de co
 - Windows 10 ou 11, 64 bits. O runtime do .NET vem junto; não precisa instalar mais nada.
 - Rode como administrador para ver tudo. Sem isso o app funciona, mas mostra só o que o Windows informa sobre a saúde
   dos discos, e as limpezas e otimizações do sistema ficam desativadas. A barra lateral tem o botão "Reabrir como
-  administrador".
+  administrador", e nas Configurações dá para abrir o app sempre como administrador.
 - A interface está em inglês e português do Brasil (Configurações > Idioma). Ela abre no idioma do Windows.
 
 ## O que ele faz
@@ -36,6 +36,7 @@ abra `DriveMedic.exe`. O zip também traz `dmedic.exe`, a versão de linha de co
 | &nbsp;&nbsp;Espaço | O que ocupa mais espaço, pasta por pasta. Clique para entrar, volte, troque de disco, abra no Explorer. |
 | &nbsp;&nbsp;Histórico | O que foi limpo. Arquivos em quarentena e movidos podem ser restaurados. |
 | Ajustes | Cerca de 50 configurações do Windows para desempenho, jogos e privacidade, um botão cada. Jogos: Modo de Jogo, os planos de energia Alto desempenho e Desempenho máximo (Ultimate Performance), mais processador para jogos, sem limitação de rede ou de energia, prioridade para o app em primeiro plano, sem aceleração do mouse, sem gravação de jogos em segundo plano, agendamento da GPU, otimizações de tela cheia e integridade de memória desligadas. Velocidade: apps de inicialização sem atraso, menus e repetição de tecla mais rápidos, sem animações nem transparência, Edge e apps da Store sem rodar em segundo plano. Privacidade e Windows: sem ID de publicidade, telemetria, histórico de atividades, coleta de digitação e fala, Bing no Iniciar, Copilot, Recall, Widgets, dicas, anúncios ou apps instalados sozinhos. Serviços em segundo plano que você pode não usar (telemetria, mapas, SysMain, indexação da pesquisa, Xbox, impressão). Os prontos (Recomendado, Jogos, Privacidade) ligam um grupo de uma vez. Ajustes com contrapartida avisam e nunca entram nos prontos. Tudo pode ser desfeito: o app guarda os valores anteriores e cria um ponto de restauração antes. |
+| Atualizações | Os programas com versão nova no winget, todos marcados: atualize um por um ou todos de uma vez. Programas que você fixou no winget ficam de fora. Atualizações do Windows e de drivers abrem o Windows Update. |
 | Remover apps | Os apps que vieram com o Windows ou com o PC e que a maioria nunca usa (Notícias, Clima, Paciência, Clipchamp, Copilot, Candy Crush e outras promoções), já marcados, e os que algumas pessoas usam (Xbox, Link to Phone, Teams) para você decidir. Como administrador eles também saem do próprio Windows, então as atualizações não os trazem de volta. Cada um pode ser instalado de novo pela Microsoft Store. |
 
 ![Resumo](docs/images/dashboard.png)
@@ -48,9 +49,9 @@ abra `DriveMedic.exe`. O zip também traz `dmedic.exe`, a versão de linha de co
 
 ![Monitor](docs/images/monitor.png)
 
-| Ajustes | Remover apps |
-|---|---|
-| ![Ajustes](docs/images/tweaks.png) | ![Remover apps](docs/images/apps.png) |
+| Ajustes | Atualizações | Remover apps |
+|---|---|---|
+| ![Ajustes](docs/images/tweaks.png) | ![Atualizações](docs/images/updates.png) | ![Remover apps](docs/images/apps.png) |
 
 As imagens mostram a interface em inglês; em Configurações > Idioma ela muda para português.
 
@@ -83,6 +84,8 @@ você não mexe há um mês e os discos do Docker e do WSL. Eles só aparecem qu
   mexidos.
 - Remover apps só oferece apps de uma lista fixa; a Store, o Instalador de Aplicativo, Fotos, Calculadora, Bloco de
   Notas, Terminal e Segurança do Windows nunca aparecem.
+- As atualizações instalam só o que o winget lista, para o pacote e a origem exatos, em modo silencioso. O
+  Instalador de Aplicativo, que traz o winget, fica por último.
 - Toda ação fica registrada em `%LOCALAPPDATA%\DriveMedic\journal.jsonl`.
 
 ## IA local
@@ -106,6 +109,7 @@ dmedic speed --letter C        teste de velocidade
 dmedic optimize --dry-run      mostra o que seria otimizado
 dmedic space D:\               o que ocupa mais espaço numa pasta
 dmedic tweaks --preset gaming  liga os ajustes de jogos (sem opções, lista todos)
+dmedic updates --all           atualiza todo programa com versão nova (sem opções, lista)
 dmedic apps --suggested        remove os apps pré-instalados que geralmente ninguém usa
 dmedic help                    todo o resto
 ```

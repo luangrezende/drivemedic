@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Updates page and `dmedic updates`: programs with a newer version in winget, updated one by one or all at once.
+  Programs pinned in winget are left out; Windows and drivers go through Windows Update. The Dashboard has an Updates
+  tile.
+- Settings > Always open as administrator.
+
+### Fixed
+
+- "Reopen as administrator" closed the app without opening it again.
+
 ## [2.4.0] - 2026-11-30
 
 ### Added

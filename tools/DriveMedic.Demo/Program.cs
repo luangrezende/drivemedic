@@ -149,6 +149,11 @@ internal sealed class Tour(string dir)
         vm.SelectedNav = vm.NavApps;
         Hold(2.6);
 
+        // Updates: programs with a newer version in winget, all checked.
+        vm.Updates.Show(DemoData.Updates());
+        vm.SelectedNav = vm.NavUpdates;
+        Hold(2.2);
+
         // Dashboard: every area in one page, the start page of the app.
         vm.SelectedNav = vm.NavDashboard;
         Hold(3.0);

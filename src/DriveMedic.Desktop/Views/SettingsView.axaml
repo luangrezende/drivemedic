@@ -26,6 +26,18 @@
       </Border>
 
       <Border Classes="panel">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Classes="section" Text="{l:T 'Always open as administrator'}" />
+            <TextBlock Classes="muted caption" TextWrapping="Wrap"
+                       Text="{l:T 'Every action works. Windows asks for permission each time DriveMedic opens.'}" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding AlwaysAdmin}" VerticalAlignment="Center"
+                        AutomationProperties.Name="{l:T 'Always open as administrator'}" />
+        </Grid>
+      </Border>
+
+      <Border Classes="panel">
         <StackPanel Spacing="8">
           <TextBlock Classes="section" Text="{l:T 'Personal files'}" />
           <TextBlock Classes="muted caption" TextWrapping="Wrap"

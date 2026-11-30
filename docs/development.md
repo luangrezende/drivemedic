@@ -36,6 +36,7 @@ src/
                       journal in tweaks.json, restore point) and WindowsRegistry
     Apps/             AppCatalog (the allow list of preinstalled apps) and AppService (Get-AppxPackage,
                       Remove-AppxPackage, removed-apps.json)
+    Updates/          UpdateService (reads winget's table by column position, updates one exact package at a time)
     Ai/               Ollama client, automatic setup and the advisor that reviews findings and summarizes the diagnostics
     Localization/     L (lookup) and the translation catalogs
     Safety, FileOps, Executor, Journal, ScanEngine, Settings, KnownFolders, Models
@@ -58,6 +59,8 @@ The desktop app and the CLI are thin layers over Core. Core never references UI 
 - Duplicate and installer scanners skip "managed" folders (git repositories, browser profiles).
 - Disk tools only call what ships with Windows (`defrag`, `fsutil`, `Repair-Volume`, `compact`, `vssadmin`,
   `schtasks`, the Storage module) and smartctl. Firmware is left to the manufacturer's app.
+- Program updates go through winget only, for the exact package id and source; both are validated before the
+  command line is built.
 - Output from Windows tools is read in a language-independent way: numbers, JSON from PowerShell, Win32 APIs (for
   example `WofIsExternalFile` for Compact OS) or fixed markers printed by our own scripts. Windows PowerShell may print
   CLIXML progress records that echo the script; use `PowerShell.Lines` or `PowerShell.FirstJsonLine` to read output.

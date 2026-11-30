@@ -78,6 +78,9 @@ public sealed class Settings
     /// <summary>True: scan ONLY <see cref="ExtraFolders"/>; no system or profile folders.</summary>
     public bool OnlyExtraFolders { get; set; }
 
+    /// <summary>Reopen the app as administrator (UAC) every time it starts.</summary>
+    public bool AlwaysAdmin { get; set; }
+
     public static Settings Load(AppPaths paths)
     {
         try

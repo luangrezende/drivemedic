@@ -5,7 +5,7 @@
              x:Class="DriveMedic.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16" MaxWidth="1000"
+    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16" MaxWidth="1100"
           HorizontalAlignment="Stretch" Margin="0,0,16,0">
 
       <!-- Diagnostics -->
@@ -15,11 +15,11 @@
             <Path Classes="icon muted" Data="{StaticResource GaugeIcon}" />
             <TextBlock Classes="head" Text="{l:T 'Diagnostics'}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Center" IsVisible="{Binding Diagnostics.HasLevel}"
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding Diagnostics.HasLevel}"
                        Classes.success="{Binding Diagnostics.IsGood}" Classes.attention="{Binding Diagnostics.IsAttention}" Classes.error="{Binding Diagnostics.IsProblem}" />
-            <TextBlock Classes="section" Text="{Binding Diagnostics.Title}" TextWrapping="Wrap" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Classes="section" Text="{Binding Diagnostics.Title}" TextWrapping="Wrap" />
+          </Grid>
           <TextBlock Classes="muted caption" Text="{Binding Diagnostics.Detail}" IsVisible="{Binding Diagnostics.HasDetail}" TextWrapping="Wrap" />
         </StackPanel>
       </Button>
@@ -31,11 +31,11 @@
             <Path Classes="icon muted" Data="{StaticResource DiskIcon}" />
             <TextBlock Classes="head" Text="{l:T 'Disks'}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Center" IsVisible="{Binding DiskHealth.HasLevel}"
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding DiskHealth.HasLevel}"
                        Classes.success="{Binding DiskHealth.IsGood}" Classes.attention="{Binding DiskHealth.IsAttention}" Classes.error="{Binding DiskHealth.IsProblem}" />
-            <TextBlock Classes="section" Text="{Binding DiskHealth.Title}" TextWrapping="Wrap" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Classes="section" Text="{Binding DiskHealth.Title}" TextWrapping="Wrap" />
+          </Grid>
           <ItemsControl ItemsSource="{Binding Disks}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DiskCardViewModel">
@@ -47,7 +47,7 @@
       </Button>
 
       <!-- Monitor -->
-      <Button Grid.Column="2" Classes="btn tile" Command="{Binding OpenMonitorCommand}" AutomationProperties.Name="{l:T 'Monitor'}">
+      <Button Grid.Column="2" Grid.ColumnSpan="2" Classes="btn tile" Command="{Binding OpenMonitorCommand}" AutomationProperties.Name="{l:T 'Monitor'}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource GraphIcon}" />
@@ -78,11 +78,11 @@
             <Path Classes="icon muted" Data="{StaticResource BroomIcon}" />
             <TextBlock Classes="head" Text="{l:T 'Cleanup'}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Center" IsVisible="{Binding Cleanup.HasLevel}"
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding Cleanup.HasLevel}"
                        Classes.success="{Binding Cleanup.IsGood}" Classes.attention="{Binding Cleanup.IsAttention}" Classes.error="{Binding Cleanup.IsProblem}" />
-            <TextBlock Classes="section" Text="{Binding Cleanup.Title}" TextWrapping="Wrap" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Classes="section" Text="{Binding Cleanup.Title}" TextWrapping="Wrap" />
+          </Grid>
           <TextBlock Classes="muted caption" Text="{Binding Cleanup.Detail}" IsVisible="{Binding Cleanup.HasDetail}" TextWrapping="Wrap" />
         </StackPanel>
       </Button>
@@ -99,18 +99,33 @@
         </StackPanel>
       </Button>
 
+      <!-- Updates -->
+      <Button Grid.Row="1" Grid.Column="2" Classes="btn tile" Command="{Binding OpenUpdatesCommand}" AutomationProperties.Name="{l:T 'Updates'}">
+        <StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Path Classes="icon muted" Data="{StaticResource SyncIcon}" />
+            <TextBlock Classes="head" Text="{l:T 'Updates'}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding UpdatesTile.HasLevel}"
+                       Classes.success="{Binding UpdatesTile.IsGood}" Classes.attention="{Binding UpdatesTile.IsAttention}" Classes.error="{Binding UpdatesTile.IsProblem}" />
+            <TextBlock Grid.Column="1" Classes="section" Text="{Binding UpdatesTile.Title}" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Button>
+
       <!-- Remove apps -->
-      <Button Grid.Row="1" Grid.Column="2" Classes="btn tile" Command="{Binding OpenAppsCommand}" AutomationProperties.Name="{l:T 'Remove apps'}">
+      <Button Grid.Row="1" Grid.Column="3" Classes="btn tile" Command="{Binding OpenAppsCommand}" AutomationProperties.Name="{l:T 'Remove apps'}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource PackageIcon}" />
             <TextBlock Classes="head" Text="{l:T 'Remove apps'}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Center" IsVisible="{Binding AppsTile.HasLevel}"
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding AppsTile.HasLevel}"
                        Classes.success="{Binding AppsTile.IsGood}" Classes.attention="{Binding AppsTile.IsAttention}" Classes.error="{Binding AppsTile.IsProblem}" />
-            <TextBlock Classes="section" Text="{Binding AppsTile.Title}" TextWrapping="Wrap" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Classes="section" Text="{Binding AppsTile.Title}" TextWrapping="Wrap" />
+          </Grid>
           <TextBlock Classes="muted caption" Text="{Binding AppsTile.Detail}" IsVisible="{Binding AppsTile.HasDetail}" TextWrapping="Wrap" />
         </StackPanel>
       </Button>

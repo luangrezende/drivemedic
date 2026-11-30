@@ -32,6 +32,7 @@ try
         "diagnose" => await DiagnoseCommand.RunAsync(options, settings, cts.Token),
         "tweaks" => await TweaksCommand.RunAsync(options, app, cts.Token),
         "apps" => await AppsCommand.RunAsync(options, app, cts.Token),
+        "updates" => await UpdatesCommand.RunAsync(options, cts.Token),
         "monitor" => await MonitorCommand.RunAsync(options, app, cts.Token),
         "health" => await DiskCommands.HealthAsync(options, cts.Token),
         "optimize" => await DiskCommands.OptimizeAsync(options, cts.Token),
@@ -252,6 +253,8 @@ int Help()
     Console.WriteLine(L.T("      Windows settings for games, speed and privacy; without options, lists them"));
     Console.WriteLine(L.T("  dmedic apps [--remove ids | --suggested]"));
     Console.WriteLine(L.T("      preinstalled apps you may not need; without options, lists the ones on this PC"));
+    Console.WriteLine(L.T("  dmedic updates [--update ids | --all]"));
+    Console.WriteLine(L.T("      programs with a newer version in winget; without options, lists them"));
     Console.WriteLine(L.T("  dmedic monitor [--minutes N] [--history]"));
     Console.WriteLine(L.T("      watches processor, memory and disk and records spikes with the program behind them"));
     Console.WriteLine(L.T("  dmedic health [--no-install]  health of each disk (S.M.A.R.T.), remaining life and firmware app"));

@@ -151,6 +151,21 @@ DriveMedic removed with their Microsoft Store link. Apps outside the list are ne
 The app is removed for the current user; as administrator it is also removed from Windows itself, so updates do not
 bring it back. Exit code 1 when an app could not be removed, 2 when none of the ids is on this PC.
 
+## Updates
+
+### `dmedic updates`
+
+Without options, lists the programs with a newer version in winget: id, name, installed and new version. Programs
+pinned in winget are left out.
+
+| Option | Meaning |
+|---|---|
+| `--all` | Update every program in the list. |
+| `--update id1,id2` | Update these programs. |
+
+Each update runs silently for the exact package id and source; App Installer, which carries winget, goes last. Exit
+code 1 when an update failed, 2 when none of the ids has an update.
+
 ## Exit codes
 
 | Code | Meaning |

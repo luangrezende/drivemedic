@@ -98,6 +98,7 @@
           <Panel IsVisible="{Binding IsSpace}"><views:SpaceView DataContext="{Binding Space}" /></Panel>
           <Panel IsVisible="{Binding IsDashboard}"><views:DashboardView DataContext="{Binding Dashboard}" /></Panel>
           <Panel IsVisible="{Binding IsTweaks}"><views:TweaksView DataContext="{Binding Tweaks}" /></Panel>
+          <Panel IsVisible="{Binding IsUpdates}"><views:UpdatesView DataContext="{Binding Updates}" /></Panel>
           <Panel IsVisible="{Binding IsApps}"><views:AppsView DataContext="{Binding Apps}" /></Panel>
           <Panel IsVisible="{Binding IsMonitor}"><views:MonitorView DataContext="{Binding Monitor}" /></Panel>
           <views:ResultsView IsVisible="{Binding IsResults}" />

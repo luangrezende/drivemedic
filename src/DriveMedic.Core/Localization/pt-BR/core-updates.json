@@ -1,0 +1,8 @@
+{
+  "Not a valid winget package.": "Não é um pacote válido do winget.",
+  "The update took too long.": "A atualização demorou demais.",
+  "winget answered in a format DriveMedic does not know.": "O winget respondeu num formato que o DriveMedic não conhece.",
+  "winget could not list the updates.": "O winget não conseguiu listar as atualizações.",
+  "winget stopped with code 0x{0:X8}.": "O winget parou com o código 0x{0:X8}.",
+  "winget took too long to answer.": "O winget demorou demais para responder."
+}

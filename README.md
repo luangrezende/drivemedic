@@ -18,7 +18,7 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 - Windows 10 or 11, 64-bit. The .NET runtime is included; nothing else to install.
 - Run as administrator for the full picture. Without it, the app still works but shows only what Windows reports about
   disk health, and the system cleanups and optimizations stay disabled. The sidebar has a "Reopen as administrator"
-  button.
+  button, and Settings can open the app as administrator every time.
 - The interface is in English and Brazilian Portuguese (Settings > Language). It starts in your Windows language.
 
 ## What it does
@@ -36,6 +36,7 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 | &nbsp;&nbsp;Space | What takes the most space, folder by folder. Click to go in, go back, switch disks, open in Explorer. |
 | &nbsp;&nbsp;History | What was cleaned. Quarantined and moved files can be restored. |
 | Tweaks | About 50 Windows settings for performance, games and privacy, one switch each. Games: Game Mode, the High performance and Ultimate Performance power plans, more processor time for games, no network or power throttling, the app in front first, no mouse acceleration, no background game recording, GPU scheduling, fullscreen optimizations and memory integrity off. Speed: startup apps without the delay, faster menus and key repeat, no animations or transparency, Edge and Store apps not running in the background. Privacy and Windows: no advertising ID, telemetry, activity history, typing and speech collection, Bing in Start, Copilot, Recall, Widgets, tips, ads or apps installed on their own. Background services you may not need (telemetry, maps, SysMain, search indexing, Xbox, printing). Presets (Recommended, Gaming, Privacy) turn on a group at once. Tweaks with a trade-off say so and are never part of a preset. Everything can be undone: the app saves the previous values and creates a restore point first. |
+| Updates | The programs with a newer version in winget, all checked: update them one by one or all at once. Programs you pinned in winget are left out. Windows and driver updates open Windows Update. |
 | Remove apps | The apps that came with Windows or the PC and that most people never use (News, Weather, Solitaire, Clipchamp, Copilot, Candy Crush and other promotions), already checked, and the ones some people use (Xbox, Phone Link, Teams) for you to decide. As administrator they are also removed from Windows itself, so updates do not bring them back. Each one can be installed again from the Microsoft Store. |
 
 ![Dashboard](docs/images/dashboard.png)
@@ -48,9 +49,9 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 
 ![Monitor](docs/images/monitor.png)
 
-| Tweaks | Remove apps |
-|---|---|
-| ![Tweaks](docs/images/tweaks.png) | ![Remove apps](docs/images/apps.png) |
+| Tweaks | Updates | Remove apps |
+|---|---|---|
+| ![Tweaks](docs/images/tweaks.png) | ![Updates](docs/images/updates.png) | ![Remove apps](docs/images/apps.png) |
 
 ### What the cleanup finds
 
@@ -80,6 +81,8 @@ a month, and Docker and WSL disks. These show up only when they exist on the PC;
   point comes first. Processor security mitigations, Defender and Windows Update are never touched.
 - Remove apps only offers apps from a fixed list; the Store, App Installer, Photos, Calculator, Notepad, Terminal and
   Windows Security never show up.
+- Updates install only what winget lists, for the exact package and source, silently. App Installer, which carries
+  winget, goes last.
 - Every action is logged in `%LOCALAPPDATA%\DriveMedic\journal.jsonl`.
 
 ## Local AI
@@ -103,6 +106,7 @@ dmedic speed --letter C        speed test
 dmedic optimize --dry-run      show what would be optimized
 dmedic space D:\               what takes the most space in a folder
 dmedic tweaks --preset gaming  turn on the gaming tweaks (without options, lists them)
+dmedic updates --all           update every program with a newer version (without options, lists them)
 dmedic apps --suggested        remove the preinstalled apps you usually do not need
 dmedic help                    everything else
 ```

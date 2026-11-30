@@ -69,6 +69,19 @@ public sealed class DashboardTests
     }
 
     [Fact]
+    public async Task The_updates_tile_counts_the_programs_with_an_update()
+    {
+        var tile = await WithApp(vm =>
+        {
+            vm.Updates.Show(DemoData.Updates());
+            return vm.Dashboard.UpdatesTile;
+        });
+
+        Assert.Equal("6 updates available", tile.Title);
+        Assert.Equal(TileLevel.Attention, tile.Level);
+    }
+
+    [Fact]
     public async Task A_tile_opens_its_page()
     {
         var onApps = await WithApp(vm =>

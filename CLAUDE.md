@@ -15,7 +15,7 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
 - CLI: `dotnet run --project src/DriveMedic.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
   `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`,
   `-- diagnose [--days 30] [--no-ai]`, `-- tweaks [--on ids|--off ids|--preset X|--undo-all]`, `-- monitor [--minutes N] [--history]`,
-  `-- apps [--remove ids|--suggested]`, `--lang pt-BR`
+  `-- apps [--remove ids|--suggested]`, `-- updates [--update ids|--all]`, `--lang pt-BR`
 - Release: bump `<Version>` in `Directory.Build.props`, add the `CHANGELOG.md` section, push tag `v<version>`
   (`.github/workflows/release.yml` builds the zip and the GitHub release)
 
@@ -25,16 +25,19 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
 - Code, comments and docs are always English. Every text a person sees goes through `L.T`/`L.F` (C#) or `{l:T '...'}`
   (XAML) with an entry in `src/DriveMedic.Core/Localization/pt-BR/*.json`; `LocalizationTests` enforce it.
 - `src/DriveMedic.Core`: scanners (`Scanning/`), `Safety`, `FileOps`, `Executor`, `Journal`, AI (`Ai/`), disks (`Disks/`),
-  diagnostics (`Diagnostics/`), tweaks (`Tweaks/`), apps (`Apps/`), monitor (`Monitoring/`).
+  diagnostics (`Diagnostics/`), tweaks (`Tweaks/`), apps (`Apps/`), monitor (`Monitoring/`), updates (`Updates/`).
   Never references UI.
 - `src/DriveMedic.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
   `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
 - Sidebar (`MainViewModel.Nav`): Dashboard (start page; `DashboardViewModel` only reads the other view models),
-  Diagnostics, Monitor, Disks, Tweaks, Remove apps, Settings. Disks is a
+  Diagnostics, Monitor, Disks, Tweaks, Updates, Remove apps, Settings. Disks is a
   section whose pages are tabs (`DiskTabs`: Health, Cleanup, Results, Optimize, Space, History); `SelectedSection` is the
   sidebar item, `SelectedNav` the page, and the section reopens its last tab.
-  Diagnostics/Disks/Optimize/Tweaks/Apps/Space/Monitor have their own view models and load on first visit (Monitor, Tweaks
-  and Apps start with the app: spikes are recorded on any page and the Dashboard needs them).
+  Diagnostics/Disks/Optimize/Tweaks/Updates/Apps/Space/Monitor have their own view models and load on first visit
+  (Monitor, Tweaks, Updates and Apps start with the app: spikes are recorded on any page and the Dashboard needs them).
+- One window at a time: mutex `Local\DriveMedic.Desktop` (`SingleInstance`). "Reopen as administrator" and the
+  `AlwaysAdmin` setting start an elevated copy with `--elevated`, which waits up to 30 s for the previous window to close
+  and never asks to elevate again.
 - `legacy-python/`: the old Python version, local reference only (not in git).
 - Named PC Cleaner until 2.0.0 (repo `pc-cleaner`). Data lives in `%LOCALAPPDATA%\DriveMedic`; `AppPaths.ForUser` moves
   the old `%LOCALAPPDATA%\PCCleaner` there on first start.
@@ -71,6 +74,9 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
 - Apps (`Apps/`): only packages matching the allow list in `AppCatalog` (essential apps such as the Store, App
   Installer and Windows Security are never there); names validated before they reach PowerShell. Removed per user, and
   as administrator also deprovisioned. Journal `%LOCALAPPDATA%\DriveMedic\removed-apps.json`, Store link to get it back.
+- Updates (`Updates/`): `winget list --upgrade-available` read by the column positions of its header, so any Windows
+  language works; winget itself leaves pinned packages out. Each update runs silently for the exact id and source, both
+  validated before they reach winget; App Installer goes last. Windows and drivers only through Windows Update.
 - Monitor (`Monitoring/`): Win32 APIs (GetSystemTimes, GlobalMemoryStatusEx, per-process times and I/O with limited
   query rights) and the PDH counter by its English name, so nothing depends on the Windows language. A spike is >= 90%
   that stays >= 75% for 15 s or more (`SpikeDetector`); log in `%LOCALAPPDATA%\DriveMedic\spikes.jsonl`, newest 1,000

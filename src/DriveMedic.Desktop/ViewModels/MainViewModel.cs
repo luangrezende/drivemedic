@@ -1,4 +1,5 @@
 using DriveMedic.Core.Apps;
+using DriveMedic.Core.Updates;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Avalonia.Threading;
@@ -41,10 +42,11 @@ public sealed partial class MainViewModel : ObservableObject
         NavOptimize = new NavItem(L.T("Optimize"), Icons.Get("BoltIcon"));
         NavSpace = new NavItem(L.T("Space"), Icons.Get("LayersIcon"));
         NavTweaks = new NavItem(L.T("Tweaks"), Icons.Get("WrenchIcon"));
+        NavUpdates = new NavItem(L.T("Updates"), Icons.Get("SyncIcon"));
         NavApps = new NavItem(L.T("Remove apps"), Icons.Get("PackageIcon"));
         NavHistory = new NavItem(L.T("History"), Icons.Get("ClockIcon"));
         NavSettings = new NavItem(L.T("Settings"), Icons.Get("GearIcon"));
-        Nav = [NavDashboard, NavDiagnostics, NavMonitor, NavDiskSection, NavTweaks, NavApps, NavSettings];
+        Nav = [NavDashboard, NavDiagnostics, NavMonitor, NavDiskSection, NavTweaks, NavUpdates, NavApps, NavSettings];
         DiskTabs = [NavDisks, NavClean, NavResults, NavOptimize, NavSpace, NavHistory];
         var commands = runner ?? new CommandRunner();
         Disks = new DisksViewModel(commands, IsAdmin, paths);
@@ -52,6 +54,7 @@ public sealed partial class MainViewModel : ObservableObject
         Space = new SpaceViewModel(commands, env.SystemDrive);
         Tweaks = new TweaksViewModel(new TweakService(registry ?? new WindowsRegistry(), commands, TweakService.DefaultJournal(paths), IsAdmin),
             IsAdmin, TweakService.HasBattery());
+        Updates = new UpdatesViewModel(new UpdateService(commands), IsAdmin);
         Apps = new AppsViewModel(new AppService(commands, AppService.DefaultJournal(paths), IsAdmin), IsAdmin);
         Monitor = new MonitorViewModel(probe ?? (() => new WindowsProbe()), new SpikeLog(SpikeLog.Default(paths)));
         Diagnostics = new DiagnosticsViewModel(commands, IsAdmin, env.SystemDrive,
@@ -72,6 +75,7 @@ public sealed partial class MainViewModel : ObservableObject
             Diagnostics.EnsureLoaded();
             Disks.EnsureLoaded();
             Tweaks.EnsureLoaded();
+            Updates.EnsureLoaded();
             Apps.EnsureLoaded();
             // Spikes are recorded for as long as the app is open, not only while the page is visible.
             Monitor.EnsureLoaded();
@@ -92,6 +96,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public TweaksViewModel Tweaks { get; }
 
+    public UpdatesViewModel Updates { get; }
+
     public AppsViewModel Apps { get; }
 
     public Settings Settings { get; }
@@ -111,6 +117,8 @@ public sealed partial class MainViewModel : ObservableObject
     public IReadOnlyList<NavItem> DiskTabs { get; }
 
     public NavItem NavDiskSection { get; }
+
+    public NavItem NavUpdates { get; }
 
     public NavItem NavApps { get; }
 
@@ -141,7 +149,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The page shown.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDashboard), nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace), nameof(IsTweaks), nameof(IsMonitor),
-        nameof(IsApps), nameof(IsHistory), nameof(IsSettings), nameof(PageSubtitle), nameof(SelectedTab))]
+        nameof(IsUpdates), nameof(IsApps), nameof(IsHistory), nameof(IsSettings), nameof(PageSubtitle), nameof(SelectedTab))]
     private NavItem selectedNav;
 
     /// <summary>The sidebar item: the page itself, or the section that holds it.</summary>
@@ -195,6 +203,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsMonitor => SelectedNav == NavMonitor;
 
+    public bool IsUpdates => SelectedNav == NavUpdates;
+
     public bool IsApps => SelectedNav == NavApps;
 
     public bool IsHistory => SelectedNav == NavHistory;
@@ -215,6 +225,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ when IsTweaks => L.T("Windows settings for games, speed and privacy. All can be undone; a restore point comes first."),
         _ when IsSpace => L.T("What takes the most space, folder by folder."),
         _ when IsHistory => L.T("What was cleaned. Quarantined and moved files can be restored."),
+        _ when IsUpdates => L.T("Newer versions of your programs, from winget."),
         _ when IsApps => L.T("Preinstalled apps you may not need. Each one can be reinstalled from the Store."),
         _ => L.T("How cleaning works on this PC."),
     };
@@ -239,6 +250,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (value == NavDashboard)
         {
             Tweaks.EnsureLoaded();
+            Updates.EnsureLoaded();
             Apps.EnsureLoaded();
             Dashboard.Refresh();
         }
@@ -265,6 +277,10 @@ public sealed partial class MainViewModel : ObservableObject
         else if (value == NavMonitor)
         {
             Monitor.EnsureLoaded();
+        }
+        else if (value == NavUpdates)
+        {
+            Updates.EnsureLoaded();
         }
         else if (value == NavApps)
         {
@@ -684,6 +700,22 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool onlyExtraFolders;
 
+    /// <summary>Saved as soon as it changes: it applies the next time the app opens.</summary>
+    [ObservableProperty]
+    private bool alwaysAdmin;
+
+    private bool loadingSettings;
+
+    partial void OnAlwaysAdminChanged(bool value)
+    {
+        if (loadingSettings)
+        {
+            return;
+        }
+        Settings.AlwaysAdmin = value;
+        TrySaveSettings();
+    }
+
     [ObservableProperty]
     private string? settingsNotice;
 
@@ -699,6 +731,9 @@ public sealed partial class MainViewModel : ObservableObject
         ProjectFolders = string.Join(Environment.NewLine, Settings.ProjectFolders);
         ExtraFolders = string.Join(Environment.NewLine, Settings.ExtraFolders);
         OnlyExtraFolders = Settings.OnlyExtraFolders;
+        loadingSettings = true;
+        AlwaysAdmin = Settings.AlwaysAdmin;
+        loadingSettings = false;
     }
 
     [RelayCommand]

@@ -3,7 +3,7 @@
 [English](user-guide.md)
 
 O DriveMedic descobre o que há de errado com um PC Windows, deixa ele mais rápido e cuida dos discos e SSDs. A barra
-lateral tem Resumo, Diagnóstico, Monitor, Discos, Ajustes, Remover apps e Configurações. Discos reúne tudo sobre os discos em
+lateral tem Resumo, Diagnóstico, Monitor, Discos, Ajustes, Atualizações, Remover apps e Configurações. Discos reúne tudo sobre os discos em
 abas no topo da página: Saúde, Limpeza, Resultados, Otimizar, Espaço e Histórico. Cada seção abaixo corresponde a uma
 página ou aba.
 
@@ -18,9 +18,11 @@ a velocidade. Direitos de administrador acrescentam:
   hibernação);
 - otimizar e verificar discos, o Compact OS e o limite dos pontos de restauração;
 - os ajustes que mudam o PC inteiro, e o ponto de restauração antes deles;
-- remover apps do próprio Windows, para que as atualizações não os tragam de volta.
+- remover apps do próprio Windows, para que as atualizações não os tragam de volta;
+- atualizar programas sem o Windows pedir permissão para cada um.
 
-"Reabrir como administrador", no pé da barra lateral, reinicia o app com elevação.
+"Reabrir como administrador", no pé da barra lateral, reinicia o app com elevação. Para abrir sempre com elevação,
+ligue **Sempre abrir como administrador** nas Configurações.
 
 ## Resumo
 
@@ -33,6 +35,7 @@ A página inicial. Um bloco por área, cada um com o estado dela em uma ou duas 
 | Monitor | Uso de processador, memória e disco agora, e os picos registrados |
 | Limpeza | Quanto a última análise pode liberar, e o espaço livre no C: |
 | Ajustes | Quantos ajustes estão ligados, e quantos o DriveMedic alterou |
+| Atualizações | Quantos programas têm versão nova no winget |
 | Remover apps | Quantos apps talvez você não use, e quantos foram removidos |
 
 Um quadrado colorido marca o que precisa de atenção: vermelho para problema, amarelo para atenção, verde quando está
@@ -187,6 +190,20 @@ contra drivers maliciosos, o Desempenho máximo gasta mais energia, a indexaçã
 impressão desligada impede imprimir. Ficam de fora de propósito: truques de timer e de boot (BCD), mitigações de
 segurança do processador, o Defender e o Windows Update, e qualquer coisa que só mexe em número de benchmark.
 
+## Atualizações
+
+Os programas com versão nova no winget (o gerenciador de pacotes do Windows), por nome, todos marcados. A lista é
+verificada quando o app abre; "Verificar de novo" verifica outra vez.
+
+- "Atualizar" pede confirmação e depois atualiza os programas marcados um depois do outro, em modo silencioso. Um
+  programa aberto pode fechar durante a atualização.
+- Programas que você fixou no winget (`winget pin add`) ficam de fora.
+- Um programa que falha fica na lista com o que o winget disse; os que atualizaram saem da lista.
+- O Instalador de Aplicativo, que traz o próprio winget, é atualizado por último.
+- Atualizações do Windows e de drivers chegam pelo Windows Update: "Abrir o Windows Update" abre ele.
+
+Sem direitos de administrador, o Windows pode pedir permissão para programas que instalam para todos os usuários.
+
 ## Remover apps
 
 Os apps que vieram com o Windows ou com o PC, de uma lista fixa. Nada fora da lista aparece, então a Store, o
@@ -220,6 +237,8 @@ apaga de vez o que está na quarentena.
 ## Configurações
 
 - **Idioma**: inglês ou português do Brasil. Textos, números e datas mudam na hora.
+- **Sempre abrir como administrador**: o app reabre com elevação toda vez que inicia, então toda ação funciona. O
+  Windows pede permissão a cada vez.
 - **Arquivos pessoais**: Apagar, Lixeira ou Quarentena (veja Limpeza).
 - **IA local**: ligada ou desligada, o endereço do Ollama e o modelo (vazio escolhe um para você).
 - **Regras**: quando um instalador conta como antigo, qual o tamanho de um "arquivo grande" e, para quem programa,

@@ -64,7 +64,12 @@ public sealed class UiRenderTests
             DemoData.Apps(vm);
             vm.SelectedNav = vm.NavApps;
         }),
-        ("13-dashboard", vm => vm.SelectedNav = vm.NavDashboard),
+        ("13-updates", vm =>
+        {
+            vm.Updates.Show(DemoData.Updates());
+            vm.SelectedNav = vm.NavUpdates;
+        }),
+        ("14-dashboard", vm => vm.SelectedNav = vm.NavDashboard),
     ];
 
     [Fact]

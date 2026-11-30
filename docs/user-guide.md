@@ -3,7 +3,7 @@
 [Português](user-guide.pt-BR.md)
 
 DriveMedic finds what is wrong with a Windows PC, makes it faster and looks after its disks and SSDs. The sidebar has
-Dashboard, Diagnostics, Monitor, Disks, Tweaks, Remove apps and Settings. Disks holds everything about the disks in tabs at the
+Dashboard, Diagnostics, Monitor, Disks, Tweaks, Updates, Remove apps and Settings. Disks holds everything about the disks in tabs at the
 top of the page: Health, Cleanup, Results, Optimize, Space and History. Each section below matches a page or a tab.
 
 ## Administrator or not
@@ -16,9 +16,11 @@ Administrator rights add:
 - cleaning system areas (Windows\Temp, Windows Update leftovers, component store, hibernation file);
 - optimizing and checking disks, Compact OS and the restore point cap;
 - tweaks that change the whole PC, and the restore point before them;
-- removing apps from Windows itself, so updates do not bring them back.
+- removing apps from Windows itself, so updates do not bring them back;
+- updating programs without Windows asking for permission for each one.
 
-"Reopen as administrator" at the bottom of the sidebar restarts the app elevated.
+"Reopen as administrator" at the bottom of the sidebar restarts the app elevated. To open it elevated every time, turn
+on **Always open as administrator** in Settings.
 
 ## Dashboard
 
@@ -31,6 +33,7 @@ The start page. One tile per area, each with its state in a line or two:
 | Monitor | Processor, memory and disk use now, and the spikes recorded |
 | Cleanup | How much the last scan can free, and the free space on C: |
 | Tweaks | How many tweaks are on, and how many DriveMedic changed |
+| Updates | How many programs have a newer version in winget |
 | Remove apps | How many apps you may not need, and how many were removed |
 
 A coloured square marks what needs a look: red for a problem, yellow for attention, green when all is well. Click a
@@ -182,6 +185,20 @@ drivers, Ultimate Performance uses more power, search indexing off makes search 
 Left out on purpose: timer and boot (BCD) hacks, processor security mitigations, Defender and Windows Update, and
 anything that only moves a benchmark number.
 
+## Updates
+
+The programs with a newer version in winget (the Windows package manager), by name, all checked. The list is checked
+when the app opens; "Check again" checks once more.
+
+- "Update" asks for confirmation, then updates the checked programs one after the other, silently. A program that is
+  open may close while it updates.
+- Programs you pinned in winget (`winget pin add`) are left out.
+- A program that fails stays in the list with what winget said; the ones that updated leave the list.
+- App Installer, which carries winget itself, is updated last.
+- Windows and driver updates come through Windows Update: "Open Windows Update" opens it.
+
+Without administrator rights, Windows may ask for permission for programs that install for every user.
+
 ## Remove apps
 
 The apps that came with Windows or the PC, from a fixed list. Nothing outside the list is ever shown, so the Store, App
@@ -213,6 +230,8 @@ quarantine for good.
 ## Settings
 
 - **Language**: English or Brazilian Portuguese. Text, numbers and dates change right away.
+- **Always open as administrator**: the app reopens elevated each time it starts, so every action works. Windows asks
+  for permission each time.
 - **Personal files**: Delete, Recycle Bin or Quarantine (see Cleanup).
 - **Local AI**: on or off, the Ollama address and the model (empty picks one for you).
 - **Rules**: when an installer counts as old, how big a "big file" is and, for developers, when a code project counts
