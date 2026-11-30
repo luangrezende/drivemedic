@@ -8,7 +8,7 @@ performance, gaming and privacy tweaks, removal of preinstalled apps, disk healt
 optimization, a space map and cleanup reviewed by a local AI. Every change can be undone, and nothing is deleted until
 you confirm it. Formerly PC Cleaner.
 
-![DriveMedic: diagnostics, the monitor, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization, Windows tweaks and app removal](docs/images/demo.gif)
+![DriveMedic: the dashboard, diagnostics, the monitor, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization, Windows tweaks and app removal](docs/images/demo.gif)
 
 ## Download
 
@@ -25,6 +25,7 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 
 | Page | What you get |
 |---|---|
+| Dashboard | The start page: one tile per area with its state (issues found, disk health, processor, memory and disk now, space to free, tweaks on, apps to remove). Click a tile to open the page. |
 | Diagnostics | What Windows recorded in the last 30 days, read for you: blue screens with their stop codes, unexpected shutdowns, graphics driver resets, hardware errors, disk and file system errors, programs and services that keep crashing, low memory and the program behind it, devices that do not work, battery wear, a nearly full system disk and weeks without a restart. Each issue says what to do and opens the right Windows tool or page. The local AI writes a short summary. Read only: nothing on the PC changes. |
 | Monitor | Processor, memory and the busiest disk right now, with the last minute as a line, and the programs using them (sort by processor, memory or disk). When one of them stays above 90% for 15 seconds or more, the spike is recorded with the program behind it, for as long as DriveMedic is open. Everything stays on the PC. |
 | Disks | Everything about the disks, in tabs at the top of the page: |
@@ -36,6 +37,8 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 | &nbsp;&nbsp;History | What was cleaned. Quarantined and moved files can be restored. |
 | Tweaks | About 50 Windows settings for performance, games and privacy, one switch each. Games: Game Mode, the High performance and Ultimate Performance power plans, more processor time for games, no network or power throttling, the app in front first, no mouse acceleration, no background game recording, GPU scheduling, fullscreen optimizations and memory integrity off. Speed: startup apps without the delay, faster menus and key repeat, no animations or transparency, Edge and Store apps not running in the background. Privacy and Windows: no advertising ID, telemetry, activity history, typing and speech collection, Bing in Start, Copilot, Recall, Widgets, tips, ads or apps installed on their own. Background services you may not need (telemetry, maps, SysMain, search indexing, Xbox, printing). Presets (Recommended, Gaming, Privacy) turn on a group at once. Tweaks with a trade-off say so and are never part of a preset. Everything can be undone: the app saves the previous values and creates a restore point first. |
 | Remove apps | The apps that came with Windows or the PC and that most people never use (News, Weather, Solitaire, Clipchamp, Copilot, Candy Crush and other promotions), already checked, and the ones some people use (Xbox, Phone Link, Teams) for you to decide. As administrator they are also removed from Windows itself, so updates do not bring them back. Each one can be installed again from the Microsoft Store. |
+
+![Dashboard](docs/images/dashboard.png)
 
 ![Diagnostics](docs/images/diagnostics.png)
 

@@ -3,7 +3,7 @@
 [English](user-guide.md)
 
 O DriveMedic descobre o que há de errado com um PC Windows, deixa ele mais rápido e cuida dos discos e SSDs. A barra
-lateral tem Diagnóstico, Monitor, Discos, Ajustes, Remover apps e Configurações. Discos reúne tudo sobre os discos em
+lateral tem Resumo, Diagnóstico, Monitor, Discos, Ajustes, Remover apps e Configurações. Discos reúne tudo sobre os discos em
 abas no topo da página: Saúde, Limpeza, Resultados, Otimizar, Espaço e Histórico. Cada seção abaixo corresponde a uma
 página ou aba.
 
@@ -22,9 +22,25 @@ a velocidade. Direitos de administrador acrescentam:
 
 "Reabrir como administrador", no pé da barra lateral, reinicia o app com elevação.
 
+## Resumo
+
+A página inicial. Um bloco por área, cada um com o estado dela em uma ou duas linhas:
+
+| Bloco | Mostra |
+|---|---|
+| Diagnóstico | O veredito e o número de problemas, avisos e dicas |
+| Discos | A pior saúde entre os discos e a lista de discos |
+| Monitor | Uso de processador, memória e disco agora, e os picos registrados |
+| Limpeza | Quanto a última análise pode liberar, e o espaço livre no C: |
+| Ajustes | Quantos ajustes estão ligados, e quantos o DriveMedic alterou |
+| Remover apps | Quantos apps talvez você não use, e quantos foram removidos |
+
+Um quadrado colorido marca o que precisa de atenção: vermelho para problema, amarelo para atenção, verde quando está
+tudo bem. Clique num bloco para abrir a página.
+
 ## Diagnóstico
 
-A página inicial. Ela lê o que o Windows já registra sobre os últimos 30 dias e transforma isso numa lista de
+Ela lê o que o Windows já registra sobre os últimos 30 dias e transforma isso numa lista de
 problemas, os mais graves primeiro. Cada problema diz quantas vezes aconteceu, quando foi a última e o que fazer, e a
 maioria tem um botão que abre o lugar certo: Monitor de Confiabilidade, Gerenciador de Dispositivos, Gerenciador de
 Tarefas, ou as abas Saúde, Otimizar ou Limpeza. Nada muda no PC; "Verificar de novo" lê tudo outra vez.

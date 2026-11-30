@@ -8,7 +8,7 @@ o PC lento, cerca de 50 ajustes de desempenho, jogos e privacidade, remoção de
 (S.M.A.R.T.), velocidade, firmware, otimização, mapa de espaço e limpeza revisada por uma IA local. Toda mudança pode
 ser desfeita, e nada é apagado sem a sua confirmação. Antes se chamava PC Cleaner.
 
-![DriveMedic: diagnóstico, monitor, saúde dos discos, teste de velocidade, análise de limpeza revisada pela IA local, mapa de espaço, otimização, ajustes do Windows e remoção de apps](docs/images/demo.gif)
+![DriveMedic: resumo, diagnóstico, monitor, saúde dos discos, teste de velocidade, análise de limpeza revisada pela IA local, mapa de espaço, otimização, ajustes do Windows e remoção de apps](docs/images/demo.gif)
 
 ## Download
 
@@ -25,6 +25,7 @@ abra `DriveMedic.exe`. O zip também traz `dmedic.exe`, a versão de linha de co
 
 | Página | O que você ganha |
 |---|---|
+| Resumo | A página inicial: um bloco por área com o estado dela (problemas encontrados, saúde dos discos, processador, memória e disco agora, espaço a liberar, ajustes ligados, apps para remover). Clique num bloco para abrir a página. |
 | Diagnóstico | O que o Windows registrou nos últimos 30 dias, já interpretado: telas azuis com o código de parada, desligamentos inesperados, reinícios do driver de vídeo, erros de hardware, erros de disco e do sistema de arquivos, programas e serviços que travam sempre, falta de memória e o programa responsável, dispositivos que não funcionam, desgaste da bateria, disco do sistema quase cheio e semanas sem reiniciar. Cada problema diz o que fazer e abre a ferramenta ou página certa do Windows. A IA local escreve um resumo curto. Só leitura: nada muda no PC. |
 | Monitor | Processador, memória e o disco mais ocupado neste momento, com o último minuto em linha, e os programas que estão usando cada um (ordene por processador, memória ou disco). Quando um deles fica acima de 90% por 15 segundos ou mais, o pico é gravado com o programa responsável, enquanto o DriveMedic estiver aberto. Tudo fica no PC. |
 | Discos | Tudo sobre os discos, em abas no topo da página: |
@@ -36,6 +37,8 @@ abra `DriveMedic.exe`. O zip também traz `dmedic.exe`, a versão de linha de co
 | &nbsp;&nbsp;Histórico | O que foi limpo. Arquivos em quarentena e movidos podem ser restaurados. |
 | Ajustes | Cerca de 50 configurações do Windows para desempenho, jogos e privacidade, um botão cada. Jogos: Modo de Jogo, os planos de energia Alto desempenho e Desempenho máximo (Ultimate Performance), mais processador para jogos, sem limitação de rede ou de energia, prioridade para o app em primeiro plano, sem aceleração do mouse, sem gravação de jogos em segundo plano, agendamento da GPU, otimizações de tela cheia e integridade de memória desligadas. Velocidade: apps de inicialização sem atraso, menus e repetição de tecla mais rápidos, sem animações nem transparência, Edge e apps da Store sem rodar em segundo plano. Privacidade e Windows: sem ID de publicidade, telemetria, histórico de atividades, coleta de digitação e fala, Bing no Iniciar, Copilot, Recall, Widgets, dicas, anúncios ou apps instalados sozinhos. Serviços em segundo plano que você pode não usar (telemetria, mapas, SysMain, indexação da pesquisa, Xbox, impressão). Os prontos (Recomendado, Jogos, Privacidade) ligam um grupo de uma vez. Ajustes com contrapartida avisam e nunca entram nos prontos. Tudo pode ser desfeito: o app guarda os valores anteriores e cria um ponto de restauração antes. |
 | Remover apps | Os apps que vieram com o Windows ou com o PC e que a maioria nunca usa (Notícias, Clima, Paciência, Clipchamp, Copilot, Candy Crush e outras promoções), já marcados, e os que algumas pessoas usam (Xbox, Link to Phone, Teams) para você decidir. Como administrador eles também saem do próprio Windows, então as atualizações não os trazem de volta. Cada um pode ser instalado de novo pela Microsoft Store. |
+
+![Resumo](docs/images/dashboard.png)
 
 ![Diagnóstico](docs/images/diagnostics.png)
 

@@ -29,11 +29,12 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
   Never references UI.
 - `src/DriveMedic.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
   `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
-- Sidebar (`MainViewModel.Nav`): Diagnostics (start page), Monitor, Disks, Tweaks, Remove apps, Settings. Disks is a
+- Sidebar (`MainViewModel.Nav`): Dashboard (start page; `DashboardViewModel` only reads the other view models),
+  Diagnostics, Monitor, Disks, Tweaks, Remove apps, Settings. Disks is a
   section whose pages are tabs (`DiskTabs`: Health, Cleanup, Results, Optimize, Space, History); `SelectedSection` is the
   sidebar item, `SelectedNav` the page, and the section reopens its last tab.
-  Diagnostics/Disks/Optimize/Tweaks/Apps/Space/Monitor have their own view models and load on first visit (Monitor starts
-  with the app so spikes are recorded on any page).
+  Diagnostics/Disks/Optimize/Tweaks/Apps/Space/Monitor have their own view models and load on first visit (Monitor, Tweaks
+  and Apps start with the app: spikes are recorded on any page and the Dashboard needs them).
 - `legacy-python/`: the old Python version, local reference only (not in git).
 - Named PC Cleaner until 2.0.0 (repo `pc-cleaner`). Data lives in `%LOCALAPPDATA%\DriveMedic`; `AppPaths.ForUser` moves
   the old `%LOCALAPPDATA%\PCCleaner` there on first start.

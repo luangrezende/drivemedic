@@ -149,6 +149,10 @@ internal sealed class Tour(string dir)
         vm.SelectedNav = vm.NavApps;
         Hold(2.6);
 
+        // Dashboard: every area in one page, the start page of the app.
+        vm.SelectedNav = vm.NavDashboard;
+        Hold(3.0);
+
         window.Close();
         return index;
     }

@@ -3,7 +3,7 @@
 [Português](user-guide.pt-BR.md)
 
 DriveMedic finds what is wrong with a Windows PC, makes it faster and looks after its disks and SSDs. The sidebar has
-Diagnostics, Monitor, Disks, Tweaks, Remove apps and Settings. Disks holds everything about the disks in tabs at the
+Dashboard, Diagnostics, Monitor, Disks, Tweaks, Remove apps and Settings. Disks holds everything about the disks in tabs at the
 top of the page: Health, Cleanup, Results, Optimize, Space and History. Each section below matches a page or a tab.
 
 ## Administrator or not
@@ -20,9 +20,25 @@ Administrator rights add:
 
 "Reopen as administrator" at the bottom of the sidebar restarts the app elevated.
 
+## Dashboard
+
+The start page. One tile per area, each with its state in a line or two:
+
+| Tile | Shows |
+|---|---|
+| Diagnostics | The verdict and the number of problems, warnings and tips |
+| Disks | The worst disk health and the list of disks |
+| Monitor | Processor, memory and disk use now, and the spikes recorded |
+| Cleanup | How much the last scan can free, and the free space on C: |
+| Tweaks | How many tweaks are on, and how many DriveMedic changed |
+| Remove apps | How many apps you may not need, and how many were removed |
+
+A coloured square marks what needs a look: red for a problem, yellow for attention, green when all is well. Click a
+tile to open its page.
+
 ## Diagnostics
 
-The start page. It reads what Windows already records about the last 30 days and turns it into a list of issues, most
+It reads what Windows already records about the last 30 days and turns it into a list of issues, most
 serious first. Each issue says how often it happened, when it last happened and what to do, and most have a button that
 opens the right place: Reliability Monitor, Device Manager, Task Manager, or the Disks, Optimize or Cleanup page.
 Nothing on the PC changes; "Check again" reads everything again.

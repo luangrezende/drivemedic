@@ -112,4 +112,24 @@
     <Setter Property="MinHeight" Value="44" />
     <Setter Property="Padding" Value="14,0" />
   </Style>
+
+  <!-- Dashboard: a tile is one button: the whole area opens its page. -->
+  <Style Selector="Button.tile">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Padding" Value="20,18" />
+    <Setter Property="MinHeight" Value="132" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SectionDividerBrush}" />
+  </Style>
+  <!-- Button.btn lays its StackPanel out in a row; a tile reads top to bottom. -->
+  <Style Selector="Button.tile > StackPanel">
+    <Setter Property="Orientation" Value="Vertical" />
+    <Setter Property="Spacing" Value="12" />
+  </Style>
+  <Style Selector="Button.tile TextBlock.head">
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
 </Styles>

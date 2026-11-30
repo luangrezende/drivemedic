@@ -4,6 +4,7 @@
 
 ### Added
 
+- Dashboard, the new start page: one tile per area with its state; a click opens the page.
 - Monitor page and `dmedic monitor`: processor, memory and the busiest disk live, the programs using them, and a log
   of spikes (above 90% for 15 seconds or more) with the program behind each one, recorded while the app is open.
 - 29 more tweaks, about 50 in all: Ultimate Performance plan, more processor time for games, no network or power
@@ -18,6 +19,7 @@
 ### Changed
 
 - Disks, Cleanup, Results, Optimize, Space and History are now tabs of a single Disks page.
+- Shorter, plainer descriptions and help texts throughout the app.
 
 ## [2.3.0] - 2026-11-30
 

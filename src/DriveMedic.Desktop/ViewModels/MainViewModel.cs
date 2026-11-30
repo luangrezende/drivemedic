@@ -31,6 +31,7 @@ public sealed partial class MainViewModel : ObservableObject
         adminOverride = isAdmin;
         IsAdmin = isAdmin ?? Elevation.IsAdmin();
         Settings = Settings.Load(paths);
+        NavDashboard = new NavItem(L.T("Dashboard"), Icons.Get("HomeIcon"));
         NavDiagnostics = new NavItem(L.T("Diagnostics"), Icons.Get("GaugeIcon"));
         NavMonitor = new NavItem(L.T("Monitor"), Icons.Get("GraphIcon"));
         NavDiskSection = new NavItem(L.T("Disks"), Icons.Get("DiskIcon"));
@@ -43,7 +44,7 @@ public sealed partial class MainViewModel : ObservableObject
         NavApps = new NavItem(L.T("Remove apps"), Icons.Get("PackageIcon"));
         NavHistory = new NavItem(L.T("History"), Icons.Get("ClockIcon"));
         NavSettings = new NavItem(L.T("Settings"), Icons.Get("GearIcon"));
-        Nav = [NavDiagnostics, NavMonitor, NavDiskSection, NavTweaks, NavApps, NavSettings];
+        Nav = [NavDashboard, NavDiagnostics, NavMonitor, NavDiskSection, NavTweaks, NavApps, NavSettings];
         DiskTabs = [NavDisks, NavClean, NavResults, NavOptimize, NavSpace, NavHistory];
         var commands = runner ?? new CommandRunner();
         Disks = new DisksViewModel(commands, IsAdmin, paths);
@@ -55,8 +56,9 @@ public sealed partial class MainViewModel : ObservableObject
         Monitor = new MonitorViewModel(probe ?? (() => new WindowsProbe()), new SpikeLog(SpikeLog.Default(paths)));
         Diagnostics = new DiagnosticsViewModel(commands, IsAdmin, env.SystemDrive,
             (issues, ct) => Advisor.SummarizeIssuesAsync(issues, Settings, commands, env, ct), Go);
-        selectedNav = NavDiagnostics;
-        selectedSection = NavDiagnostics;
+        Dashboard = new DashboardViewModel(this);
+        selectedNav = NavDashboard;
+        selectedSection = NavDashboard;
         Scanners = [.. ScanEngine.AllScanners.Select(s => new ScannerOption(s.Id, s.Title, s.Description, Icons.Get(s.Icon))
         {
             IsEnabled = ScanEngine.DefaultEnabled.Contains(s.Id),
@@ -69,10 +71,14 @@ public sealed partial class MainViewModel : ObservableObject
             StartAiSetup();
             Diagnostics.EnsureLoaded();
             Disks.EnsureLoaded();
+            Tweaks.EnsureLoaded();
+            Apps.EnsureLoaded();
             // Spikes are recorded for as long as the app is open, not only while the page is visible.
             Monitor.EnsureLoaded();
         }
     }
+
+    public DashboardViewModel Dashboard { get; }
 
     public DiagnosticsViewModel Diagnostics { get; }
 
@@ -110,6 +116,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     private readonly Dictionary<NavItem, NavItem> lastTab = [];
 
+    public NavItem NavDashboard { get; }
+
     public NavItem NavDiagnostics { get; }
 
     public NavItem NavDisks { get; }
@@ -132,7 +140,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The page shown.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace), nameof(IsTweaks), nameof(IsMonitor),
+    [NotifyPropertyChangedFor(nameof(IsDashboard), nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace), nameof(IsTweaks), nameof(IsMonitor),
         nameof(IsApps), nameof(IsHistory), nameof(IsSettings), nameof(PageSubtitle), nameof(SelectedTab))]
     private NavItem selectedNav;
 
@@ -169,6 +177,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    public bool IsDashboard => SelectedNav == NavDashboard;
+
     public bool IsDiagnostics => SelectedNav == NavDiagnostics;
 
     public bool IsDisks => SelectedNav == NavDisks;
@@ -195,6 +205,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string PageSubtitle => SelectedNav switch
     {
+        _ when IsDashboard => L.T("Summary of the PC. Click an area to open it."),
         _ when IsDiagnostics => L.T("Errors, crashes and anomalies Windows recorded, and what to do."),
         _ when IsDisks => L.T("Health, free space and firmware of each disk."),
         _ when IsOverview => L.T("See what can be freed and clean it. Nothing is deleted without confirmation."),
@@ -225,7 +236,13 @@ public sealed partial class MainViewModel : ObservableObject
             lastTab[section] = value;
         }
         SelectedSection = section;
-        if (value == NavDiagnostics)
+        if (value == NavDashboard)
+        {
+            Tweaks.EnsureLoaded();
+            Apps.EnsureLoaded();
+            Dashboard.Refresh();
+        }
+        else if (value == NavDiagnostics)
         {
             Diagnostics.EnsureLoaded();
         }
