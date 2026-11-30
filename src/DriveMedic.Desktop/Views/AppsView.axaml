@@ -18,127 +18,137 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Arc Classes="spinner" VerticalAlignment="Center" />
-          <TextBlock Text="{l:T 'Looking for preinstalled apps...'}" VerticalAlignment="Center" />
-        </StackPanel>
-      </Border>
+        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Arc Classes="spinner" VerticalAlignment="Center" />
+            <TextBlock Text="{l:T 'Looking for preinstalled apps...'}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
 
-      <Border Classes="alert" IsVisible="{Binding HasError}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-          <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="btn" Content="{l:T 'Try again'}" Command="{Binding ReloadCommand}" />
-        </Grid>
-      </Border>
-
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding HasStatus}" Padding="14,10">
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Arc Classes="spinner" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        </StackPanel>
-      </Border>
-
-      <Border Classes="panel" Padding="24,18" IsVisible="{Binding IsEmpty}">
-        <StackPanel Spacing="4">
-          <TextBlock Classes="section" Text="{l:T 'Nothing to remove'}" />
-          <TextBlock Classes="muted caption" TextWrapping="Wrap"
-                     Text="{l:T 'None of the preinstalled apps DriveMedic knows about is on this PC.'}" />
-        </StackPanel>
-      </Border>
-
-      <!-- Actions -->
-      <Border Classes="panel" Padding="24,18" IsVisible="{Binding ShowContent}">
-        <StackPanel Spacing="12">
+        <Border Classes="alert" IsVisible="{Binding HasError}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="section" Text="{l:T 'Preinstalled apps'}" />
-              <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{Binding ScopeNote}" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
-              <Button Classes="btn ghost" Content="{l:T 'Uncheck all'}" Command="{Binding ClearChecksCommand}" />
-              <Button Classes="btn primary" Command="{Binding AskRemoveCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Path Classes="icon" Data="{StaticResource TrashIcon}" />
-                  <TextBlock Text="{Binding RemoveText}" />
-                </StackPanel>
-              </Button>
-            </StackPanel>
+            <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="btn" Content="{l:T 'Try again'}" Command="{Binding ReloadCommand}" />
           </Grid>
-          <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding IsConfirming}" Padding="14,10">
+        </Border>
+
+        <Border Classes="panel" Padding="24,18" IsVisible="{Binding IsEmpty}">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="section" Text="{l:T 'Nothing to remove'}" />
+            <TextBlock Classes="muted caption" TextWrapping="Wrap"
+                       Text="{l:T 'None of the preinstalled apps DriveMedic knows about is on this PC.'}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Actions -->
+        <Border Classes="panel" Padding="24,18" IsVisible="{Binding ShowContent}">
+          <StackPanel Spacing="12">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button Classes="btn" Content="{l:T 'Cancel'}" Command="{Binding CancelRemoveCommand}" />
-                <Button Classes="btn primary" Content="{l:T 'Remove'}" Command="{Binding RemoveCommand}" />
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="{l:T 'Preinstalled apps'}" />
+                <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{Binding ScopeNote}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <Button Classes="btn ghost" Content="{l:T 'Uncheck all'}" Command="{Binding ClearChecksCommand}" />
+                <Button Classes="btn primary" Command="{Binding AskRemoveCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Classes="icon" Data="{StaticResource TrashIcon}" />
+                    <TextBlock Text="{Binding RemoveText}" />
+                  </StackPanel>
+                </Button>
               </StackPanel>
             </Grid>
-          </Border>
-        </StackPanel>
-      </Border>
+            <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding IsConfirming}" Padding="14,10">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                  <Button Classes="btn" Content="{l:T 'Cancel'}" Command="{Binding CancelRemoveCommand}" />
+                  <Button Classes="btn primary" Content="{l:T 'Remove'}" Command="{Binding RemoveCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Border>
 
-      <Border Classes="panel" Padding="24,18" IsVisible="{Binding HasSuggested}">
-        <StackPanel Spacing="14">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <Border Classes="panel" Padding="24,18" IsVisible="{Binding HasSuggested}">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="{l:T 'Usually not needed'}" />
+                <TextBlock Classes="muted caption" TextWrapping="Wrap"
+                           Text="{l:T 'Promotions, discontinued apps and apps few people open. Already checked.'}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="btn ghost" Content="{l:T 'Check all'}" Command="{Binding CheckSuggestedCommand}" VerticalAlignment="Top" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Suggested}" ItemTemplate="{StaticResource AppRowTemplate}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="panel" Padding="24,18" IsVisible="{Binding HasOthers}">
+          <StackPanel Spacing="14">
             <StackPanel Spacing="2">
-              <TextBlock Classes="section" Text="{l:T 'Usually not needed'}" />
-              <TextBlock Classes="muted caption" TextWrapping="Wrap"
-                         Text="{l:T 'Promotions, discontinued apps and apps few people open. Already checked.'}" />
+              <TextBlock Classes="section" Text="{l:T 'Used by some people'}" />
+              <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{l:T 'Check one only if you do not use it.'}" />
             </StackPanel>
-            <Button Grid.Column="1" Classes="btn ghost" Content="{l:T 'Check all'}" Command="{Binding CheckSuggestedCommand}" VerticalAlignment="Top" />
-          </Grid>
-          <ItemsControl ItemsSource="{Binding Suggested}" ItemTemplate="{StaticResource AppRowTemplate}" />
-        </StackPanel>
-      </Border>
-
-      <Border Classes="panel" Padding="24,18" IsVisible="{Binding HasOthers}">
-        <StackPanel Spacing="14">
-          <StackPanel Spacing="2">
-            <TextBlock Classes="section" Text="{l:T 'Used by some people'}" />
-            <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{l:T 'Check one only if you do not use it.'}" />
+            <ItemsControl ItemsSource="{Binding Others}" ItemTemplate="{StaticResource AppRowTemplate}" />
           </StackPanel>
-          <ItemsControl ItemsSource="{Binding Others}" ItemTemplate="{StaticResource AppRowTemplate}" />
-        </StackPanel>
-      </Border>
+        </Border>
 
-      <Border Classes="panel" Padding="24,18" IsVisible="{Binding HasRemoved}">
-        <StackPanel Spacing="14">
-          <StackPanel Spacing="2">
-            <TextBlock Classes="section" Text="{l:T 'Removed by DriveMedic'}" />
-            <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{l:T 'Get it back opens the app in the Microsoft Store.'}" />
-          </StackPanel>
-          <ItemsControl ItemsSource="{Binding Removed}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:RemovedRow">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,10">
-                  <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                    <TextBlock Classes="muted caption" Text="{Binding When}" />
-                  </StackPanel>
-                  <Button Grid.Column="1" Classes="btn ghost" Command="{Binding GetBackCommand}" AutomationProperties.Name="{Binding Name}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <Path Classes="icon" Data="{StaticResource DownloadIcon}" />
-                      <TextBlock Text="{l:T 'Get it back'}" />
+        <Border Classes="panel" Padding="24,18" IsVisible="{Binding HasRemoved}">
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="section" Text="{l:T 'Removed by DriveMedic'}" />
+              <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{l:T 'Get it back opens the app in the Microsoft Store.'}" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Removed}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RemovedRow">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,10">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <TextBlock Classes="muted caption" Text="{Binding When}" />
                     </StackPanel>
-                  </Button>
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </Border>
+                    <Button Grid.Column="1" Classes="btn ghost" Command="{Binding GetBackCommand}" AutomationProperties.Name="{Binding Name}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource DownloadIcon}" />
+                        <TextBlock Text="{l:T 'Get it back'}" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding !IsAdmin}" Padding="14,10">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-          <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{l:T 'As administrator, removed apps do not come back with Windows updates.'}"
-                     TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
-        </Grid>
+        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding !IsAdmin}" Padding="14,10">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{l:T 'As administrator, removed apps do not come back with Windows updates.'}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <!-- Notices float over the top of the page instead of pushing it down. -->
+    <StackPanel Classes="toasts" Spacing="8" MaxWidth="1000" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="0,0,16,0">
+      <Border Classes="toast" IsVisible="{Binding HasStatus}">
+        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" Padding="14,0,0,0">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Arc Classes="spinner" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,10,12,10" />
+            <Button Grid.Column="2" Classes="btn ghost toast-close" Command="{Binding DismissStatusCommand}"
+                    AutomationProperties.Name="{l:T 'Close'}" ToolTip.Tip="{l:T 'Close'}">
+              <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+            </Button>
+          </Grid>
+        </Border>
       </Border>
     </StackPanel>
-  </ScrollViewer>
+  </Grid>
 </UserControl>

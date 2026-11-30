@@ -199,6 +199,9 @@ public sealed partial class AppsViewModel(AppService service, bool isAdmin) : Ob
     private void OpenStore(RemovedApp app) => service.OpenStore(app);
 
     [RelayCommand]
+    private void DismissStatus() => Status = null;
+
+    [RelayCommand]
     private static void RelaunchAsAdmin() => AdminRelaunch.Run();
 }
 

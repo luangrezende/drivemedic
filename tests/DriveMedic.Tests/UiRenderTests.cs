@@ -70,6 +70,13 @@ public sealed class UiRenderTests
             vm.SelectedNav = vm.NavUpdates;
         }),
         ("14-dashboard", vm => vm.SelectedNav = vm.NavDashboard),
+        ("15-notices", vm =>
+        {
+            vm.Tweaks.Show(DemoData.Tweaks());
+            vm.Tweaks.Status = L.T("Restore point created.");
+            vm.Tweaks.RestartNote = L.T("Some changes show after you sign out and back in.");
+            vm.SelectedNav = vm.NavTweaks;
+        }),
     ];
 
     [Fact]

@@ -175,6 +175,9 @@ public sealed partial class UpdatesViewModel(UpdateService service, bool isAdmin
     private void OpenWindowsUpdate() => service.OpenWindowsUpdate();
 
     [RelayCommand]
+    private void DismissStatus() => Status = null;
+
+    [RelayCommand]
     private static void RelaunchAsAdmin() => AdminRelaunch.Run();
 }
 

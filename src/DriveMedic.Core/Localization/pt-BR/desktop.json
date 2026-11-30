@@ -360,5 +360,6 @@
   "Open Windows Update": "Abrir o Windows Update",
   "Without administrator rights, Windows may ask for permission for some programs.": "Sem direitos de administrador, o Windows pode pedir permissão para alguns programas.",
   "Always open as administrator": "Sempre abrir como administrador",
-  "Every action works. Windows asks for permission each time DriveMedic opens.": "Todas as ações funcionam. O Windows pede permissão sempre que o DriveMedic abre."
+  "Every action works. Windows asks for permission each time DriveMedic opens.": "Todas as ações funcionam. O Windows pede permissão sempre que o DriveMedic abre.",
+  "Close": "Fechar"
 }

@@ -161,6 +161,12 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
     }
 
     [RelayCommand]
+    private void DismissStatus() => Status = null;
+
+    [RelayCommand]
+    private void DismissRestartNote() => RestartNote = null;
+
+    [RelayCommand]
     private static void RelaunchAsAdmin() => AdminRelaunch.Run();
 }
 

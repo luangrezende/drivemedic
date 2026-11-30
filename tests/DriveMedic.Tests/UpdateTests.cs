@@ -116,6 +116,20 @@ public sealed class UpdateTests
     }
 
     [Fact]
+    public async Task The_result_notice_closes_with_its_x()
+    {
+        var (service, _) = Service((_, _) => new CommandResult(0, "", false));
+        var vm = new UpdatesViewModel(service, isAdmin: true);
+        vm.Show(UpdateService.Parse(German)!);
+        await vm.UpdateCommand.ExecuteAsync(null);
+        Assert.True(vm.HasStatus);
+
+        vm.DismissStatusCommand.Execute(null);
+
+        Assert.False(vm.HasStatus);
+    }
+
+    [Fact]
     public void The_app_asks_to_elevate_at_start_only_when_the_setting_is_on_and_it_is_not_admin_yet()
     {
         Assert.True(AdminRelaunch.ShouldElevateAtStart(isAdmin: false, alwaysAdmin: true, []));

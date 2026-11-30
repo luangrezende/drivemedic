@@ -9,6 +9,11 @@
   tile.
 - Settings > Always open as administrator.
 
+### Changed
+
+- Notices after an action (Tweaks, Updates, Remove apps) float at the top of the page with a close button instead of
+  pushing the page down.
+
 ### Fixed
 
 - "Reopen as administrator" closed the app without opening it again.
