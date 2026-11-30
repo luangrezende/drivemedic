@@ -69,6 +69,19 @@ internal sealed class Tour(string dir)
         Scroll(to: 520, seconds: 1.2);
         Hold(2.2);
 
+        // Monitor: live readings arrive one per frame, then the spikes recorded with the program behind them.
+        var samples = DemoData.MonitorSamples(150);
+        vm.Monitor.Show(samples[89], samples.Take(90).ToList());
+        vm.Monitor.ShowSpikes(DemoData.Spikes());
+        vm.SelectedNav = vm.NavMonitor;
+        foreach (var sample in samples.Skip(90))
+        {
+            vm.Monitor.Show(sample);
+            Hold(0.1);
+        }
+        Scroll(to: 400, seconds: 1.0);
+        Hold(2.0);
+
         // Disks: health first, then a speed test, then the HDD that needs attention.
         vm.SelectedNav = vm.NavDisks;
         Hold(2.2);

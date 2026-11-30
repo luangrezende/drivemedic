@@ -285,5 +285,22 @@
   "Turn on a group of tweaks at once. Tweaks with a trade-off are never included, and on a laptop the power plan stays as it is.": "Liga um grupo de ajustes de uma vez. Ajustes com contrapartida nunca entram, e em notebook o plano de energia fica como está.",
   "Undo everything": "Desfazer tudo",
   "Trade-off": "Contrapartida",
-  "Tweaks that change the whole PC, and the restore point, need administrator rights.": "Os ajustes que mudam o PC inteiro, e o ponto de restauração, precisam de direitos de administrador."
+  "Tweaks that change the whole PC, and the restore point, need administrator rights.": "Os ajustes que mudam o PC inteiro, e o ponto de restauração, precisam de direitos de administrador.",
+  "Monitor": "Monitor",
+  "Processor, memory and disk right now, the programs using them, and the spikes that slowed the PC down.": "Processador, memória e disco agora, os programas que os usam e os picos que deixaram o PC lento.",
+  "PROCESSOR": "PROCESSADOR",
+  "MEMORY": "MEMÓRIA",
+  "BUSIEST DISK": "DISCO MAIS OCUPADO",
+  "When the processor, memory or a disk stays above {0}% for {1} or more, it is recorded here with the program behind it. Recording runs while DriveMedic is open.": "Quando o processador, a memória ou um disco fica acima de {0}% por {1} ou mais, isso é registrado aqui com o programa responsável. O registro funciona enquanto o DriveMedic está aberto.",
+  "Could not read the PC's activity: {0}": "Não foi possível ler a atividade do PC: {0}",
+  "Most: {0}, {1}%": "Mais: {0}, {1}%",
+  "Windows does not report disk activity on this PC.": "O Windows não informa a atividade do disco neste PC.",
+  "Most: {0}, {1}/s": "Mais: {0}, {1}/s",
+  "Reading the PC activity...": "Lendo a atividade do PC...",
+  "What is using the PC": "O que está usando o PC",
+  "Sort by": "Ordenar por",
+  "PROGRAM": "PROGRAMA",
+  "DISK": "DISCO",
+  "Spikes": "Picos",
+  "Clear": "Limpar"
 }

@@ -2,6 +2,7 @@ using DriveMedic.Core;
 using DriveMedic.Core.Diagnostics;
 using DriveMedic.Core.Disks;
 using DriveMedic.Core.Localization;
+using DriveMedic.Core.Monitoring;
 using DriveMedic.Core.Tweaks;
 using DriveMedic.Desktop.ViewModels;
 
@@ -44,6 +45,53 @@ internal static class DemoData
             new SpaceEntry(Path.Combine(Profile, longName), longName, 7L << 30, 9_000, true, true),
             new SpaceEntry(Profile, L.T("Loose files in this folder"), 200L << 20, 31, false, false),
         ]);
+    }
+
+    /// <summary>Two minutes of readings for the Monitor page: a busy evening with a photo editor, a browser and the
+    /// antivirus scanning. Deterministic, so the images do not change between runs.</summary>
+    public static IReadOnlyList<SystemSample> MonitorSamples(int count = 120)
+    {
+        var t0 = new DateTime(2026, 11, 24, 21, 0, 0, DateTimeKind.Utc);
+        const long total = 16L << 30;
+        return [.. Enumerable.Range(0, count).Select(i =>
+        {
+            var cpu = 30 + (18 * Math.Sin(i / 5.0)) + (i % 7 == 0 ? 14 : 0);
+            var memory = 71 + (2 * Math.Sin(i / 11.0));
+            var disk = 6 + (i % 13 < 3 ? 55 : 0) + (4 * Math.Cos(i / 3.0));
+            ProcessUsage[] processes =
+            [
+                new("Photoshop", 1, cpu * 0.55, 3_400_000_000, i % 13 < 3 ? 9_000_000 : 400_000),
+                new("chrome", 24, cpu * 0.2, 2_900_000_000, 1_200_000),
+                new("MsMpEng", 1, cpu * 0.1, 310_000_000, i % 13 < 3 ? 58_000_000 : 3_000_000),
+                new("Teams", 6, 3.2, 1_100_000_000, 0),
+                new("explorer", 1, 1.1, 180_000_000, 0),
+                new("OneDrive", 1, 0.8, 120_000_000, 2_500_000),
+                new("Discord", 5, 0.6, 640_000_000, 0),
+                new("svchost", 92, 0.5, 900_000_000, 300_000),
+                new("SearchIndexer", 1, 0.2, 60_000_000, 0),
+            ];
+            return new SystemSample(t0.AddSeconds(i), cpu, memory, disk, (long)(total * memory / 100), total, processes);
+        })];
+    }
+
+    /// <summary>Spikes recorded on that PC over the last days.</summary>
+    public static IReadOnlyList<Spike> Spikes()
+    {
+        var t = new DateTime(2026, 11, 24, 20, 12, 0, DateTimeKind.Utc);
+        return
+        [
+            new(Resource.Cpu, t, t.AddSeconds(45), 100, "Photoshop", 82),
+            new(Resource.Memory, t.AddDays(-1).AddHours(-3), t.AddDays(-1).AddHours(-3).AddMinutes(2), 96, "chrome", 7.4 * (1L << 30)),
+            new(Resource.Disk, t.AddDays(-3).AddHours(-11), t.AddDays(-3).AddHours(-11).AddMinutes(4), 100, "MsMpEng", 38_000_000),
+        ];
+    }
+
+    /// <summary>Fills the Monitor page with the sample readings and spikes.</summary>
+    public static void Monitor(MainViewModel vm)
+    {
+        var samples = MonitorSamples();
+        vm.Monitor.Show(samples[^1], samples);
+        vm.Monitor.ShowSpikes(Spikes());
     }
 
     /// <summary>The Tweaks page on a PC without administrator rights: a few tweaks already on, some changed by the app,

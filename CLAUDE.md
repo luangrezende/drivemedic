@@ -13,7 +13,7 @@ Scope: diagnosing the PC (read only), disks and SSDs, and reversible Windows twe
 - Lint: warnings are errors; `dotnet format DriveMedic.slnx --verify-no-changes` (CI runs it)
 - CLI: `dotnet run --project src/DriveMedic.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
   `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`,
-  `-- diagnose [--days 30] [--no-ai]`, `-- tweaks [--on ids|--off ids|--preset X|--undo-all]`, `--lang pt-BR`
+  `-- diagnose [--days 30] [--no-ai]`, `-- tweaks [--on ids|--off ids|--preset X|--undo-all]`, `-- monitor [--minutes N] [--history]`, `--lang pt-BR`
 - Release: bump `<Version>` in `Directory.Build.props`, add the `CHANGELOG.md` section, push tag `v<version>`
   (`.github/workflows/release.yml` builds the zip and the GitHub release)
 
@@ -26,8 +26,9 @@ Scope: diagnosing the PC (read only), disks and SSDs, and reversible Windows twe
   Never references UI.
 - `src/DriveMedic.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
   `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
-- Pages: Diagnostics (start page), Disks, Cleanup, Results, Optimize, Tweaks, Space, History, Settings.
-  Diagnostics/Disks/Optimize/Tweaks/Space have their own view models and load on first visit.
+- Pages: Diagnostics (start page), Monitor, Disks, Cleanup, Results, Optimize, Tweaks, Space, History, Settings.
+  Diagnostics/Disks/Optimize/Tweaks/Space/Monitor have their own view models and load on first visit (Monitor starts with
+  the app so spikes are recorded on any page).
 - `legacy-python/`: the old Python version, local reference only (not in git).
 - Named PC Cleaner until 2.0.0 (repo `pc-cleaner`). Data lives in `%LOCALAPPDATA%\DriveMedic`; `AppPaths.ForUser` moves
   the old `%LOCALAPPDATA%\PCCleaner` there on first start.
@@ -59,6 +60,10 @@ Scope: diagnosing the PC (read only), disks and SSDs, and reversible Windows twe
   values go to `%LOCALAPPDATA%\DriveMedic\tweaks.json` (first backup kept); undo restores them, or the Windows default
   when the app did not apply it; a missing value counts as the default. A failed write rolls back. As administrator a
   restore point comes first. Presets never include `Careful` tweaks, nor `AvoidOnBattery` ones on a laptop.
+- Monitor (`Monitoring/`): Win32 APIs (GetSystemTimes, GlobalMemoryStatusEx, per-process times and I/O with limited
+  query rights) and the PDH counter by its English name, so nothing depends on the Windows language. A spike is >= 90%
+  that stays >= 75% for 15 s or more (`SpikeDetector`); log in `%LOCALAPPDATA%\DriveMedic\spikes.jsonl`, newest 1,000
+  kept. Local only, nothing is sent.
 - Read Windows tool output language-independently (numbers, JSON, Win32 APIs, our own markers via `PowerShell.Lines`).
 
 ## AI Engine Tools

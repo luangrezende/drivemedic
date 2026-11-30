@@ -1,0 +1,15 @@
+{
+  "Disk at {0}% for {1}": "Disco em {0}% por {1}",
+  "Memory": "Memória",
+  "Memory at {0}% for {1}": "Memória em {0}% por {1}",
+  "Mostly {0} (up to {1} of memory).": "Principalmente {0} (até {1} de memória).",
+  "Mostly {0} ({1}% of the processor on average).": "Principalmente {0} ({1}% do processador em média).",
+  "Mostly {0} ({1}/s on average).": "Principalmente {0} ({1}/s em média).",
+  "No single program stood out.": "Nenhum programa se destacou.",
+  "No spikes recorded yet.": "Nenhum pico registrado ainda.",
+  "Processor": "Processador",
+  "Processor at {0}% for {1}": "Processador em {0}% por {1}",
+  "{0} h {1} min": "{0} h {1} min",
+  "{0} min": "{0} min",
+  "{0} s": "{0} s"
+}

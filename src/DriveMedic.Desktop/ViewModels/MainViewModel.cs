@@ -8,6 +8,7 @@ using DriveMedic.Core.Ai;
 using DriveMedic.Core.Diagnostics;
 using DriveMedic.Core.Localization;
 using DriveMedic.Core.Scanning;
+using DriveMedic.Core.Monitoring;
 using DriveMedic.Core.Tweaks;
 
 namespace DriveMedic.Desktop.ViewModels;
@@ -21,7 +22,7 @@ public sealed partial class MainViewModel : ObservableObject
     private CancellationTokenSource? scanCts;
 
     public MainViewModel(AppPaths paths, KnownFolders env, ICommandRunner? runner = null, bool? isAdmin = null, bool prepareAi = true,
-        IRegistryStore? registry = null)
+        IRegistryStore? registry = null, Func<ISystemProbe>? probe = null)
     {
         this.paths = paths;
         this.env = env;
@@ -30,6 +31,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsAdmin = isAdmin ?? Elevation.IsAdmin();
         Settings = Settings.Load(paths);
         NavDiagnostics = new NavItem(L.T("Diagnostics"), Icons.Get("GaugeIcon"));
+        NavMonitor = new NavItem(L.T("Monitor"), Icons.Get("GraphIcon"));
         NavDisks = new NavItem(L.T("Disks"), Icons.Get("DiskIcon"));
         NavClean = new NavItem(L.T("Cleanup"), Icons.Get("BroomIcon"));
         NavResults = new NavItem(L.T("Results"), Icons.Get("ListIcon"));
@@ -38,13 +40,14 @@ public sealed partial class MainViewModel : ObservableObject
         NavTweaks = new NavItem(L.T("Tweaks"), Icons.Get("WrenchIcon"));
         NavHistory = new NavItem(L.T("History"), Icons.Get("ClockIcon"));
         NavSettings = new NavItem(L.T("Settings"), Icons.Get("GearIcon"));
-        Nav = [NavDiagnostics, NavDisks, NavClean, NavResults, NavOptimize, NavTweaks, NavSpace, NavHistory, NavSettings];
+        Nav = [NavDiagnostics, NavMonitor, NavDisks, NavClean, NavResults, NavOptimize, NavTweaks, NavSpace, NavHistory, NavSettings];
         var commands = runner ?? new CommandRunner();
         Disks = new DisksViewModel(commands, IsAdmin, paths);
         Optimize = new OptimizeViewModel(commands, IsAdmin);
         Space = new SpaceViewModel(commands, env.SystemDrive);
         Tweaks = new TweaksViewModel(new TweakService(registry ?? new WindowsRegistry(), commands, TweakService.DefaultJournal(paths), IsAdmin),
             IsAdmin, TweakService.HasBattery());
+        Monitor = new MonitorViewModel(probe ?? (() => new WindowsProbe()), new SpikeLog(SpikeLog.Default(paths)));
         Diagnostics = new DiagnosticsViewModel(commands, IsAdmin, env.SystemDrive,
             (issues, ct) => Advisor.SummarizeIssuesAsync(issues, Settings, commands, env, ct), Go);
         selectedNav = NavDiagnostics;
@@ -60,10 +63,14 @@ public sealed partial class MainViewModel : ObservableObject
             StartAiSetup();
             Diagnostics.EnsureLoaded();
             Disks.EnsureLoaded();
+            // Spikes are recorded for as long as the app is open, not only while the page is visible.
+            Monitor.EnsureLoaded();
         }
     }
 
     public DiagnosticsViewModel Diagnostics { get; }
+
+    public MonitorViewModel Monitor { get; }
 
     public DisksViewModel Disks { get; }
 
@@ -99,12 +106,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     public NavItem NavTweaks { get; }
 
+    public NavItem NavMonitor { get; }
+
     public NavItem NavHistory { get; }
 
     public NavItem NavSettings { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace), nameof(IsTweaks),
+    [NotifyPropertyChangedFor(nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace), nameof(IsTweaks), nameof(IsMonitor),
         nameof(IsHistory), nameof(IsSettings), nameof(PageTitle), nameof(PageSubtitle))]
     private NavItem selectedNav;
 
@@ -122,6 +131,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsTweaks => SelectedNav == NavTweaks;
 
+    public bool IsMonitor => SelectedNav == NavMonitor;
+
     public bool IsHistory => SelectedNav == NavHistory;
 
     public bool IsSettings => SelectedNav == NavSettings;
@@ -135,6 +146,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ when IsOverview => L.T("Find out how much space you can free and clean with one click. Nothing is deleted without your confirmation."),
         _ when IsResults => L.T("Everything the scan found, by category. Check what you want to clean."),
         _ when IsOptimize => L.T("TRIM on SSDs, defragmentation on HDDs and error checking, using the tools built into Windows."),
+        _ when IsMonitor => L.T("Processor, memory and disk right now, the programs using them, and the spikes that slowed the PC down."),
         _ when IsTweaks => L.T("Windows settings for games, speed and privacy. Each one can be undone, and a restore point comes first."),
         _ when IsSpace => L.T("What takes up the most space, folder by folder. Click a folder to open it."),
         _ when IsHistory => L.T("What has already been cleaned. Quarantined items and moved files can come back."),
@@ -171,6 +183,10 @@ public sealed partial class MainViewModel : ObservableObject
         else if (value == NavTweaks)
         {
             Tweaks.EnsureLoaded();
+        }
+        else if (value == NavMonitor)
+        {
+            Monitor.EnsureLoaded();
         }
     }
 

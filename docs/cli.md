@@ -20,6 +20,14 @@ Reads the errors, crashes and anomalies Windows recorded in the last `--days` da
 issue with what to do about it, most serious first. The local AI writes a short summary at the top; `--no-ai` skips it.
 Read only. Exits with code 2 when there is at least one problem.
 
+## Monitor
+
+### `dmedic monitor [--minutes N] [--history]`
+
+Prints processor, memory, the busiest disk and the busiest program every 2 seconds, and records spikes (a resource
+above 90% for 15 seconds or more, with the program behind it) to the same log the app uses. Stops with Ctrl+C or after
+`--minutes`. `--history` lists the spikes recorded so far, newest first.
+
 ## Cleanup
 
 ### `dmedic scan`

@@ -30,6 +30,8 @@ src/
                       SpeedTest, Optimizer, SystemSpace (Compact OS, restore points), SpaceMap, VendorTools
     Diagnostics/      DiagnosticsService (event log, devices, battery, disk health, free space; read only) and
                       IssueRules (turns them into issues with advice)
+    Monitoring/       WindowsProbe (Win32 and PDH counters), UsageCalculator, SpikeDetector, SpikeLog
+                      (spikes.jsonl) and ResourceMonitor
     Tweaks/           TweakCatalog (the registry and power-plan tweaks), TweakService (apply, undo, journal in
                       tweaks.json, restore point) and WindowsRegistry
     Ai/               Ollama client, automatic setup and the advisor that reviews findings and summarizes the diagnostics

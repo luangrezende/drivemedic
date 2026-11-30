@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Monitor page and `dmedic monitor`: processor, memory and the busiest disk live, the programs using them, and a log
+  of spikes (above 90% for 15 seconds or more) with the program behind each one, recorded while the app is open.
+
 ## [2.3.0] - 2026-11-30
 
 ### Added

@@ -54,6 +54,11 @@ public sealed class UiRenderTests
             vm.Tweaks.Show(DemoData.Tweaks());
             vm.SelectedNav = vm.NavTweaks;
         }),
+        ("11-monitor", vm =>
+        {
+            DemoData.Monitor(vm);
+            vm.SelectedNav = vm.NavMonitor;
+        }),
     ];
 
     [Fact]

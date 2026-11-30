@@ -112,5 +112,9 @@
   "trade-off": "contrapartida",
   "needs administrator": "precisa de administrador",
   "changed by DriveMedic": "mudado pelo DriveMedic",
-  "Presets: {0}": "Prontos: {0}"
+  "Presets: {0}": "Prontos: {0}",
+  "Watching the PC. A resource above {0}% for {1} or more is recorded as a spike. Press Ctrl+C to stop.": "Observando o PC. Um recurso acima de {0}% por {1} ou mais é registrado como pico. Aperte Ctrl+C para parar.",
+  "Spikes recorded: {0}.": "Picos registrados: {0}.",
+  "  dmedic monitor [--minutes N] [--history]": "  dmedic monitor [--minutes N] [--history]",
+  "      watches processor, memory and disk and records spikes with the program behind them": "      observa processador, memória e disco e registra os picos com o programa responsável"
 }

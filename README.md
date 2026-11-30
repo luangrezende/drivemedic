@@ -1,7 +1,7 @@
 # DriveMedic
 
 A Windows tool that finds what is wrong with a PC and looks after its disks: a diagnosis of the errors, crashes and
-anomalies Windows recorded, disk health (S.M.A.R.T.), speed, firmware, optimization, a space map and cleanup reviewed
+anomalies Windows recorded, a live monitor that records the spikes that slow the PC down, disk health (S.M.A.R.T.), speed, firmware, optimization, a space map and cleanup reviewed
 by a local AI. Nothing is deleted until you confirm it. Formerly PC Cleaner.
 
 ![DriveMedic: diagnostics, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization and Windows tweaks](docs/images/demo.gif)
@@ -22,6 +22,7 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 | Page | What you get |
 |---|---|
 | Diagnostics | What Windows recorded in the last 30 days, read for you: blue screens with their stop codes, unexpected shutdowns, graphics driver resets, hardware errors, disk and file system errors, programs and services that keep crashing, low memory and the program behind it, devices that do not work, battery wear, a nearly full system disk and weeks without a restart. Each issue says what to do and opens the right Windows tool or page. The local AI writes a short summary. Read only: nothing on the PC changes. |
+| Monitor | Processor, memory and the busiest disk right now, with the last minute as a line, and the programs using them (sort by processor, memory or disk). When one of them stays above 90% for 15 seconds or more, the spike is recorded with the program behind it, for as long as DriveMedic is open. Everything stays on the PC. |
 | Disks | Health of each disk: temperature, life left with an estimate in years, power-on hours, data written, errors and bad sectors. Free space per volume. A speed test (sequential and random 4K, read and write). A button that opens, or installs, the manufacturer's firmware app. An optional daily alert that shows a Windows notification when a disk gets worse. |
 | Cleanup | Scans for what can go and shows how much you can free. One click cleans what is checked, after a confirmation. |
 | Results | Everything the scan found, by category, item by item. Each item says why it is there and whether it can go. |
@@ -35,6 +36,8 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 | Cleanup | Optimize | Space |
 |---|---|---|
 | ![Cleanup](docs/images/cleanup.png) | ![Optimize](docs/images/optimize.png) | ![Space](docs/images/space.png) |
+
+![Monitor](docs/images/monitor.png)
 
 ![Tweaks](docs/images/tweaks.png)
 
@@ -76,6 +79,7 @@ valid), starts the server and downloads a model sized for the PC. You can turn i
 
 ```
 dmedic diagnose                errors, crashes and anomalies Windows recorded
+dmedic monitor                 watch processor, memory and disk and record spikes
 dmedic scan                    scan and save a plan (deletes nothing)
 dmedic apply --dry-run         show what the plan would do
 dmedic apply                   clean what is checked in the plan

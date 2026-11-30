@@ -41,6 +41,21 @@ Each issue is a **Problem** (fix it), a **Warning** (worth a look) or a **Tip**.
 summary at the top; otherwise a short line says where to start. Without administrator rights only the disk health part
 is shorter.
 
+## Monitor
+
+What the PC is doing right now, read every second:
+
+- **Processor, memory and busiest disk**: the value now, the program using the most of it, and the last minute as a
+  line. "Busiest disk" is the active time of whichever disk is working hardest, which is what makes a PC feel stuck
+  even when the processor is idle.
+- **What is using the PC**: the eight programs using the most processor, memory or disk (pick one in "Sort by"). A
+  program with several processes, such as a browser, is shown once with the count in brackets.
+- **Spikes**: when the processor, memory or a disk stays above 90% for 15 seconds or more, DriveMedic records it with
+  the program that used the most during it. A short burst does not count. Recording runs while DriveMedic is open, on
+  any page, so you can leave it open while the slowdown happens and look afterwards. "Clear" empties the list.
+
+It works without administrator rights. Some protected system processes may show less than they use.
+
 ## Disks
 
 One card per physical disk.
@@ -174,5 +189,6 @@ Everything lives in `%LOCALAPPDATA%\DriveMedic`:
 | `quarantine\` | Files sent to quarantine. |
 | `disk-health.json` | The last state seen by the automatic alert. |
 | `tweaks.json` | The values each tweak replaced, so it can be undone. |
+| `spikes.jsonl` | The recorded spikes, one per line (the newest 1,000). |
 
 Deleting the folder resets the app. Turn off the alert first if it is on.
