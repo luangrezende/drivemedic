@@ -1,0 +1,192 @@
+# Pendências
+
+## Abertas
+
+### PEND-001 — Sem indicador de foco de teclado (toggles, botões, nav, abas)
+- Prioridade: P2
+- Categoria: Accessibility
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/Styles.axaml:67
+- Problema: O ControlTheme de ToggleSwitch troca o template e só tem :pointerover, :checked e :disabled. Nenhum .axaml do projeto tem :focus-visible nem FocusAdorner (busca por 'focus' só acha AutomationProperties). Quem usa teclado não vê o controle focado em Ajustes, Configurações, nav, abas, Button.btn e ToggleButton.option. WCAG 2.4.7 e 2.4.11.
+- Impacto: não avaliado
+- Evidência: O ControlTheme de ToggleSwitch troca o template e só tem :pointerover, :checked e :disabled. Nenhum .axaml do projeto tem :focus-visible nem FocusAdorner (busca por 'focus' só acha AutomationProperties). Quem usa teclado não vê o controle focado em Ajustes, Configurações, nav, abas, Button.btn e ToggleButton.option. WCAG 2.4.7 e 2.4.11.
+- Solução sugerida: Estilos :focus-visible com contorno de 2px em TextBrush para ToggleSwitch (#Track), Button.btn, ListBoxItem (nav, tabs, groups, findings) e ToggleButton.option. Styles.axaml vem do ai-engine-tools: corrigir lá ou sobrescrever em CleanerStyles.axaml.
+- Origem: auditoria de agente
+
+### PEND-002 — Diálogo de confirmação sem foco inicial nem foco preso
+- Prioridade: P2
+- Categoria: Accessibility
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/MainWindow.axaml:115
+- Problema: Border.scrim com Border.dialog no mesmo Panel da janela, sem código de foco. Tab sai do diálogo para nav e botões de fundo. Ao abrir, o foco não vai ao diálogo; ao fechar, não volta. Sem nome acessível nem papel de diálogo. WCAG 2.4.3, 2.1.2 e 4.1.2.
+- Impacto: não avaliado
+- Evidência: Border.scrim com Border.dialog no mesmo Panel da janela, sem código de foco. Tab sai do diálogo para nav e botões de fundo. Ao abrir, o foco não vai ao diálogo; ao fechar, não volta. Sem nome acessível nem papel de diálogo. WCAG 2.4.3, 2.1.2 e 4.1.2.
+- Solução sugerida: Focar Cancelar ao abrir e restaurar o foco ao fechar. Desabilitar o Grid de fundo enquanto IsConfirmOpen. Dar AutomationProperties.Name={Binding ConfirmTitle} ao diálogo.
+- Origem: auditoria de agente
+
+### PEND-003 — Avisos e toasts aparecem sem anúncio ao leitor de tela
+- Prioridade: P2
+- Categoria: Accessibility
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/TweaksView.axaml:101
+- Problema: Toasts (Tweaks, Updates, Apps) e alertas do MainWindow (Error, LastReport) só alternam IsVisible. Não há nenhum AutomationProperties.LiveSetting em Views/*.axaml. WCAG 4.1.3.
+- Impacto: não avaliado
+- Evidência: Toasts (Tweaks, Updates, Apps) e alertas do MainWindow (Error, LastReport) só alternam IsVisible. Não há nenhum AutomationProperties.LiveSetting em Views/*.axaml. WCAG 4.1.3.
+- Solução sugerida: LiveSetting Assertive nos erros e Polite em sucesso e notas, no Border.toast e no alert/infobar de status.
+- Origem: auditoria de agente
+
+### PEND-004 — Nome fixo dos tiles do Resumo esconde o estado do leitor de tela
+- Prioridade: P2
+- Categoria: Accessibility
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/DashboardView.axaml:13
+- Problema: Cada Button.tile tem AutomationProperties.Name fixo ('Diagnostics', 'Disks', ...), que tem precedência sobre o conteúdo. Por isso o veredito, os detalhes e os percentuais não são lidos. WCAG 1.3.1 e 4.1.2.
+- Impacto: não avaliado
+- Evidência: Cada Button.tile tem AutomationProperties.Name fixo ('Diagnostics', 'Disks', ...), que tem precedência sobre o conteúdo. Por isso o veredito, os detalhes e os percentuais não são lidos. WCAG 1.3.1 e 4.1.2.
+- Solução sugerida: Compor o nome com o estado (propriedade AutomationName no VM: 'Diagnóstico: {Title}. {Detail}') ou usar HelpText com o resumo.
+- Origem: auditoria de agente
+
+### PEND-005 — Medidor (Gauge) não expõe valor ao leitor de tela
+- Prioridade: P3
+- Categoria: Accessibility
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/Gauge.cs:8
+- Problema: Gauge herda de Control e só sobrescreve Render: sem OnCreateAutomationPeer, Name nem RangeValue. O valor só existe no TextBlock vizinho, que o nome fixo do tile esconde. WCAG 1.1.1 e 4.1.2.
+- Impacto: não avaliado
+- Evidência: Gauge herda de Control e só sobrescreve Render: sem OnCreateAutomationPeer, Name nem RangeValue. O valor só existe no TextBlock vizinho, que o nome fixo do tile esconde. WCAG 1.1.1 e 4.1.2.
+- Solução sugerida: AutomationPeer com IRangeValueProvider somente leitura (0-100) e Name do recurso, ou marcar o Gauge como Raw e garantir a leitura do texto do valor.
+- Origem: auditoria de agente
+
+### PEND-006 — Alvos clicáveis menores que 44 px
+- Prioridade: P3
+- Categoria: Accessibility
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/Styles.axaml:294
+- Problema: Button.btn MinHeight 32, subtle 40, link 24; trilha do ToggleSwitch 40x20; nav 36-40; CheckBox de cerca de 20x20 em Apps, History, Results e Updates. Visual: filtros e 'Marcar visíveis' em 3-items, 'Compactar' em 7-optimize e ações ghost em 12-apps e 13-updates com 28-30 px. A meta do projeto (ui.md) é 44.
+- Impacto: não avaliado
+- Evidência: Button.btn MinHeight 32, subtle 40, link 24; trilha do ToggleSwitch 40x20; nav 36-40; CheckBox de cerca de 20x20 em Apps, History, Results e Updates. Visual: filtros e 'Marcar visíveis' em 3-items, 'Compactar' em 7-optimize e ações ghost em 12-apps e 13-updates com 28-30 px. A meta do projeto (ui.md) é 44.
+- Solução sugerida: MinHeight 44 em .btn e segmentos, linha inteira clicável para os CheckBox e área de clique maior no ToggleSwitch. Parte disso está no Styles.axaml compartilhado.
+- Origem: auditoria de agente
+
+### PEND-007 — Ícones de estado (Path.status) sem nome acessível
+- Prioridade: P3
+- Categoria: Accessibility
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/CleanerStyles.axaml:284
+- Problema: Path.status marca ok, atenção, erro e ocupado em tiles, rodapé de admin, toasts e linhas de erro, sem AutomationProperties. O estado só chega pela forma e pela cor. WCAG 1.1.1 e 1.4.1.
+- Impacto: não avaliado
+- Evidência: Path.status marca ok, atenção, erro e ocupado em tiles, rodapé de admin, toasts e linhas de erro, sem AutomationProperties. O estado só chega pela forma e pela cor. WCAG 1.1.1 e 1.4.1.
+- Solução sugerida: AutomationProperties.Name ('Sucesso', 'Atenção', 'Erro') ou AccessibilityView=Raw quando o texto ao lado já diz o estado.
+- Origem: auditoria de agente
+
+### PEND-008 — Item selecionado e focado se confundem em nav, abas e grupos
+- Prioridade: P3
+- Categoria: Accessibility
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/Styles.axaml:540
+- Problema: Selecionado: NavSelectedBrush (#EAEAEA sobre #F9F9F9 no claro; sutil no escuro) mais a barra vermelha. Sem estado de foco próprio. Visual: item ativo no escuro quase só pela barra (14-dashboard-en-dark.png).
+- Impacto: não avaliado
+- Evidência: Selecionado: NavSelectedBrush (#EAEAEA sobre #F9F9F9 no claro; sutil no escuro) mais a barra vermelha. Sem estado de foco próprio. Visual: item ativo no escuro quase só pela barra (14-dashboard-en-dark.png).
+- Solução sugerida: :focus-visible com contorno de 2px distinto do fundo de selecionado e fundo de selecionado mais forte no escuro.
+- Origem: auditoria de agente
+
+### PEND-009 — Dois avisos flutuantes empilhados cobrem os botões de preset
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/TweaksView.axaml:99
+- Problema: 15-notices-pt-BR-light.png: toast verde e nota amarela de reinício cobrem o texto e os botões de Presets. 16-update-errors: o toast cobre o topo do card e o botão 'Atualizar 6'. Flutuar foi pedido do dono para não empurrar a página; o problema é o empilhamento sobre ações.
+- Impacto: não avaliado
+- Evidência: 15-notices-pt-BR-light.png: toast verde e nota amarela de reinício cobrem o texto e os botões de Presets. 16-update-errors: o toast cobre o topo do card e o botão 'Atualizar 6'. Flutuar foi pedido do dono para não empurrar a página; o problema é o empilhamento sobre ações.
+- Solução sugerida: Manter flutuante, mas unir a nota de reinício ao toast (um só aviso), ou reservar o topo da lista enquanto houver aviso. Sumir sozinho após alguns segundos quando for sucesso.
+- Origem: auditoria de agente
+
+### PEND-010 — Dados de exemplo em inglês nas telas pt-BR (renders e GIF)
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: tests/Overtune.Tests/DemoData.cs:177
+- Problema: 2-result-pt-BR-light.png: resumo da IA, categorias ('Browser and app cache') e motivos em inglês. 0-disks-pt-BR: nota de admin em inglês. 4-confirm: 'Ações do sistema: empty the recycle bin.'. Origem: DemoData com textos fixos em inglês. O app real passa por L.T (ex.: AppCachesScanner.cs:38, DiskService.cs:43).
+- Impacto: não avaliado
+- Evidência: 2-result-pt-BR-light.png: resumo da IA, categorias ('Browser and app cache') e motivos em inglês. 0-disks-pt-BR: nota de admin em inglês. 4-confirm: 'Ações do sistema: empty the recycle bin.'. Origem: DemoData com textos fixos em inglês. O app real passa por L.T (ex.: AppCachesScanner.cs:38, DiskService.cs:43).
+- Solução sugerida: Passar os textos do DemoData por L.T/L.F com as chaves que já existem no pt-BR e usar os títulos dos scanners.
+- Origem: auditoria de agente
+
+### PEND-011 — Banners com estilos diferentes entre páginas
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/DisksView.axaml:29
+- Problema: 0-disks, 13-updates e 5-history usam infobars brancos com barra lateral e botão ghost sem borda ('Reabrir como administrador' parece texto). 10-tweaks e 16-update-errors usam toasts coloridos com fundo cheio. Em Discos há dois avisos seguidos com estilos diferentes.
+- Impacto: não avaliado
+- Evidência: 0-disks, 13-updates e 5-history usam infobars brancos com barra lateral e botão ghost sem borda ('Reabrir como administrador' parece texto). 10-tweaks e 16-update-errors usam toasts coloridos com fundo cheio. Em Discos há dois avisos seguidos com estilos diferentes.
+- Solução sugerida: Uma classe de banner (ícone, texto e ação) com variantes info, atenção, erro e ok. Ação como botão com borda.
+- Origem: auditoria de agente
+
+### PEND-012 — Botões e toggles desabilitados quase invisíveis e sem motivo
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/OptimizeView.axaml
+- Problema: 7-optimize-pt-BR-light.png: 'Compactar', 'Limitar a 5%', 'Otimizar (TRIM)' e o primário rosa 'Otimizar o que precisa' (branco sobre rosa claro). 10-tweaks: toggles desabilitados cinza-claro. Nada diz 'precisa de administrador'. ToggleSwitch:disabled = Opacity 0.45 (Styles.axaml:73).
+- Impacto: não avaliado
+- Evidência: 7-optimize-pt-BR-light.png: 'Compactar', 'Limitar a 5%', 'Otimizar (TRIM)' e o primário rosa 'Otimizar o que precisa' (branco sobre rosa claro). 10-tweaks: toggles desabilitados cinza-claro. Nada diz 'precisa de administrador'. ToggleSwitch:disabled = Opacity 0.45 (Styles.axaml:73).
+- Solução sugerida: Texto ou tooltip do motivo junto ao controle. Sem admin, deixar clicável e oferecer reabrir como administrador.
+- Origem: auditoria de agente
+
+### PEND-013 — Largura do conteúdo varia entre páginas e abas
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/SettingsView.axaml:9
+- Problema: 6-settings termina em x≈1020 (MaxWidth 760); Ajustes, Atualizações e Monitor em x≈1135; Histórico (5-history) em x≈1152, sem a margem da barra de rolagem; 8-space em 1084.
+- Impacto: não avaliado
+- Evidência: 6-settings termina em x≈1020 (MaxWidth 760); Ajustes, Atualizações e Monitor em x≈1135; Histórico (5-history) em x≈1152, sem a margem da barra de rolagem; 8-space em 1084.
+- Solução sugerida: Padronizar MaxWidth e margem direita em todas as páginas e abas.
+- Origem: auditoria de agente
+
+### PEND-014 — Subtítulo de Configurações fala só de limpeza; 'Ajustes' x 'Configurações'
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/ViewModels/MainViewModel.cs
+- Problema: 6-settings-pt-BR-light.png: subtítulo 'Como a limpeza funciona neste PC.', mas a página tem idioma, administrador, IA e regras. No menu, 'Ajustes' (Tweaks) e 'Configurações' são quase sinônimos.
+- Impacto: não avaliado
+- Evidência: 6-settings-pt-BR-light.png: subtítulo 'Como a limpeza funciona neste PC.', mas a página tem idioma, administrador, IA e regras. No menu, 'Ajustes' (Tweaks) e 'Configurações' são quase sinônimos.
+- Solução sugerida: Subtítulo geral ('Idioma, permissões e limpeza'). Em pt-BR, renomear Ajustes para 'Otimizações'.
+- Origem: auditoria de agente
+
+### PEND-015 — Diálogo de limpeza: título fraco e 'Apagar' pré-selecionado
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/MainWindow.axaml:118
+- Problema: 4-confirm-pt-BR-light.png: título 'Limpar 11,2 GB?' com peso parecido com o corpo; o seletor Apagar/Lixeira/Quarentena marca a opção destrutiva por padrão, com destaque fraco; o overlay escurece pouco.
+- Impacto: não avaliado
+- Evidência: 4-confirm-pt-BR-light.png: título 'Limpar 11,2 GB?' com peso parecido com o corpo; o seletor Apagar/Lixeira/Quarentena marca a opção destrutiva por padrão, com destaque fraco; o overlay escurece pouco.
+- Solução sugerida: Título em tamanho de seção, Lixeira ou Quarentena como padrão para arquivos pessoais, selecionado com destaque claro e overlay mais escuro.
+- Origem: auditoria de agente
+
+### PEND-016 — Lista de 48 ajustes densa, sem separadores e tag de contrapartida apagada
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/TweaksView.axaml
+- Problema: 10-tweaks-pt-BR-light.png: linhas sem separador, metadados pequenos e cinza, 'Contrapartida' como texto cinza minúsculo, toggle longe do texto (x≈1090 x texto em 285).
+- Impacto: não avaliado
+- Evidência: 10-tweaks-pt-BR-light.png: linhas sem separador, metadados pequenos e cinza, 'Contrapartida' como texto cinza minúsculo, toggle longe do texto (x≈1090 x texto em 285).
+- Solução sugerida: Separador sutil entre linhas, tag de contrapartida com ícone ou borda e contraste AA, metadados com mais contraste.
+- Origem: auditoria de agente
+
+### PEND-017 — Espaço: percentuais com cores sem significado e barras sempre vermelhas
+- Prioridade: P3
+- Categoria: UiUx
+- Data: 2026-11-30
+- Local: src/Overtune.Desktop/Views/SpaceView.axaml:65
+- Problema: 8-space-pt-BR-light.png: '81%' verde-azulado, '11%' roxo, '8%' laranja; barras de proporção em vermelho (cor de erro e acento) para pastas normais.
+- Impacto: não avaliado
+- Evidência: 8-space-pt-BR-light.png: '81%' verde-azulado, '11%' roxo, '8%' laranja; barras de proporção em vermelho (cor de erro e acento) para pastas normais.
+- Solução sugerida: Percentual em muted e barra neutra; vermelho só acima de um limite.
+- Origem: auditoria de agente
+
+## Resolvidas

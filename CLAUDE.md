@@ -87,8 +87,10 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
   kept. Local only, nothing is sent.
 - Read Windows tool output language-independently (numbers, JSON, Win32 APIs, our own markers via `PowerShell.Lines`).
 
+<!-- BEGIN:ai-engine-tools -->
 ## AI Engine Tools
-Hub (stable). Perfis: minimal, dotnet, python, desktop, ai, infra. Stack: csharp, javascript, python, typescript, aspnetcore, dotnet-desktop, react.
+Hub (stable). Perfis: minimal, dotnet, python, desktop, infra. Stack: csharp, python, dotnet-desktop.
 Núcleo no CLAUDE.md do usuário; regras por caminho em `.claude/rules/ai-engine/` (carregam só ao tocar arquivo compatível).
 Pendências: `aet pending add`. Checkpoint de tarefa longa: `.claude/session/checkpoint.md`.
 Regra de negócio, decisão e comando deste projeto ficam fora deste bloco.
+<!-- END:ai-engine-tools -->

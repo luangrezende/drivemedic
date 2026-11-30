@@ -1,4 +1,4 @@
-﻿bin/
+bin/
 obj/
 build-temp/
 artifacts/
@@ -10,3 +10,9 @@ __pycache__/
 .omc/
 legacy-python/
 .claude/
+
+# ai-engine-tools
+.claude/session/
+.claude/settings.local.json
+.claude/.ai-engine/
+CLAUDE.local.md
