@@ -17,5 +17,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DriveMedic.Tests" />
+    <InternalsVisibleTo Include="DriveMedic.Demo" />
   </ItemGroup>
 </Project>

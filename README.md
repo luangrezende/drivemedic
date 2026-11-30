@@ -3,7 +3,7 @@
 A Windows tool for disks and SSDs: health (S.M.A.R.T.), speed, firmware, optimization, a space map and cleanup
 reviewed by a local AI. Nothing is deleted until you confirm it. Formerly PC Cleaner.
 
-![Disks page](docs/images/disks.png)
+![DriveMedic: disk health, a speed test, a cleanup scan reviewed by the local AI, the space map and optimization](docs/images/demo.gif)
 
 ## Download
 

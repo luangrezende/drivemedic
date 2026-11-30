@@ -64,6 +64,14 @@ The desktop app and the CLI are thin layers over Core. Core never references UI 
 - `LocalizationTests` keep the code and the catalogs in sync (see below).
 - A new test should fail without the code it protects.
 
+## Screenshots and the README GIF
+
+The images in `docs/images` come from the headless render test, and `docs/images/demo.gif` from `tools\record-demo.cmd`.
+That script runs `tools/DriveMedic.Demo`, which opens the real window headless, walks through the pages with the sample
+data in `tests/DriveMedic.Tests/DemoData.cs` and writes 10 frames per second; ffmpeg then encodes the GIF
+(`winget install Gyan.FFmpeg`). Nothing from the machine that runs it appears in the images. Run it again after a visible
+change.
+
 ## Translations
 
 Code, comments and docs are English. Every text a person sees goes through `L`:
