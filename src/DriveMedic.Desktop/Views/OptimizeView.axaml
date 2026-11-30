@@ -10,7 +10,7 @@
       <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding NeedsAdmin}" Padding="14,10">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
           <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{l:T 'Optimizing and checking disks needs administrator rights. You can see the state, but the buttons stay disabled.'}"
+          <TextBlock Grid.Column="1" Text="{l:T 'Optimizing and checking disks needs administrator rights.'}"
                      TextWrapping="Wrap" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}"
                   Content="{l:T 'Reopen as administrator'}" />
@@ -145,7 +145,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <TextBlock Classes="muted caption" TextWrapping="Wrap"
-                   Text="{l:T 'SSDs are not defragmented: Windows sends TRIM, which tells the SSD what was deleted. HDDs are defragmented. All through the built-in Windows optimizer.'}" />
+                   Text="{l:T 'SSDs get TRIM, HDDs get defragmented, through the Windows optimizer.'}" />
       </StackPanel>
     </StackPanel>
   </ScrollViewer>

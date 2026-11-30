@@ -49,7 +49,7 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
     public bool HasRestartNote => RestartNote is not null;
 
     public string ChangedText => ChangedCount == 0
-        ? L.T("Nothing changed by DriveMedic yet. Every switch can be turned back off.")
+        ? L.T("Nothing changed yet. Every switch can be turned back off.")
         : L.F("{0} changed by DriveMedic. Each one can be undone; the previous values are saved.", ChangedCount);
 
     public void EnsureLoaded()

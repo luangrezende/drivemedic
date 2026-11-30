@@ -38,8 +38,8 @@ public sealed partial class DisksViewModel(ICommandRunner runner, bool isAdmin, 
 
     public string AlertText => AlertEnabled switch
     {
-        true => L.T("Automatic alert is on: every day DriveMedic checks disk health and shows a notification if something gets worse."),
-        false => L.T("Automatic alert is off. Turn it on to get a Windows notification when disk health gets worse."),
+        true => L.T("Alert on: disks are checked daily and you get a notification if one gets worse."),
+        false => L.T("Alert off. Turn it on to be notified when a disk gets worse."),
         _ => L.T("Could not tell whether the automatic alert is on."),
     } + (isAdmin || AlertEnabled == true ? "" : " " + L.T("Without administrator, the alert only uses what Windows reports."));
 
@@ -227,7 +227,7 @@ public sealed partial class DiskCardViewModel : ObservableObject
         FirmwareText = Tool is { } tool
             ? L.F("{0} firmware is updated through the official app, {1}.", tool.Vendor, tool.Name) + " "
                 + (tool.WingetId is null ? L.T("It is not on winget: the button opens the website.") : L.T("If it is not installed, the app installs it for you."))
-            : L.T("There is no known update app for this manufacturer. When there is one, the firmware arrives through Windows Update.");
+            : L.T("No known update app for this manufacturer. Firmware, if any, comes through Windows Update.");
         FirmwareButton = Tool is null ? "" : Tool.WingetId is null ? L.T("Open the website") : L.F("Open {0}", Tool.Name);
     }
 

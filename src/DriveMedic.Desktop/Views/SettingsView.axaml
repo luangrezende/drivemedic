@@ -29,7 +29,7 @@
         <StackPanel Spacing="8">
           <TextBlock Classes="section" Text="{l:T 'Personal files'}" />
           <TextBlock Classes="muted caption" TextWrapping="Wrap"
-                     Text="{l:T 'Cache and recreatable folders (temporary files, browser caches...) are always deleted directly: sending them to the Recycle Bin would not free space. This option applies to installers, duplicates and other personal files.'}" />
+                     Text="{l:T 'Caches and temporary files are always deleted directly (the Recycle Bin would free nothing). This applies to installers, duplicates and other personal files.'}" />
           <ListBox Classes="segments" SelectedIndex="{Binding ModeIndex}" AutomationProperties.Name="{l:T 'Destination of personal files'}">
             <ListBoxItem Content="{l:T 'Delete'}" />
             <ListBoxItem Content="{l:T 'Recycle Bin'}" />
@@ -44,7 +44,7 @@
             <StackPanel Spacing="2">
               <TextBlock Classes="section" Text="{l:T 'Local AI (Ollama)'}" />
               <TextBlock Classes="muted caption" TextWrapping="Wrap"
-                         Text="{l:T 'Reviews installers and large files looking only at name, size and dates. Nothing leaves the PC. If anything is missing, the app installs and sets it up on its own.'}" />
+                         Text="{l:T 'Reviews installers and big files by name, size and date only. Runs on the PC and installs itself if missing.'}" />
             </StackPanel>
             <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseAi}" AutomationProperties.Name="{l:T 'Use local AI'}" />
           </Grid>

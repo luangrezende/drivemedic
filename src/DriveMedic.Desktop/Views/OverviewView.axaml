@@ -35,7 +35,7 @@
         <StackPanel Spacing="14">
           <TextBlock Classes="title" Text="{l:T 'Let us see how much space you can free'}" />
           <TextBlock Classes="muted" MaxWidth="700" HorizontalAlignment="Left"
-                     Text="{l:T 'The analysis only looks: nothing is deleted. It takes less than a minute. Then you see everything split by category and confirm before cleaning.'}" />
+                     Text="{l:T 'Analyzing deletes nothing and takes under a minute. You confirm before anything is cleaned.'}" />
           <Button Classes="btn primary big" Command="{Binding ScanCommand}" HorizontalAlignment="Left" AutomationProperties.Name="{l:T 'Analyze my PC'}">
             <StackPanel>
               <Path Classes="icon" Data="{StaticResource SearchIcon}" />

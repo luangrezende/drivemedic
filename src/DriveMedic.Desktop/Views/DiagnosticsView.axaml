@@ -87,7 +87,7 @@
       <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding !IsAdmin}" Padding="14,10">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
           <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{l:T 'Without administrator rights the disk health check is shorter. Everything else is read the same way.'}"
+          <TextBlock Grid.Column="1" Text="{l:T 'Without administrator rights the disk health check is shorter.'}"
                      TextWrapping="Wrap" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
         </Grid>

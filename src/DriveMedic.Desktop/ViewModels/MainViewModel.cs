@@ -195,16 +195,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string PageSubtitle => SelectedNav switch
     {
-        _ when IsDiagnostics => L.T("Errors, crashes and anomalies Windows recorded, with what to do about each one."),
-        _ when IsDisks => L.T("Health of each disk, free space and firmware updates."),
-        _ when IsOverview => L.T("Find out how much space you can free and clean with one click. Nothing is deleted without your confirmation."),
-        _ when IsResults => L.T("Everything the scan found, by category. Check what you want to clean."),
-        _ when IsOptimize => L.T("TRIM on SSDs, defragmentation on HDDs and error checking, using the tools built into Windows."),
-        _ when IsMonitor => L.T("Processor, memory and disk right now, the programs using them, and the spikes that slowed the PC down."),
-        _ when IsTweaks => L.T("Windows settings for games, speed and privacy. Each one can be undone, and a restore point comes first."),
-        _ when IsSpace => L.T("What takes up the most space, folder by folder. Click a folder to open it."),
-        _ when IsHistory => L.T("What has already been cleaned. Quarantined items and moved files can come back."),
-        _ when IsApps => L.T("Apps that came with Windows or the PC and that you may not need. Each one can be installed again."),
+        _ when IsDiagnostics => L.T("Errors, crashes and anomalies Windows recorded, and what to do."),
+        _ when IsDisks => L.T("Health, free space and firmware of each disk."),
+        _ when IsOverview => L.T("See what can be freed and clean it. Nothing is deleted without confirmation."),
+        _ when IsResults => L.T("Everything the scan found, by category. Check what to clean."),
+        _ when IsOptimize => L.T("TRIM, defragmentation and error checking with the tools built into Windows."),
+        _ when IsMonitor => L.T("Processor, memory and disk now, who is using them, and the recorded spikes."),
+        _ when IsTweaks => L.T("Windows settings for games, speed and privacy. All can be undone; a restore point comes first."),
+        _ when IsSpace => L.T("What takes the most space, folder by folder."),
+        _ when IsHistory => L.T("What was cleaned. Quarantined and moved files can be restored."),
+        _ when IsApps => L.T("Preinstalled apps you may not need. Each one can be reinstalled from the Store."),
         _ => L.T("How cleaning works on this PC."),
     };
 

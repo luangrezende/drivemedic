@@ -132,7 +132,7 @@
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                       <Path Classes="icon muted" Data="{StaticResource BoltIcon}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"
-                                 Text="{l:T 'Speed test: writes and reads a temporary 1 GB file (deleted at the end). Takes 10 to 30 seconds.'}" />
+                                 Text="{l:T 'Speed test: writes and reads a temporary 1 GB file. Takes 10 to 30 seconds.'}" />
                       <Button Grid.Column="2" Classes="btn" Command="{Binding SpeedCommand}" VerticalAlignment="Center"
                               AutomationProperties.Name="{Binding SpeedButton}">
                         <StackPanel>

@@ -65,8 +65,8 @@ public sealed partial class AppsViewModel(AppService service, bool isAdmin) : Ob
     public string ConfirmText => L.F("Remove the checked apps ({0}) from this PC? Each one can be installed again from the Microsoft Store.", CheckedCount);
 
     public string ScopeNote => isAdmin
-        ? L.T("Removed for this account and from Windows itself, so new accounts and Windows updates do not bring them back.")
-        : L.T("Removed for this account. As administrator they are also removed from Windows itself, so updates do not bring them back.");
+        ? L.T("Removed for this account and from Windows, so updates and new accounts do not bring them back.")
+        : L.T("Removed for this account only. As administrator they also leave Windows, so updates do not bring them back.");
 
     public void EnsureLoaded()
     {

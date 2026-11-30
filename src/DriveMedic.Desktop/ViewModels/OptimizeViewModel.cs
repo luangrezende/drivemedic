@@ -38,7 +38,7 @@ public sealed partial class OptimizeViewModel(ICommandRunner runner, bool isAdmi
         : CompactOs switch
         {
             true => L.T("Windows is compacted: system files already take up less space."),
-            false => L.T("Compacting Windows frees 2 to 4 GB by compressing system files. It takes 10 to 20 minutes and is safe."),
+            false => L.T("Compresses system files to free 2 to 4 GB. Takes 10 to 20 minutes; safe."),
             _ => L.T("Could not tell whether Windows is compacted."),
         };
 
@@ -112,7 +112,7 @@ public sealed partial class OptimizeViewModel(ICommandRunner runner, bool isAdmi
 
     public string ScheduleText => ScheduleEnabled switch
     {
-        true => L.T("Windows automatic optimization is on (every week, with nothing for you to do)."),
+        true => L.T("Windows automatic optimization is on (weekly)."),
         false => L.T("Windows automatic optimization is off."),
         _ => L.T("Could not check Windows automatic optimization."),
     };

@@ -10,7 +10,7 @@
     <Border Classes="panel" IsVisible="{Binding !HasResult}" VerticalAlignment="Top" Padding="24,22">
       <StackPanel Spacing="12">
         <TextBlock Classes="title" Text="{l:T 'No analysis yet'}" />
-        <TextBlock Classes="muted" Text="{l:T 'Analyze the PC to see here everything that can be cleaned, split by category.'}" />
+        <TextBlock Classes="muted" Text="{l:T 'Analyze the PC to list what can be cleaned.'}" />
         <Button Classes="btn primary big" Command="{Binding ScanCommand}" HorizontalAlignment="Left">
           <StackPanel>
             <Path Classes="icon" Data="{StaticResource SearchIcon}" />

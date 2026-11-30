@@ -31,7 +31,7 @@
           <StackPanel Spacing="2">
             <TextBlock Classes="section" Text="{l:T 'Presets'}" />
             <TextBlock Classes="muted caption" TextWrapping="Wrap"
-                       Text="{l:T 'Turn on a group of tweaks at once. Tweaks with a trade-off are never included, and on a laptop the ones that cost battery life are left out.'}" />
+                       Text="{l:T 'Turns on a group at once. Never includes trade-off tweaks, nor battery-hungry ones on a laptop.'}" />
           </StackPanel>
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <ItemsControl ItemsSource="{Binding Presets}">

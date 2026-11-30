@@ -86,7 +86,7 @@
             <StackPanel Spacing="2">
               <TextBlock Classes="section" Text="{l:T 'Usually not needed'}" />
               <TextBlock Classes="muted caption" TextWrapping="Wrap"
-                         Text="{l:T 'Promotions, discontinued apps and apps most people never open. Checked for you.'}" />
+                         Text="{l:T 'Promotions, discontinued apps and apps few people open. Already checked.'}" />
             </StackPanel>
             <Button Grid.Column="1" Classes="btn ghost" Content="{l:T 'Check all'}" Command="{Binding CheckSuggestedCommand}" VerticalAlignment="Top" />
           </Grid>
@@ -108,7 +108,7 @@
         <StackPanel Spacing="14">
           <StackPanel Spacing="2">
             <TextBlock Classes="section" Text="{l:T 'Removed by DriveMedic'}" />
-            <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{l:T 'Changed your mind? Get it back opens the app in the Microsoft Store.'}" />
+            <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{l:T 'Get it back opens the app in the Microsoft Store.'}" />
           </StackPanel>
           <ItemsControl ItemsSource="{Binding Removed}">
             <ItemsControl.ItemTemplate>

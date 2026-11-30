@@ -48,7 +48,7 @@ public sealed partial class MonitorViewModel(Func<ISystemProbe> probeFactory, Sp
 
     public bool HasSpikes => Spikes.Count > 0;
 
-    public string SpikesNote { get; } = L.F("When the processor, memory or a disk stays above {0}% for {1} or more, it is recorded here with the program behind it. Recording runs while DriveMedic is open.", SpikeDetector.StartAt, SpikeText.Duration(SpikeDetector.MinDuration));
+    public string SpikesNote { get; } = L.F("Processor, memory or disk above {0}% for {1} or more, with the program behind it. Recorded while DriveMedic is open.", SpikeDetector.StartAt, SpikeText.Duration(SpikeDetector.MinDuration));
 
     /// <summary>Starts reading the PC once; later calls do nothing.</summary>
     public void EnsureLoaded()
