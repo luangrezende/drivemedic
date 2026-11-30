@@ -2,6 +2,17 @@
 
 ## Abertas
 
+### PEND-019 — GIF de demo abre com erro de leitura do log de eventos
+- Prioridade: P4
+- Categoria: geral
+- Data: 2026-11-30
+- Local: tools/Overtune.Demo/Program.cs
+- Problema: O primeiro quadro de docs/images/demo.gif (README) mostra 'Could not read the Windows event log' e 'No problems found' antes dos dados de exemplo; já estava no GIF da 2.5.0
+- Impacto: não avaliado
+- Evidência: quadro 0 do GIF atual e do HEAD~1 idênticos
+- Solução sugerida: a definir
+- Origem: redesenho do resumo (direção A)
+
 ## Resolvidas
 
 ### PEND-018 — Actions de CI/release em Node 20 e sem SHA fixo
