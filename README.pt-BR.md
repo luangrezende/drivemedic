@@ -25,7 +25,7 @@ abra `Overtune.exe`. O zip também traz `otune.exe`, a versão de linha de coman
 
 | Página | O que você ganha |
 |---|---|
-| Resumo | A página inicial: um bloco por área com o estado dela (problemas encontrados, saúde dos discos, processador, memória e disco agora, espaço a liberar, ajustes ligados, apps para remover). Clique num bloco para abrir a página. |
+| Resumo | A página inicial: processador, memória e disco agora, e uma linha por área com o estado dela (problemas encontrados, saúde dos discos, espaço a liberar, ajustes ligados, atualizações, apps para remover), as mais urgentes primeiro. Clique numa linha para abrir a página. |
 | Diagnóstico | O que o Windows registrou nos últimos 30 dias, já interpretado: telas azuis com o código de parada, desligamentos inesperados, reinícios do driver de vídeo, erros de hardware, erros de disco e do sistema de arquivos, programas e serviços que travam sempre, falta de memória e o programa responsável, dispositivos que não funcionam, desgaste da bateria, disco do sistema quase cheio e semanas sem reiniciar. Cada problema diz o que fazer e abre a ferramenta ou página certa do Windows. A IA local escreve um resumo curto. Só leitura: nada muda no PC. |
 | Monitor | Processador, memória e o disco mais ocupado neste momento, com o último minuto em linha, e os programas que estão usando cada um (ordene por processador, memória ou disco). Quando um deles fica acima de 90% por 15 segundos ou mais, o pico é gravado com o programa responsável, enquanto o Overtune estiver aberto. Tudo fica no PC. |
 | Discos | Tudo sobre os discos, em abas no topo da página: |

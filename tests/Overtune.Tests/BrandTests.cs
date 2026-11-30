@@ -8,22 +8,22 @@ namespace Overtune.Tests;
 public sealed class BrandTests
 {
     [Fact]
-    public void Half_load_fills_half_of_the_dial() => Assert.Equal(135, Gauge.SweepFor(50), 6);
+    public void Half_load_fills_half_of_the_bar() => Assert.Equal(0.5, Meter.FractionFor(50), 6);
 
     [Fact]
-    public void Readings_outside_0_to_100_stop_at_the_ends_of_the_dial()
+    public void Readings_outside_0_to_100_stop_at_the_ends_of_the_bar()
     {
-        Assert.Equal(0, Gauge.SweepFor(-5));
-        Assert.Equal(Gauge.TotalSweep, Gauge.SweepFor(130));
+        Assert.Equal(0, Meter.FractionFor(-5));
+        Assert.Equal(1, Meter.FractionFor(130));
     }
 
     [Fact]
     public void A_reading_in_the_redline_turns_red()
     {
-        var gauge = new Gauge { RedlineAt = 90, ValueBrush = Brushes.White, HighBrush = Brushes.Red };
+        var meter = new Meter { RedlineAt = 90, ValueBrush = Brushes.White, HighBrush = Brushes.Red };
 
-        Assert.Same(Brushes.White, gauge.BrushFor(89.9));
-        Assert.Same(Brushes.Red, gauge.BrushFor(90));
+        Assert.Same(Brushes.White, meter.BrushFor(89.9));
+        Assert.Same(Brushes.Red, meter.BrushFor(90));
     }
 
     [Fact]

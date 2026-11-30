@@ -30,11 +30,21 @@ public sealed record Tile(string Title, string Detail, TileLevel Level)
     public bool IsAttention => Level == TileLevel.Attention;
 
     public bool IsProblem => Level == TileLevel.Problem;
+
+    /// <summary>Whether the area asks the person to do something.</summary>
+    public bool NeedsAttention => Level is TileLevel.Problem or TileLevel.Attention;
 }
 
-/// <summary>Dashboard page: one tile per area (diagnostics, disks, live monitor, cleanup, tweaks, updates, apps) with its
-/// state in a line or two and a button to the page. It only reads the other pages' view models and updates when they
-/// change.</summary>
+/// <summary>A row of the dashboard list: the area, its tile, what to do there (only when it needs attention) and the
+/// command that opens its page.</summary>
+public sealed record Area(string Name, Tile Tile, string Action, IRelayCommand Open)
+{
+    public bool HasAction => Action.Length > 0;
+}
+
+/// <summary>Dashboard page: the live meters, then one row per area (diagnostics, disks, cleanup, tweaks, updates, apps)
+/// with its state in a line or two, the most urgent first; each row opens its page. It only reads the other pages'
+/// view models and updates when they change.</summary>
 public sealed partial class DashboardViewModel : ObservableObject
 {
     private readonly MainViewModel main;
@@ -70,8 +80,47 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     private void Changed(object? sender, NotifyCollectionChangedEventArgs e) => Refresh();
 
-    /// <summary>Re-reads every tile.</summary>
-    public void Refresh() => OnPropertyChanged(string.Empty);
+    /// <summary>Re-reads every tile and the page subtitle, which counts the areas that need attention.</summary>
+    public void Refresh()
+    {
+        OnPropertyChanged(string.Empty);
+        main.DashboardChanged();
+    }
+
+    // ---------- the list ----------
+
+    /// <summary>Every area, problems first, then attention, then the rest; areas that are fine come last. Ties keep
+    /// the sidebar order.</summary>
+    public IReadOnlyList<Area> Areas =>
+    [
+        .. new[]
+        {
+            new Area(L.T("Diagnostics"), Diagnostics, Diagnostics.IsProblem ? L.T("See problems") : L.T("See warnings"), OpenDiagnosticsCommand),
+            new Area(L.T("Disks"), DiskHealth, L.T("See health"), OpenDisksCommand),
+            new Area(L.T("Cleanup"), Cleanup, L.T("Free up space"), OpenCleanupCommand),
+            new Area(L.T("Tweaks"), Tweaks, "", OpenTweaksCommand),
+            new Area(L.T("Updates"), UpdatesTile, L.T("See updates"), OpenUpdatesCommand),
+            new Area(L.T("Remove apps"), AppsTile, L.T("See apps"), OpenAppsCommand),
+        }
+        .Select(a => a.Tile.NeedsAttention ? a : a with { Action = "" })
+        .OrderBy(a => Urgency(a.Tile.Level)),
+    ];
+
+    private static int Urgency(TileLevel level) => level switch
+    {
+        TileLevel.Problem => 0,
+        TileLevel.Attention => 1,
+        TileLevel.None => 2,
+        _ => 3,
+    };
+
+    /// <summary>The page subtitle: how many areas need attention.</summary>
+    public string Headline => Areas.Count(a => a.Tile.NeedsAttention) switch
+    {
+        0 => L.T("Nothing needs attention. Click an area to open it."),
+        1 => L.T("1 area needs attention. It comes first."),
+        var n => L.F("{0} areas need attention. The most urgent come first.", n),
+    };
 
     // ---------- diagnostics ----------
 
@@ -88,8 +137,6 @@ public sealed partial class DashboardViewModel : ObservableObject
     // ---------- disks ----------
 
     private DisksViewModel Disk => main.Disks;
-
-    public IReadOnlyList<DiskCardViewModel> Disks => [.. Disk.Disks];
 
     /// <summary>The worst disk wins; a disk Windows says nothing about does not count as healthy.</summary>
     public Tile DiskHealth
@@ -112,12 +159,9 @@ public sealed partial class DashboardViewModel : ObservableObject
                 TileLevel.Good => L.T("All disks are healthy"),
                 _ => L.T("Health not available"),
             };
-            return new(title, "", level);
+            return new(title, string.Join(" · ", Disk.Disks.Select(d => d.Title)), level);
         }
     }
-
-    /// <summary>What a screen reader says for the Disks tile: the verdict and each disk.</summary>
-    public string DisksSpoken => string.Join(". ", new[] { DiskHealth.Title }.Concat(Disk.Disks.Select(d => d.Title)));
 
     // ---------- monitor ----------
 

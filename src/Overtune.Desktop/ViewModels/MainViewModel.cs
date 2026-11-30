@@ -215,7 +215,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string PageSubtitle => SelectedNav switch
     {
-        _ when IsDashboard => L.T("Summary of the PC. Click an area to open it."),
+        _ when IsDashboard => Dashboard.Headline,
         _ when IsDiagnostics => L.T("Errors, crashes and anomalies Windows recorded, and what to do."),
         _ when IsDisks => L.T("Health, free space and firmware of each disk."),
         _ when IsOverview => L.T("See what can be freed and clean it. Nothing is deleted without confirmation."),
@@ -229,6 +229,9 @@ public sealed partial class MainViewModel : ObservableObject
         _ when IsApps => L.T("Preinstalled apps you may not need. Each one can be reinstalled from the Store."),
         _ => L.T("Language, permissions, the local AI and cleanup rules."),
     };
+
+    /// <summary>The dashboard's state changed, and with it the subtitle that counts the areas needing attention.</summary>
+    internal void DashboardChanged() => OnPropertyChanged(nameof(PageSubtitle));
 
     /// <summary>Buttons on the Diagnostics page that lead to another page.</summary>
     private void Go(IssueAction action) => SelectedNav = action switch

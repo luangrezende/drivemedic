@@ -173,10 +173,10 @@ public sealed class AccessibilityTests
         return Avalonia.Automation.AutomationProperties.GetLiveSetting(Notices(window).First(b => b.Classes.Contains("alert")));
     }));
     private static string? TileHelp(Window window, string name) =>
-        Avalonia.Automation.AutomationProperties.GetHelpText(First<Button>(window, b => b.Classes.Contains("tile") && Avalonia.Automation.AutomationProperties.GetName(b) == name));
+        Avalonia.Automation.AutomationProperties.GetHelpText(First<Button>(window, b => b.Classes.Contains("area") && Avalonia.Automation.AutomationProperties.GetName(b) == name));
 
     [Fact]
-    public async Task A_dashboard_tile_tells_the_screen_reader_what_it_shows() => Assert.Contains("A disk needs attention", await Run((vm, window) =>
+    public async Task A_dashboard_area_tells_the_screen_reader_what_it_shows() => Assert.Contains("A disk needs attention", await Run((vm, window) =>
     {
         vm.SelectedNav = vm.NavDashboard;
         Settle();
@@ -184,7 +184,7 @@ public sealed class AccessibilityTests
     }));
 
     [Fact]
-    public async Task The_monitor_tile_reads_out_the_live_numbers()
+    public async Task The_meters_read_out_the_live_numbers()
     {
         var (cpu, help) = await Run((vm, window) =>
         {
@@ -196,13 +196,13 @@ public sealed class AccessibilityTests
     }
 
     [Fact]
-    public async Task A_gauge_reports_its_value_as_a_read_only_range() => Assert.Equal((42d, true, "Processor"), await Run((vm, window) =>
+    public async Task A_meter_reports_its_value_as_a_read_only_range() => Assert.Equal((42d, true, "Processor"), await Run((vm, window) =>
     {
         vm.SelectedNav = vm.NavDashboard;
         Settle();
-        var gauge = First<Gauge>(window);
-        gauge.Value = 42;
-        var peer = Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(gauge);
+        var meter = First<Meter>(window);
+        meter.Value = 42;
+        var peer = Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(meter);
         var range = Assert.IsAssignableFrom<Avalonia.Automation.Provider.IRangeValueProvider>(peer);
         return (range.Value, range.IsReadOnly, peer.GetName());
     }));

@@ -221,26 +221,22 @@
     <Setter Property="Foreground" Value="#FF1E2D" />
   </Style>
 
-  <!-- Dashboard meters: a tachometer per resource with the number inside, in heavy italic. -->
-  <Style Selector="views|Gauge.meter">
-    <Setter Property="Width" Value="84" />
-    <Setter Property="Height" Value="84" />
-    <Setter Property="Thickness" Value="7" />
+  <!-- Dashboard meters: a flat bar per resource with the redline zone, and the number in heavy italic. -->
+  <Style Selector="views|Meter.bar">
+    <Setter Property="Height" Value="6" />
     <Setter Property="TrackBrush" Value="{DynamicResource SectionDividerBrush}" />
     <Setter Property="ZoneBrush" Value="{DynamicResource RedlineZoneBrush}" />
     <Setter Property="ValueBrush" Value="{DynamicResource TextBrush}" />
     <Setter Property="HighBrush" Value="{DynamicResource LinkBrush}" />
   </Style>
-  <Style Selector="TextBlock.gauge-value">
-    <Setter Property="HorizontalAlignment" Value="Center" />
-    <Setter Property="VerticalAlignment" Value="Center" />
+  <Style Selector="TextBlock.meter-value">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontSize" Value="28" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="FontStyle" Value="Italic" />
     <Setter Property="FontFeatures" Value="+tnum" />
   </Style>
-  <Style Selector="TextBlock.gauge-value.high">
+  <Style Selector="TextBlock.meter-value.high">
     <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
   </Style>
   <!-- Comfortable click targets (at least 44 px tall on the main actions). -->
@@ -367,23 +363,58 @@
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
   </Style>
 
-  <!-- Dashboard: a tile is one button: the whole area opens its page. -->
-  <Style Selector="Button.tile">
+  <!-- Dashboard: the meters strip and each area row are one button: the whole thing opens its page. -->
+  <Style Selector="Button.area">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </Style>
+  <Style Selector="Button.area > StackPanel">
+    <Setter Property="Orientation" Value="Vertical" />
+  </Style>
+  <Style Selector="Button.strip">
     <Setter Property="Padding" Value="20,18" />
-    <Setter Property="MinHeight" Value="132" />
     <Setter Property="BorderBrush" Value="{DynamicResource SectionDividerBrush}" />
   </Style>
-  <!-- Button.btn lays its StackPanel out in a row; a tile reads top to bottom. -->
-  <Style Selector="Button.tile > StackPanel">
-    <Setter Property="Orientation" Value="Vertical" />
-    <Setter Property="Spacing" Value="12" />
+  <Style Selector="Button.row">
+    <Setter Property="MinHeight" Value="64" />
+    <Setter Property="Padding" Value="20,10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
   </Style>
-  <Style Selector="Button.tile TextBlock.head">
+  <!-- A line between rows, none above the first. -->
+  <Style Selector="ItemsControl.areas > ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource SectionDividerBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="ItemsControl.areas > ContentPresenter:nth-child(1)">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.area-name">
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <!-- A meter's name sits on the baseline of its big number. -->
+  <Style Selector="TextBlock.meter-name">
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="0,0,0,5" />
+  </Style>
+  <Style Selector="TextBlock.area-title">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <!-- What to do in an area that needs attention: reads like a button, the row is the click target. -->
+  <Style Selector="Border.act">
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.act > TextBlock">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <!-- A notice floating over the page: a full outline keeps it apart from what is under it. -->

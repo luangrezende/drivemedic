@@ -24,20 +24,23 @@ on **Always open as administrator** in Settings.
 
 ## Dashboard
 
-The start page. One tile per area, each with its state in a line or two:
+The start page. The subtitle says how many areas need attention. At the top, processor, memory and disk use now, as
+bars with the redline from 90%, and the spikes recorded; click the bars to open the Monitor.
 
-| Tile | Shows |
+Below, one row per area with its state in a line or two:
+
+| Area | Shows |
 |---|---|
 | Diagnostics | The verdict and the number of problems, warnings and tips |
 | Disks | The worst disk health and the list of disks |
-| Monitor | Processor, memory and disk use now, and the spikes recorded |
 | Cleanup | How much the last scan can free, and the free space on C: |
 | Tweaks | How many tweaks are on, and how many Overtune changed |
 | Updates | How many programs have a newer version in winget |
 | Remove apps | How many apps you may not need, and how many were removed |
 
-A coloured square marks what needs a look: red for a problem, yellow for attention, green when all is well. Click a
-tile to open its page.
+The most urgent rows come first: problems (red cross), then attention (yellow warning), then the rest, and the areas
+that are fine (green check) last. A row that needs attention says what to do there (for example, See updates). Click a
+row to open its page.
 
 ## Diagnostics
 

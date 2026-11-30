@@ -26,20 +26,23 @@ ligue **Sempre abrir como administrador** nas Configurações.
 
 ## Resumo
 
-A página inicial. Um bloco por área, cada um com o estado dela em uma ou duas linhas:
+A página inicial. O subtítulo diz quantas áreas pedem atenção. No alto, o uso de processador, memória e disco agora,
+em barras com a faixa vermelha a partir de 90%, e os picos registrados; clique nas barras para abrir o Monitor.
 
-| Bloco | Mostra |
+Abaixo, uma linha por área com o estado dela em uma ou duas linhas:
+
+| Área | Mostra |
 |---|---|
 | Diagnóstico | O veredito e o número de problemas, avisos e dicas |
 | Discos | A pior saúde entre os discos e a lista de discos |
-| Monitor | Uso de processador, memória e disco agora, e os picos registrados |
 | Limpeza | Quanto a última análise pode liberar, e o espaço livre no C: |
 | Otimizações | Quantos ajustes estão ligados, e quantos o Overtune alterou |
 | Atualizações | Quantos programas têm versão nova no winget |
 | Remover apps | Quantos apps talvez você não use, e quantos foram removidos |
 
-Um quadrado colorido marca o que precisa de atenção: vermelho para problema, amarelo para atenção, verde quando está
-tudo bem. Clique num bloco para abrir a página.
+As linhas mais urgentes vêm primeiro: problemas (x vermelho), depois atenção (alerta amarelo), depois o resto, e as
+áreas que estão bem (check verde) por último. Uma linha que pede atenção diz o que fazer lá (por exemplo, Ver
+atualizações). Clique numa linha para abrir a página.
 
 ## Diagnóstico
 

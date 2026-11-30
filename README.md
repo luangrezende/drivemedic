@@ -25,7 +25,7 @@ Get `Overtune-<version>-win-x64.zip` from the [latest release](../../releases/la
 
 | Page | What you get |
 |---|---|
-| Dashboard | The start page: one tile per area with its state (issues found, disk health, processor, memory and disk now, space to free, tweaks on, apps to remove). Click a tile to open the page. |
+| Dashboard | The start page: processor, memory and disk now, then one row per area with its state (issues found, disk health, space to free, tweaks on, updates, apps to remove), the most urgent first. Click a row to open the page. |
 | Diagnostics | What Windows recorded in the last 30 days, read for you: blue screens with their stop codes, unexpected shutdowns, graphics driver resets, hardware errors, disk and file system errors, programs and services that keep crashing, low memory and the program behind it, devices that do not work, battery wear, a nearly full system disk and weeks without a restart. Each issue says what to do and opens the right Windows tool or page. The local AI writes a short summary. Read only: nothing on the PC changes. |
 | Monitor | Processor, memory and the busiest disk right now, with the last minute as a line, and the programs using them (sort by processor, memory or disk). When one of them stays above 90% for 15 seconds or more, the spike is recorded with the program behind it, for as long as Overtune is open. Everything stays on the PC. |
 | Disks | Everything about the disks, in tabs at the top of the page: |

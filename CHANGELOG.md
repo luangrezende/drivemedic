@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The Dashboard is a list: processor, memory and disk as bars with the redline from 90%, then one row per area with
+  the most urgent first and what to do there. The subtitle counts the areas that need attention.
+
 ## [2.5.0] - 2026-11-30
 
 ### Added

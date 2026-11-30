@@ -82,7 +82,61 @@ public sealed class DashboardTests
     }
 
     [Fact]
-    public async Task A_tile_opens_its_page()
+    public async Task The_areas_that_need_attention_come_first()
+    {
+        // Updates needs attention; diagnostics and disks have not been read yet, so they come after it.
+        var first = await WithApp(vm =>
+        {
+            vm.Updates.Show(DemoData.Updates());
+            return vm.Dashboard.Areas[0].Name;
+        });
+
+        Assert.Equal("Updates", first);
+    }
+
+    [Fact]
+    public async Task Only_an_area_that_needs_attention_offers_something_to_do()
+    {
+        var withAction = await WithApp(vm =>
+        {
+            vm.Updates.Show(DemoData.Updates());
+            vm.Tweaks.Show(DemoData.Tweaks());
+            return vm.Dashboard.Areas.Where(a => a.HasAction).Select(a => a.Name).ToList();
+        });
+
+        Assert.Equal(["Updates"], withAction);
+    }
+
+    [Fact]
+    public async Task The_subtitle_counts_only_the_areas_that_need_attention()
+    {
+        // Updates needs attention; no apps to remove is fine and does not count.
+        var subtitle = await WithApp(vm =>
+        {
+            vm.Updates.Show(DemoData.Updates());
+            vm.SelectedNav = vm.NavDashboard;
+            return (vm.Dashboard.AppsTile.Level, vm.PageSubtitle);
+        });
+
+        Assert.Equal((TileLevel.Good, "1 area needs attention. It comes first."), subtitle);
+    }
+
+    [Fact]
+    public async Task The_subtitle_follows_the_areas_as_they_change()
+    {
+        var told = await WithApp(vm =>
+        {
+            var names = new List<string?>();
+            vm.PropertyChanged += (_, e) => names.Add(e.PropertyName);
+            vm.Updates.Show(DemoData.Updates());
+            return names.Contains(nameof(MainViewModel.PageSubtitle));
+        });
+
+        Assert.True(told);
+    }
+
+    [Fact]
+    public async Task A_row_opens_its_page()
     {
         var onApps = await WithApp(vm =>
         {
