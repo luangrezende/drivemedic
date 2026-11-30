@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DriveMedic.Desktop.ViewModels"
+             xmlns:l="using:DriveMedic.Desktop.Localization"
+             x:Class="DriveMedic.Desktop.Views.HistoryView"
+             x:DataType="vm:MainViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+    <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock Text="{Binding QuarantineText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="btn" Command="{Binding PurgeQuarantineCommand}" IsVisible="{Binding HasQuarantine}">
+          <StackPanel>
+            <Path Classes="icon" Data="{StaticResource TrashIcon}" />
+            <TextBlock Text="{l:T 'Empty quarantine'}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
+      <Button Classes="btn" Command="{Binding UndoSelectedCommand}" IsEnabled="{Binding !HistoryEmpty}">
+        <StackPanel>
+          <Path Classes="icon" Data="{StaticResource UndoIcon}" />
+          <TextBlock Text="{l:T 'Undo checked'}" />
+        </StackPanel>
+      </Button>
+      <TextBlock Classes="muted caption" Text="{Binding HistoryNotice}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="640" />
+    </StackPanel>
+    <Panel Grid.Row="2">
+      <ListBox Classes="findings" ItemsSource="{Binding History}" IsVisible="{Binding !HistoryEmpty}" AutomationProperties.Name="{l:T 'Cleanup history'}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:HistoryRow">
+            <Grid ColumnDefinitions="Auto,90,120,*,90" ColumnSpacing="12">
+              <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanUndo}" VerticalAlignment="Top" MinWidth="0" Padding="0"
+                        ToolTip.Tip="{l:T 'Only quarantined and moved items can be undone'}" AutomationProperties.Name="{Binding What}" />
+              <TextBlock Grid.Column="1" Classes="muted caption" Text="{Binding When}" VerticalAlignment="Top" Margin="0,2,0,0" />
+              <TextBlock Grid.Column="2" Text="{Binding ActionText}" FontWeight="SemiBold" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="3" Spacing="2">
+                <TextBlock Text="{Binding What}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="muted caption mono" Text="{Binding Where}" TextTrimming="PrefixCharacterEllipsis" TextWrapping="NoWrap" />
+              </StackPanel>
+              <TextBlock Grid.Column="4" Classes="number" Text="{Binding SizeText}" VerticalAlignment="Top" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Border Classes="panel" IsVisible="{Binding HistoryEmpty}" VerticalAlignment="Top">
+        <TextBlock Classes="muted" Text="{l:T 'No cleanups yet. What you clean shows up here.'}" />
+      </Border>
+    </Panel>
+  </Grid>
+</UserControl>

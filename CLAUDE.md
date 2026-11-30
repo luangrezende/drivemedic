@@ -1,4 +1,4 @@
-# pc-cleaner
+# drivemedic
 
 Windows disk and SSD tool: health (S.M.A.R.T.), speed test, firmware, optimization, space map and cleanup with a local
 AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only.
@@ -6,11 +6,11 @@ AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only
 ## Commands
 - Open the app: `run.cmd` (builds into `build-temp\run`; closes the running copy only if the build succeeds; copies to
   `artifacts\app`)
-- Build: `dotnet build PcCleaner.slnx`
-- Tests: `dotnet test tests/PcCleaner.Tests` (includes headless renders in both languages; images in
-  `tests/PcCleaner.Tests/bin/Debug/net10.0-windows/screenshots`)
-- Lint: warnings are errors; `dotnet format PcCleaner.slnx --verify-no-changes` (CI runs it)
-- CLI: `dotnet run --project src/PcCleaner.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
+- Build: `dotnet build DriveMedic.slnx`
+- Tests: `dotnet test tests/DriveMedic.Tests` (includes headless renders in both languages; images in
+  `tests/DriveMedic.Tests/bin/Debug/net10.0-windows/screenshots`)
+- Lint: warnings are errors; `dotnet format DriveMedic.slnx --verify-no-changes` (CI runs it)
+- CLI: `dotnet run --project src/DriveMedic.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
   `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`, `--lang pt-BR`
 - Release: bump `<Version>` in `Directory.Build.props`, add the `CHANGELOG.md` section, push tag `v<version>`
   (`.github/workflows/release.yml` builds the zip and the GitHub release)
@@ -18,14 +18,16 @@ AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only
 ## Architecture and conventions
 - Docs: `README.md`, `docs/user-guide.md`, `docs/cli.md`, `docs/development.md` (architecture, safety, translations).
 - Code, comments and docs are always English. Every text a person sees goes through `L.T`/`L.F` (C#) or `{l:T '...'}`
-  (XAML) with an entry in `src/PcCleaner.Core/Localization/pt-BR/*.json`; `LocalizationTests` enforce it.
-- `src/PcCleaner.Core`: scanners (`Scanning/`), `Safety`, `FileOps`, `Executor`, `Journal`, AI (`Ai/`), disks (`Disks/`).
+  (XAML) with an entry in `src/DriveMedic.Core/Localization/pt-BR/*.json`; `LocalizationTests` enforce it.
+- `src/DriveMedic.Core`: scanners (`Scanning/`), `Safety`, `FileOps`, `Executor`, `Journal`, AI (`Ai/`), disks (`Disks/`).
   Never references UI.
-- `src/PcCleaner.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
+- `src/DriveMedic.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
   `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
 - Pages: Disks, Cleanup, Results, Optimize, Space, History, Settings. Disks/Optimize/Space have their own view models
   and load on first visit.
 - `legacy-python/`: the old Python version, local reference only (not in git).
+- Named PC Cleaner until 2.0.0 (repo `pc-cleaner`). Data lives in `%LOCALAPPDATA%\DriveMedic`; `AppPaths.ForUser` moves
+  the old `%LOCALAPPDATA%\PCCleaner` there on first start.
 - Tests use `KnownFolders.Sandbox` and a temporary `AppPaths`; they never touch the real profile.
 
 ## Business rules and constraints
@@ -41,8 +43,8 @@ AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only
 - Health: smartctl installed through winget when missing and running as administrator; otherwise only what Windows
   reports, with a note. Limits in `HealthAssessor` (life >= 90% attention, 100% still attention; spare; reallocated and
   pending sectors; SSD 70/80 °C, HDD 50/60 °C).
-- Health alert: scheduled task `\PcCleaner\Disk health` runs `PcCleaner.exe --check-health` daily; state in
-  `%LOCALAPPDATA%\PCCleaner\disk-health.json`.
+- Health alert: scheduled task `\DriveMedic\Disk health` runs `DriveMedic.exe --check-health` daily; state in
+  `%LOCALAPPDATA%\DriveMedic\disk-health.json`.
 - Firmware only through the manufacturer's app (`VendorTools`: winget or website). The app never writes firmware.
 - Optimize uses only Windows tools (`defrag /O`, `fsutil`, `schtasks`, `Repair-Volume`, `compact`, `vssadmin`); all need
   administrator rights.

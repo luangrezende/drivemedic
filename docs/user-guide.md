@@ -1,6 +1,6 @@
 # User guide
 
-PC Cleaner looks after the disks and SSDs of a Windows PC. Each page below matches an item in the sidebar.
+DriveMedic looks after the disks and SSDs of a Windows PC. Each page below matches an item in the sidebar.
 
 ## Administrator or not
 
@@ -39,11 +39,11 @@ One card per physical disk.
   SATA SSD, HDD); USB drives are measured but not judged.
 - **Firmware**: firmware is only updated through the manufacturer's official app (Kingston SSD Manager, Samsung
   Magician, Crucial Storage Executive, WD Dashboard, Solidigm, SeaTools, ADATA SSD ToolBox, Kioxia SSD Utility). The
-  button opens it, installing it through winget first when there is a package. PC Cleaner never writes firmware.
+  button opens it, installing it through winget first when there is a package. DriveMedic never writes firmware.
 
 ### Automatic alert
 
-"Turn on alert" creates a Windows scheduled task (`\PcCleaner\Disk health`) that runs `PcCleaner.exe --check-health`
+"Turn on alert" creates a Windows scheduled task (`\DriveMedic\Disk health`) that runs `DriveMedic.exe --check-health`
 every day at noon, or as soon as the PC is on if it was off at noon. It compares each disk with the last check and
 shows a Windows notification when:
 
@@ -66,7 +66,7 @@ What decides where things go:
 - Caches and folders that programs rebuild (node_modules, temporary files, package caches) are always deleted
   outright: sending them to the Recycle Bin would not free any space.
 - Your own files (installers, duplicates, big files) follow the mode in Settings: Delete, Recycle Bin or Quarantine.
-  Quarantine moves them to `%LOCALAPPDATA%\PCCleaner\quarantine` and you can bring them back from History.
+  Quarantine moves them to `%LOCALAPPDATA%\DriveMedic\quarantine` and you can bring them back from History.
 - Big files are never checked automatically, not even by the AI.
 - Only obvious duplicate copies come checked: names like "(1)" or "- Copy", or a second download of the same file.
   Duplicates inside git repositories and browser profiles are ignored.
@@ -113,13 +113,13 @@ During a scan it only uses what is already installed and never downloads.
 
 ## Where data is kept
 
-Everything lives in `%LOCALAPPDATA%\PCCleaner`:
+Everything lives in `%LOCALAPPDATA%\DriveMedic`:
 
 | File | Contents |
 |---|---|
 | `settings.json` | Your settings. |
 | `journal.jsonl` | Every action, one per line; History reads it. |
-| `plan.json` | The last plan saved by `pcclean scan`. |
+| `plan.json` | The last plan saved by `dmedic scan`. |
 | `quarantine\` | Files sent to quarantine. |
 | `disk-health.json` | The last state seen by the automatic alert. |
 

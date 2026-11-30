@@ -1,8 +1,21 @@
 # Changelog
 
+## [2.1.0] - 2026-11-30
+
+### Changed
+
+- Renamed from PC Cleaner to DriveMedic. The app is now `DriveMedic.exe` and the command line is `dmedic.exe`.
+- Settings and history move from `%LOCALAPPDATA%\PCCleaner` to `%LOCALAPPDATA%\DriveMedic` on the first start.
+- The daily health alert is now the scheduled task `\DriveMedic\Disk health`. If you turned the alert on in 2.0.0,
+  turn it on again on the Disks page.
+
+### Fixed
+
+- A test of the space map could lose progress reports when folders finished at the same time.
+
 ## [2.0.0] - 2026-11-30
 
-First public release. A rewrite of the earlier Python tool in .NET 10 and Avalonia, now covering disks and SSDs as a
+Released as PC Cleaner. First public release. A rewrite of the earlier Python tool in .NET 10 and Avalonia, now covering disks and SSDs as a
 whole, not just cleanup.
 
 ### Added

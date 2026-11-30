@@ -17,13 +17,13 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore PcCleaner.slnx
+        run: dotnet restore DriveMedic.slnx
 
       - name: Build
-        run: dotnet build PcCleaner.slnx -c Release --no-restore
+        run: dotnet build DriveMedic.slnx -c Release --no-restore
 
       - name: Test
-        run: dotnet test PcCleaner.slnx -c Release --no-build
+        run: dotnet test DriveMedic.slnx -c Release --no-build
 
       - name: Check formatting
-        run: dotnet format PcCleaner.slnx --verify-no-changes --no-restore
+        run: dotnet format DriveMedic.slnx --verify-no-changes --no-restore

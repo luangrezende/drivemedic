@@ -1,0 +1,198 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DriveMedic.Desktop.ViewModels"
+             xmlns:l="using:DriveMedic.Desktop.Localization"
+             x:Class="DriveMedic.Desktop.Views.DisksView"
+             x:DataType="vm:DisksViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+
+      <!-- Loading -->
+      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Arc Classes="spinner" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding LoadingText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- Error -->
+      <Border Classes="alert" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <SelectableTextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
+      </Border>
+
+      <!-- Partial data (no admin or no smartctl) -->
+      <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding HasNote}" Padding="14,10">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding Note}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="btn ghost" IsVisible="{Binding !IsAdmin}"
+                  Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
+        </Grid>
+      </Border>
+
+      <!-- No disks -->
+      <Border Classes="panel" IsVisible="{Binding ShowEmpty}" Padding="24,22">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="title" Text="{l:T 'No disks read yet'}" />
+          <TextBlock Classes="muted" Text="{l:T 'Click Refresh to read the disks in this PC.'}" TextWrapping="Wrap" />
+          <Button Classes="btn primary" Command="{Binding RefreshCommand}" HorizontalAlignment="Left">
+            <StackPanel>
+              <Path Classes="icon" Data="{StaticResource SyncIcon}" />
+              <TextBlock Text="{l:T 'Refresh'}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- Automatic alert (scheduled task) -->
+      <Border Classes="panel" Padding="22,14" IsVisible="{Binding HasDisks}">
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+          <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding AlertText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="btn" Classes.primary="{Binding AlertOff}" Classes.ghost="{Binding AlertOn}"
+                  Command="{Binding ToggleAlertCommand}" VerticalAlignment="Center">
+            <StackPanel>
+              <Arc Classes="spinner" IsVisible="{Binding AlertBusy}" Width="14" Height="14" />
+              <TextBlock Text="{Binding AlertButton}" />
+            </StackPanel>
+          </Button>
+          <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="caption" Text="{Binding AlertStatus}"
+                     IsVisible="{Binding HasAlertStatus}" TextWrapping="Wrap" />
+        </Grid>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Disks}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DiskCardViewModel">
+            <Border Classes="panel" Padding="22,18" Margin="0,0,0,16">
+              <StackPanel Spacing="14">
+                <!-- Header -->
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                  <Path Classes="icon" Data="{StaticResource DiskIcon}" Width="22" Height="22" VerticalAlignment="Top" Margin="0,3,0,0" />
+                  <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted caption" Text="{Binding Subtitle}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top" Margin="0,4,0,0">
+                    <Rectangle Classes="dot" Width="10" Height="10" VerticalAlignment="Center"
+                               Classes.success="{Binding IsGood}" Classes.attention="{Binding IsAttention}" Classes.error="{Binding IsCritical}" />
+                    <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Grid>
+
+                <!-- Numbers -->
+                <ItemsControl ItemsSource="{Binding Metrics}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DiskMetric">
+                      <StackPanel Spacing="2" Margin="0,0,32,8" MinWidth="120">
+                        <TextBlock Classes="label" Text="{Binding Label}" />
+                        <TextBlock Classes="number" Text="{Binding Value}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Left" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Warnings -->
+                <ItemsControl ItemsSource="{Binding Notes}" IsVisible="{Binding HasNotes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DiskNoteViewModel">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,0,0,6">
+                        <Path Classes="icon" Data="{StaticResource WarningIcon}" Stroke="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding !IsCritical}" />
+                        <Path Classes="icon" Data="{StaticResource ErrorIcon}" Stroke="{DynamicResource StatusErrorBrush}" IsVisible="{Binding IsCritical}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Volumes -->
+                <ItemsControl ItemsSource="{Binding Volumes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:VolumeBar">
+                      <StackPanel Spacing="4" Margin="0,0,0,10">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                          <TextBlock Grid.Column="1" Classes="muted caption" Text="{Binding Detail}" VerticalAlignment="Center" />
+                        </Grid>
+                        <ProgressBar Classes="disk" Classes.low="{Binding Low}" Minimum="0" Maximum="100" Value="{Binding Percent}"
+                                     AutomationProperties.Name="{Binding Name}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Speed -->
+                <Border BorderBrush="{DynamicResource SectionDividerBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" IsVisible="{Binding CanTestSpeed}">
+                  <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                      <Path Classes="icon muted" Data="{StaticResource BoltIcon}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"
+                                 Text="{l:T 'Speed test: writes and reads a temporary 1 GB file (deleted at the end). Takes 10 to 30 seconds.'}" />
+                      <Button Grid.Column="2" Classes="btn" Command="{Binding SpeedCommand}" VerticalAlignment="Center"
+                              AutomationProperties.Name="{Binding SpeedButton}">
+                        <StackPanel>
+                          <Arc Classes="spinner" IsVisible="{Binding SpeedBusy}" Width="14" Height="14" />
+                          <Path Classes="icon" Data="{StaticResource BoltIcon}" IsVisible="{Binding !SpeedBusy}" />
+                          <TextBlock Text="{Binding SpeedButton}" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding SpeedMetrics}" IsVisible="{Binding HasSpeed}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DiskMetric">
+                          <StackPanel Spacing="2" Margin="0,0,32,4" MinWidth="120">
+                            <TextBlock Classes="label" Text="{Binding Label}" />
+                            <TextBlock Classes="number" Text="{Binding Value}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Left" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasSpeedStatus}">
+                      <Path Classes="icon" Data="{StaticResource WarningIcon}" Stroke="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding SpeedSlow}" Margin="0,0,10,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding SpeedStatus}" TextWrapping="Wrap" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+
+                <!-- Firmware -->
+                <Border BorderBrush="{DynamicResource SectionDividerBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                  <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                    <Path Classes="icon muted" Data="{StaticResource ChipIcon}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding FirmwareText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Classes="btn" Command="{Binding FirmwareCommand}" IsVisible="{Binding HasTool}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{Binding FirmwareButton}">
+                      <StackPanel>
+                        <Arc Classes="spinner" IsVisible="{Binding FirmwareBusy}" Width="14" Height="14" />
+                        <Path Classes="icon" Data="{StaticResource OpenIcon}" IsVisible="{Binding !FirmwareBusy}" />
+                        <TextBlock Text="{Binding FirmwareButton}" />
+                      </StackPanel>
+                    </Button>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="caption" Text="{Binding FirmwareStatus}"
+                               IsVisible="{Binding HasFirmwareStatus}" TextWrapping="Wrap" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Button Classes="btn ghost" Command="{Binding RefreshCommand}" HorizontalAlignment="Left" IsVisible="{Binding !IsLoading}">
+        <StackPanel>
+          <Path Classes="icon" Data="{StaticResource SyncIcon}" />
+          <TextBlock Text="{l:T 'Read again'}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

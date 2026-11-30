@@ -19,7 +19,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Test
-        run: dotnet test PcCleaner.slnx -c Release
+        run: dotnet test DriveMedic.slnx -c Release
 
       - name: Publish
         shell: pwsh
@@ -29,15 +29,15 @@ jobs:
           if ($props -notmatch "<Version>$([regex]::Escape($version))</Version>") {
             throw "Tag v$version does not match <Version> in Directory.Build.props."
           }
-          foreach ($project in 'PcCleaner.Desktop', 'PcCleaner.Cli') {
+          foreach ($project in 'DriveMedic.Desktop', 'DriveMedic.Cli') {
             dotnet publish "src/$project" -c Release -r win-x64 --self-contained `
               -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
               -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
             if ($LASTEXITCODE -ne 0) { throw "Publishing $project failed." }
           }
           New-Item -ItemType Directory release | Out-Null
-          Copy-Item publish/PcCleaner.exe, publish/pcclean.exe, LICENSE, README.md release/
-          Compress-Archive -Path release/* -DestinationPath "PcCleaner-$version-win-x64.zip"
+          Copy-Item publish/DriveMedic.exe, publish/dmedic.exe, LICENSE, README.md release/
+          Compress-Archive -Path release/* -DestinationPath "DriveMedic-$version-win-x64.zip"
 
       - name: Release notes
         shell: pwsh
@@ -54,5 +54,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = '${{ github.ref_name }}'.TrimStart('v')
-          gh release create '${{ github.ref_name }}' "PcCleaner-$version-win-x64.zip" `
-            --title "PC Cleaner $version" --notes-file release-notes.md
+          gh release create '${{ github.ref_name }}' "DriveMedic-$version-win-x64.zip" `
+            --title "DriveMedic $version" --notes-file release-notes.md

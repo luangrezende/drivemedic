@@ -1,0 +1,10 @@
+﻿<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DriveMedic.Core/DriveMedic.Core.csproj" />
+    <Project Path="src/DriveMedic.Cli/DriveMedic.Cli.csproj" />
+    <Project Path="src/DriveMedic.Desktop/DriveMedic.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DriveMedic.Tests/DriveMedic.Tests.csproj" />
+  </Folder>
+</Solution>

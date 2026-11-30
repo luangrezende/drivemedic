@@ -1,14 +1,14 @@
-# PC Cleaner
+# DriveMedic
 
 A Windows tool for disks and SSDs: health (S.M.A.R.T.), speed, firmware, optimization, a space map and cleanup
-reviewed by a local AI. Nothing is deleted until you confirm it.
+reviewed by a local AI. Nothing is deleted until you confirm it. Formerly PC Cleaner.
 
 ![Disks page](docs/images/disks.png)
 
 ## Download
 
-Get `PcCleaner-<version>-win-x64.zip` from the [latest release](../../releases/latest), unzip it anywhere and run
-`PcCleaner.exe`. The zip also has `pcclean.exe`, the command-line version.
+Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/latest), unzip it anywhere and run
+`DriveMedic.exe`. The zip also has `dmedic.exe`, the command-line version.
 
 - Windows 10 or 11, 64-bit. The .NET runtime is included; nothing else to install.
 - Run as administrator for the full picture. Without it, the app still works but shows only what Windows reports about
@@ -52,8 +52,8 @@ Get `PcCleaner-<version>-win-x64.zip` from the [latest release](../../releases/l
   every item is checked again right before it is touched.
 - Caches that programs rebuild are deleted outright (the Recycle Bin would not free any space). Your own files go where
   you choose: Delete, Recycle Bin or Quarantine, which you can undo from History.
-- Firmware is only ever updated by the manufacturer's own app. PC Cleaner never writes firmware.
-- Every action is logged in `%LOCALAPPDATA%\PCCleaner\journal.jsonl`.
+- Firmware is only ever updated by the manufacturer's own app. DriveMedic never writes firmware.
+- Every action is logged in `%LOCALAPPDATA%\DriveMedic\journal.jsonl`.
 
 ## Local AI
 
@@ -65,14 +65,14 @@ valid), starts the server and downloads a model sized for the PC. You can turn i
 ## Command line
 
 ```
-pcclean scan                    scan and save a plan (deletes nothing)
-pcclean apply --dry-run         show what the plan would do
-pcclean apply                   clean what is checked in the plan
-pcclean health                  health of each disk
-pcclean speed --letter C        speed test
-pcclean optimize --dry-run      show what would be optimized
-pcclean space D:\               what takes the most space in a folder
-pcclean help                    everything else
+dmedic scan                    scan and save a plan (deletes nothing)
+dmedic apply --dry-run         show what the plan would do
+dmedic apply                   clean what is checked in the plan
+dmedic health                  health of each disk
+dmedic speed --letter C        speed test
+dmedic optimize --dry-run      show what would be optimized
+dmedic space D:\               what takes the most space in a folder
+dmedic help                    everything else
 ```
 
 Full reference: [docs/cli.md](docs/cli.md).
@@ -86,7 +86,7 @@ Full reference: [docs/cli.md](docs/cli.md).
 ## Build from source
 
 ```
-dotnet test tests/PcCleaner.Tests
+dotnet test tests/DriveMedic.Tests
 run.cmd
 ```
 

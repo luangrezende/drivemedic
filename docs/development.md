@@ -9,11 +9,11 @@
 
 | Task | Command |
 |---|---|
-| Build | `dotnet build PcCleaner.slnx` |
-| Test | `dotnet test tests/PcCleaner.Tests` |
-| Format check | `dotnet format PcCleaner.slnx --verify-no-changes` |
+| Build | `dotnet build DriveMedic.slnx` |
+| Test | `dotnet test tests/DriveMedic.Tests` |
+| Format check | `dotnet format DriveMedic.slnx --verify-no-changes` |
 | Open the app | `run.cmd` |
-| CLI | `dotnet run --project src/PcCleaner.Cli -- scan --no-ai --details` |
+| CLI | `dotnet run --project src/DriveMedic.Cli -- scan --no-ai --details` |
 
 Warnings are errors (`TreatWarningsAsErrors`, `AnalysisLevel latest`).
 
@@ -24,17 +24,17 @@ copies the build to `artifacts\app` and opens it. The running app locks its DLLs
 
 ```
 src/
-  PcCleaner.Core      engine, no UI
+  DriveMedic.Core      engine, no UI
     Scanning/         one scanner per cleanup category, plus the shared scan infrastructure
     Disks/            inventory (Windows Storage module), smartctl, HealthAssessor, HealthWatch (alert),
                       SpeedTest, Optimizer, SystemSpace (Compact OS, restore points), SpaceMap, VendorTools
     Ai/               Ollama client, automatic setup and the advisor that reviews findings
     Localization/     L (lookup) and the translation catalogs
     Safety, FileOps, Executor, Journal, ScanEngine, Settings, KnownFolders, Models
-  PcCleaner.Desktop   Avalonia 12 app, MVVM with CommunityToolkit.Mvvm and compiled bindings
-  PcCleaner.Cli       pcclean
+  DriveMedic.Desktop   Avalonia 12 app, MVVM with CommunityToolkit.Mvvm and compiled bindings
+  DriveMedic.Cli       dmedic
 tests/
-  PcCleaner.Tests     xUnit, including a headless render of every page
+  DriveMedic.Tests     xUnit, including a headless render of every page
 ```
 
 The desktop app and the CLI are thin layers over Core. Core never references UI code.
@@ -60,7 +60,7 @@ The desktop app and the CLI are thin layers over Core. Core never references UI 
   and a temporary `AppPaths`, and `FakeRunner` answers external commands.
 - `DiskFixtures` holds real (anonymized) output from PowerShell Storage and smartctl.
 - `UiRenderTests` opens the real window headless, visits every page in both themes and both languages, and fails on
-  any binding error. The images land in `tests/PcCleaner.Tests/bin/Debug/net10.0-windows/screenshots`.
+  any binding error. The images land in `tests/DriveMedic.Tests/bin/Debug/net10.0-windows/screenshots`.
 - `LocalizationTests` keep the code and the catalogs in sync (see below).
 - A new test should fail without the code it protects.
 
@@ -70,10 +70,10 @@ Code, comments and docs are English. Every text a person sees goes through `L`:
 
 - C#: `L.T("Free space")`, or `L.F("{0} free of {1}", free, total)` for formatted text. The argument must be a plain
   string literal on the same line, because the tests read the literals from the source.
-- XAML: `Text="{l:T 'Free space'}"` with `xmlns:l="using:PcCleaner.Desktop.Localization"`. No apostrophes and no
+- XAML: `Text="{l:T 'Free space'}"` with `xmlns:l="using:DriveMedic.Desktop.Localization"`. No apostrophes and no
   backslashes inside the quotes (the markup parser treats `\` as an escape).
 
-English text is the key. Translations live in `src/PcCleaner.Core/Localization/<language>/*.json`, a flat
+English text is the key. Translations live in `src/DriveMedic.Core/Localization/<language>/*.json`, a flat
 `{ "English": "translation" }` object per area (`core`, `core-disks`, `desktop`, `cli`), embedded into Core.
 
 `LocalizationTests` fail when a text has no Portuguese entry, an entry is no longer used, placeholders differ between
@@ -91,13 +91,13 @@ loads. The CLI takes `--lang`.
 
 1. Update `<Version>` in `Directory.Build.props` and add a section for it to `CHANGELOG.md`.
 2. Commit, then push a tag `v<version>`.
-3. `.github/workflows/release.yml` tests, publishes `PcCleaner.exe` and `pcclean.exe` as self-contained single files
+3. `.github/workflows/release.yml` tests, publishes `DriveMedic.exe` and `dmedic.exe` as self-contained single files
    for win-x64, zips them with the license and README, and creates the GitHub release with the changelog section as
    notes. It stops if the tag and `<Version>` differ.
 
 To build the same zip contents locally:
 
 ```
-dotnet publish src/PcCleaner.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
-dotnet publish src/PcCleaner.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+dotnet publish src/DriveMedic.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+dotnet publish src/DriveMedic.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 ```
