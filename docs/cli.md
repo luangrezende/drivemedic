@@ -133,7 +133,23 @@ by DriveMedic). With an option, changes them; as administrator a restore point i
 | `--off id1,id2` | Undo these tweaks (the previous value, or the Windows default). |
 | `--undo-all` | Undo every tweak DriveMedic changed. |
 
-Tweaks that change the whole PC need administrator rights.
+Tweaks that change the whole PC need administrator rights. Notes in the list: `trade-off`, `needs administrator`,
+`not on this PC` (a service this edition of Windows does not have) and `changed by DriveMedic`.
+
+## Apps
+
+### `dmedic apps`
+
+Without options, lists the preinstalled apps from DriveMedic's list that are on this PC, with their id, and the ones
+DriveMedic removed with their Microsoft Store link. Apps outside the list are never shown or removed.
+
+| Option | Meaning |
+|---|---|
+| `--suggested` | Remove the apps listed under "Usually not needed". |
+| `--remove id1,id2` | Remove these apps. |
+
+The app is removed for the current user; as administrator it is also removed from Windows itself, so updates do not
+bring it back. Exit code 1 when an app could not be removed, 2 when none of the ids is on this PC.
 
 ## Exit codes
 

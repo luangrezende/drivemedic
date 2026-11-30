@@ -1,10 +1,14 @@
 # DriveMedic
 
-A Windows tool that finds what is wrong with a PC and looks after its disks: a diagnosis of the errors, crashes and
-anomalies Windows recorded, a live monitor that records the spikes that slow the PC down, disk health (S.M.A.R.T.), speed, firmware, optimization, a space map and cleanup reviewed
-by a local AI. Nothing is deleted until you confirm it. Formerly PC Cleaner.
+[Português](README.pt-BR.md)
 
-![DriveMedic: diagnostics, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization and Windows tweaks](docs/images/demo.gif)
+A Windows tool that finds what is wrong with a PC, makes it faster and looks after its disks: a diagnosis of the
+errors, crashes and anomalies Windows recorded, a live monitor that records the spikes that slow the PC down, about 50
+performance, gaming and privacy tweaks, removal of preinstalled apps, disk health (S.M.A.R.T.), speed, firmware,
+optimization, a space map and cleanup reviewed by a local AI. Every change can be undone, and nothing is deleted until
+you confirm it. Formerly PC Cleaner.
+
+![DriveMedic: diagnostics, the monitor, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization, Windows tweaks and app removal](docs/images/demo.gif)
 
 ## Download
 
@@ -23,13 +27,15 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 |---|---|
 | Diagnostics | What Windows recorded in the last 30 days, read for you: blue screens with their stop codes, unexpected shutdowns, graphics driver resets, hardware errors, disk and file system errors, programs and services that keep crashing, low memory and the program behind it, devices that do not work, battery wear, a nearly full system disk and weeks without a restart. Each issue says what to do and opens the right Windows tool or page. The local AI writes a short summary. Read only: nothing on the PC changes. |
 | Monitor | Processor, memory and the busiest disk right now, with the last minute as a line, and the programs using them (sort by processor, memory or disk). When one of them stays above 90% for 15 seconds or more, the spike is recorded with the program behind it, for as long as DriveMedic is open. Everything stays on the PC. |
-| Disks | Health of each disk: temperature, life left with an estimate in years, power-on hours, data written, errors and bad sectors. Free space per volume. A speed test (sequential and random 4K, read and write). A button that opens, or installs, the manufacturer's firmware app. An optional daily alert that shows a Windows notification when a disk gets worse. |
-| Cleanup | Scans for what can go and shows how much you can free. One click cleans what is checked, after a confirmation. |
-| Results | Everything the scan found, by category, item by item. Each item says why it is there and whether it can go. |
-| Optimize | TRIM on SSDs and defragmentation on HDDs through the Windows optimizer, turns on TRIM and automatic optimization if they are off, checks and fixes file system errors, compresses Windows (Compact OS) and caps the space used by restore points. |
-| Tweaks | Windows settings for games, speed and privacy, one switch each: Game Mode, no background game recording, the High performance power plan, no mouse acceleration, startup apps without the delay, faster menus, no advertising ID, Start search without Bing, no tips, ads or apps installed on their own, and more. Presets (Recommended, Gaming, Privacy) turn on a group at once. Only documented settings that can be undone: the app saves the previous values and creates a restore point first. |
-| Space | What takes the most space, folder by folder. Click to go in, go back, switch disks, open in Explorer. |
-| History | What was cleaned. Quarantined and moved files can be restored. |
+| Disks | Everything about the disks, in tabs at the top of the page: |
+| &nbsp;&nbsp;Health | Health of each disk: temperature, life left with an estimate in years, power-on hours, data written, errors and bad sectors. Free space per volume. A speed test (sequential and random 4K, read and write). A button that opens, or installs, the manufacturer's firmware app. An optional daily alert that shows a Windows notification when a disk gets worse. |
+| &nbsp;&nbsp;Cleanup | Scans for what can go and shows how much you can free. One click cleans what is checked, after a confirmation. |
+| &nbsp;&nbsp;Results | Everything the scan found, by category, item by item. Each item says why it is there and whether it can go. |
+| &nbsp;&nbsp;Optimize | TRIM on SSDs and defragmentation on HDDs through the Windows optimizer, turns on TRIM and automatic optimization if they are off, checks and fixes file system errors, compresses Windows (Compact OS) and caps the space used by restore points. |
+| &nbsp;&nbsp;Space | What takes the most space, folder by folder. Click to go in, go back, switch disks, open in Explorer. |
+| &nbsp;&nbsp;History | What was cleaned. Quarantined and moved files can be restored. |
+| Tweaks | About 50 Windows settings for performance, games and privacy, one switch each. Games: Game Mode, the High performance and Ultimate Performance power plans, more processor time for games, no network or power throttling, the app in front first, no mouse acceleration, no background game recording, GPU scheduling, fullscreen optimizations and memory integrity off. Speed: startup apps without the delay, faster menus and key repeat, no animations or transparency, Edge and Store apps not running in the background. Privacy and Windows: no advertising ID, telemetry, activity history, typing and speech collection, Bing in Start, Copilot, Recall, Widgets, tips, ads or apps installed on their own. Background services you may not need (telemetry, maps, SysMain, search indexing, Xbox, printing). Presets (Recommended, Gaming, Privacy) turn on a group at once. Tweaks with a trade-off say so and are never part of a preset. Everything can be undone: the app saves the previous values and creates a restore point first. |
+| Remove apps | The apps that came with Windows or the PC and that most people never use (News, Weather, Solitaire, Clipchamp, Copilot, Candy Crush and other promotions), already checked, and the ones some people use (Xbox, Phone Link, Teams) for you to decide. As administrator they are also removed from Windows itself, so updates do not bring them back. Each one can be installed again from the Microsoft Store. |
 
 ![Diagnostics](docs/images/diagnostics.png)
 
@@ -39,7 +45,9 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 
 ![Monitor](docs/images/monitor.png)
 
-![Tweaks](docs/images/tweaks.png)
+| Tweaks | Remove apps |
+|---|---|
+| ![Tweaks](docs/images/tweaks.png) | ![Remove apps](docs/images/apps.png) |
 
 ### What the cleanup finds
 
@@ -55,7 +63,7 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 
 If you write code, DriveMedic also finds caches of programming tools, build folders in projects you have not touched in
 a month, and Docker and WSL disks. These show up only when they exist on the PC; see the
-[user guide](docs/user-guide.md#cleanup-and-results).
+[user guide](docs/user-guide.md#disks-cleanup-and-results).
 
 ## Safety
 
@@ -65,6 +73,10 @@ a month, and Docker and WSL disks. These show up only when they exist on the PC;
 - Caches that programs rebuild are deleted outright (the Recycle Bin would not free any space). Your own files go where
   you choose: Delete, Recycle Bin or Quarantine, which you can undo from History.
 - Firmware is only ever updated by the manufacturer's own app. DriveMedic never writes firmware.
+- Tweaks only change settings that can be put back: the previous values are saved and, as administrator, a restore
+  point comes first. Processor security mitigations, Defender and Windows Update are never touched.
+- Remove apps only offers apps from a fixed list; the Store, App Installer, Photos, Calculator, Notepad, Terminal and
+  Windows Security never show up.
 - Every action is logged in `%LOCALAPPDATA%\DriveMedic\journal.jsonl`.
 
 ## Local AI
@@ -88,6 +100,7 @@ dmedic speed --letter C        speed test
 dmedic optimize --dry-run      show what would be optimized
 dmedic space D:\               what takes the most space in a folder
 dmedic tweaks --preset gaming  turn on the gaming tweaks (without options, lists them)
+dmedic apps --suggested        remove the preinstalled apps you usually do not need
 dmedic help                    everything else
 ```
 
@@ -95,7 +108,8 @@ Full reference: [docs/cli.md](docs/cli.md).
 
 ## Documentation
 
-- [User guide](docs/user-guide.md): every page, the health limits, the alert, the AI and where data is kept.
+- [User guide](docs/user-guide.md) ([Português](docs/user-guide.pt-BR.md)): every page, the health limits, the alert,
+  the AI and where data is kept.
 - [Command line](docs/cli.md): all commands and options.
 - [Development](docs/development.md): building, testing, architecture, translations and releases.
 

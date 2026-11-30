@@ -6,6 +6,18 @@
 
 - Monitor page and `dmedic monitor`: processor, memory and the busiest disk live, the programs using them, and a log
   of spikes (above 90% for 15 seconds or more) with the program behind each one, recorded while the app is open.
+- 29 more tweaks, about 50 in all: Ultimate Performance plan, more processor time for games, no network or power
+  throttling, the app in front first, fullscreen optimizations and memory integrity off, faster key repeat, no taskbar
+  animations, Edge not running in the background, no feedback requests, typing, speech or app tracking, updates only
+  from Microsoft, Copilot, Recall, Widgets and Start recommendations off, and a Background services group (telemetry,
+  maps, store demo, SysMain, search indexing, Xbox, printing). Tweaks with a trade-off say so and stay out of presets.
+- Remove apps page and `dmedic apps`: preinstalled apps from a fixed list, the unwanted ones checked; as administrator
+  they are also removed from Windows itself. Removed apps can be found again in the Microsoft Store.
+- Portuguese README and user guide.
+
+### Changed
+
+- Disks, Cleanup, Results, Optimize, Space and History are now tabs of a single Disks page.
 
 ## [2.3.0] - 2026-11-30
 

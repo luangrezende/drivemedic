@@ -32,8 +32,10 @@ src/
                       IssueRules (turns them into issues with advice)
     Monitoring/       WindowsProbe (Win32 and PDH counters), UsageCalculator, SpikeDetector, SpikeLog
                       (spikes.jsonl) and ResourceMonitor
-    Tweaks/           TweakCatalog (the registry and power-plan tweaks), TweakService (apply, undo, journal in
-                      tweaks.json, restore point) and WindowsRegistry
+    Tweaks/           TweakCatalog (the registry, power-plan and service start tweaks), TweakService (apply, undo,
+                      journal in tweaks.json, restore point) and WindowsRegistry
+    Apps/             AppCatalog (the allow list of preinstalled apps) and AppService (Get-AppxPackage,
+                      Remove-AppxPackage, removed-apps.json)
     Ai/               Ollama client, automatic setup and the advisor that reviews findings and summarizes the diagnostics
     Localization/     L (lookup) and the translation catalogs
     Safety, FileOps, Executor, Journal, ScanEngine, Settings, KnownFolders, Models

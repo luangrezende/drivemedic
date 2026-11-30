@@ -1,8 +1,9 @@
 # drivemedic
 
-Windows PC tool: diagnostics (errors, crashes and anomalies Windows recorded), disk and SSD health (S.M.A.R.T.), speed
-test, firmware, optimization, space map and cleanup with a local AI (Ollama). Avalonia app and CLI over the same Core.
-Scope: diagnosing the PC (read only), disks and SSDs, and reversible Windows tweaks.
+Windows PC tool: diagnostics (errors, crashes and anomalies Windows recorded), live monitor, performance/gaming/privacy
+tweaks, preinstalled app removal, disk and SSD health (S.M.A.R.T.), speed test, firmware, optimization, space map and
+cleanup with a local AI (Ollama). Avalonia app and CLI over the same Core.
+Scope: diagnosing the PC (read only), making it faster with reversible changes, disks and SSDs.
 
 ## Commands
 - Open the app: `run.cmd` (builds into `build-temp\run`; closes the running copy only if the build succeeds; copies to
@@ -13,22 +14,26 @@ Scope: diagnosing the PC (read only), disks and SSDs, and reversible Windows twe
 - Lint: warnings are errors; `dotnet format DriveMedic.slnx --verify-no-changes` (CI runs it)
 - CLI: `dotnet run --project src/DriveMedic.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
   `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`,
-  `-- diagnose [--days 30] [--no-ai]`, `-- tweaks [--on ids|--off ids|--preset X|--undo-all]`, `-- monitor [--minutes N] [--history]`, `--lang pt-BR`
+  `-- diagnose [--days 30] [--no-ai]`, `-- tweaks [--on ids|--off ids|--preset X|--undo-all]`, `-- monitor [--minutes N] [--history]`,
+  `-- apps [--remove ids|--suggested]`, `--lang pt-BR`
 - Release: bump `<Version>` in `Directory.Build.props`, add the `CHANGELOG.md` section, push tag `v<version>`
   (`.github/workflows/release.yml` builds the zip and the GitHub release)
 
 ## Architecture and conventions
 - Docs: `README.md`, `docs/user-guide.md`, `docs/cli.md`, `docs/development.md` (architecture, safety, translations).
+  `README.pt-BR.md` and `docs/user-guide.pt-BR.md` are Portuguese copies; keep them in step with the English ones.
 - Code, comments and docs are always English. Every text a person sees goes through `L.T`/`L.F` (C#) or `{l:T '...'}`
   (XAML) with an entry in `src/DriveMedic.Core/Localization/pt-BR/*.json`; `LocalizationTests` enforce it.
 - `src/DriveMedic.Core`: scanners (`Scanning/`), `Safety`, `FileOps`, `Executor`, `Journal`, AI (`Ai/`), disks (`Disks/`),
-  diagnostics (`Diagnostics/`).
+  diagnostics (`Diagnostics/`), tweaks (`Tweaks/`), apps (`Apps/`), monitor (`Monitoring/`).
   Never references UI.
 - `src/DriveMedic.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
   `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
-- Pages: Diagnostics (start page), Monitor, Disks, Cleanup, Results, Optimize, Tweaks, Space, History, Settings.
-  Diagnostics/Disks/Optimize/Tweaks/Space/Monitor have their own view models and load on first visit (Monitor starts with
-  the app so spikes are recorded on any page).
+- Sidebar (`MainViewModel.Nav`): Diagnostics (start page), Monitor, Disks, Tweaks, Remove apps, Settings. Disks is a
+  section whose pages are tabs (`DiskTabs`: Health, Cleanup, Results, Optimize, Space, History); `SelectedSection` is the
+  sidebar item, `SelectedNav` the page, and the section reopens its last tab.
+  Diagnostics/Disks/Optimize/Tweaks/Apps/Space/Monitor have their own view models and load on first visit (Monitor starts
+  with the app so spikes are recorded on any page).
 - `legacy-python/`: the old Python version, local reference only (not in git).
 - Named PC Cleaner until 2.0.0 (repo `pc-cleaner`). Data lives in `%LOCALAPPDATA%\DriveMedic`; `AppPaths.ForUser` moves
   the old `%LOCALAPPDATA%\PCCleaner` there on first start.
@@ -55,11 +60,16 @@ Scope: diagnosing the PC (read only), disks and SSDs, and reversible Windows twe
 - Diagnostics is read only: `Get-WinEvent -FilterXPath` with provider + event id pairs (a FilterHashtable query fails
   on an unknown provider), reading only event data, never the localized message; devices from `Win32_PnPEntity`
   (codes 22 and 45 are not faults); battery from `root\wmi`. Rules and thresholds live in `IssueRules`.
-- Tweaks (`Tweaks/TweakCatalog`): only documented, reversible Windows settings (registry values and the power plan);
-  never timer/BCD/memory/network/driver hacks, mitigations off or services disabled. Before a change, the previous
+- Tweaks (`Tweaks/TweakCatalog`): only documented, reversible Windows settings (registry values, the power plan and
+  the start type of non-essential services, which are `MustExist` so a missing service is never created); never
+  timer/BCD hacks, processor mitigations, Defender or Windows Update. A tweak with a real cost is `Careful` and says so.
+  Before a change, the previous
   values go to `%LOCALAPPDATA%\DriveMedic\tweaks.json` (first backup kept); undo restores them, or the Windows default
   when the app did not apply it; a missing value counts as the default. A failed write rolls back. As administrator a
   restore point comes first. Presets never include `Careful` tweaks, nor `AvoidOnBattery` ones on a laptop.
+- Apps (`Apps/`): only packages matching the allow list in `AppCatalog` (essential apps such as the Store, App
+  Installer and Windows Security are never there); names validated before they reach PowerShell. Removed per user, and
+  as administrator also deprovisioned. Journal `%LOCALAPPDATA%\DriveMedic\removed-apps.json`, Store link to get it back.
 - Monitor (`Monitoring/`): Win32 APIs (GetSystemTimes, GlobalMemoryStatusEx, per-process times and I/O with limited
   query rights) and the PDH counter by its English name, so nothing depends on the Windows language. A spike is >= 90%
   that stays >= 75% for 15 s or more (`SpikeDetector`); log in `%LOCALAPPDATA%\DriveMedic\spikes.jsonl`, newest 1,000

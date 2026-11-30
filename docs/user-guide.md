@@ -1,6 +1,10 @@
 # User guide
 
-DriveMedic finds what is wrong with a Windows PC and looks after its disks and SSDs. Each page below matches an item in the sidebar.
+[Português](user-guide.pt-BR.md)
+
+DriveMedic finds what is wrong with a Windows PC, makes it faster and looks after its disks and SSDs. The sidebar has
+Diagnostics, Monitor, Disks, Tweaks, Remove apps and Settings. Disks holds everything about the disks in tabs at the
+top of the page: Health, Cleanup, Results, Optimize, Space and History. Each section below matches a page or a tab.
 
 ## Administrator or not
 
@@ -10,7 +14,9 @@ Administrator rights add:
 - the full health data (temperature, life left, hours, data written, errors) read through smartmontools;
 - installing smartmontools and the manufacturer's firmware app automatically;
 - cleaning system areas (Windows\Temp, Windows Update leftovers, component store, hibernation file);
-- optimizing and checking disks, Compact OS and the restore point cap.
+- optimizing and checking disks, Compact OS and the restore point cap;
+- tweaks that change the whole PC, and the restore point before them;
+- removing apps from Windows itself, so updates do not bring them back.
 
 "Reopen as administrator" at the bottom of the sidebar restarts the app elevated.
 
@@ -56,7 +62,7 @@ What the PC is doing right now, read every second:
 
 It works without administrator rights. Some protected system processes may show less than they use.
 
-## Disks
+## Disks: Health
 
 One card per physical disk.
 
@@ -97,7 +103,7 @@ shows a Windows notification when:
 The first check only alerts for a disk that is already at risk. With administrator rights the task runs elevated and
 uses the full health data; otherwise it uses what Windows reports. "Turn off alert" removes the task.
 
-## Cleanup and Results
+## Disks: Cleanup and Results
 
 "Analyze" runs the scanners you picked under "What to analyze" and shows how much can be freed. The local AI writes a
 short summary. "Clean" asks for confirmation and then runs what is checked. "Review item by item" (or the Results page)
@@ -117,7 +123,7 @@ For developers, two more categories turn up only when the PC has something for t
 (package managers, test browsers) and build folders in code projects you have not touched for a while. Docker and WSL
 disks appear under "Recycle Bin and Windows" only if they are installed. Someone without these tools never sees them.
 
-## Optimize
+## Disks: Optimize
 
 - **Windows tweaks**: turns on TRIM and the weekly automatic optimization if either is off.
 - **Windows space**: compresses Windows system files (Compact OS, 2 to 4 GB, 10 to 20 minutes, safe and reversible
@@ -131,9 +137,17 @@ Everything here uses the tools built into Windows (`defrag`, `fsutil`, `schtasks
 
 ## Tweaks
 
-Windows settings for games, speed and privacy, grouped by what they are for, with one switch each. Each tweak says
-what it does and, when it matters, the catch (game recording stops working, the battery drains faster) and when it
-shows (right away, after signing out, after a restart).
+About 50 Windows settings for performance, games and privacy, grouped by what they are for, with one switch each. Each
+tweak says what it does and, when it matters, the catch (game recording stops working, the battery drains faster) and
+when it shows (right away, after signing out, after a restart).
+
+| Group | Tweaks |
+|---|---|
+| Games | Game Mode; no background game recording; High performance or Ultimate Performance power plan; more processor time for games (multimedia scheduler); no network throttling; the app in front gets more processor time; no power throttling; no mouse acceleration; the Xbox button does not open the Game Bar; GPU scheduling; fullscreen optimizations off; memory integrity off |
+| Speed and responsiveness | Startup apps without the delay; faster menus; faster key repeat; no transparency, window or taskbar animations; fast startup off; Store apps and Edge not running in the background |
+| Privacy | No advertising ID, tailored experiences, activity history, Bing in Start, feedback requests, typing and handwriting collection, online speech recognition or app launch tracking; only required diagnostic data; updates only from Microsoft (no sharing with other PCs) |
+| Windows annoyances | File extensions shown; no tips, lock screen tips, Start recommendations, apps installed on their own or "finish setting up" screens; Copilot, Recall and Widgets off |
+| Background services | Telemetry, offline maps and store demo services off; SysMain, search indexing, Xbox services and printing off (each with its catch) |
 
 - **Presets**: Recommended, Gaming and Privacy turn on a group of tweaks at once. Tweaks marked "Trade-off" are never
   part of a preset; turn them on yourself if you want them. On a laptop the Gaming preset leaves the power plan alone.
@@ -142,19 +156,40 @@ shows (right away, after signing out, after a restart).
   default.
 - **Restore point**: as administrator, the app creates a Windows restore point before the first change of the
   session. Windows makes at most one a day, so a second one the same day is skipped (the app says so).
-- **Administrator**: tweaks that change the whole PC (GPU scheduling, fast startup, background apps, diagnostic data,
-  activity history) need administrator rights; without them their switches are locked.
+- **Administrator**: tweaks that change the whole PC (power and scheduler settings, GPU scheduling, fast startup,
+  background apps, diagnostic data, Recall, Widgets, Edge, services) need administrator rights; without them their
+  switches are locked.
+- **Not on this PC**: a service that this edition of Windows does not have is never created; its switch is locked.
 
-Only documented Windows settings are offered. There is nothing here that trades security, stability or updates for a
-benchmark number: no timer, boot, memory, network or driver hacks, and no services turned off.
+Tweaks marked **Trade-off** cost something real: memory integrity off makes the PC less protected against malicious
+drivers, Ultimate Performance uses more power, search indexing off makes search slow, printing off stops printing.
+Left out on purpose: timer and boot (BCD) hacks, processor security mitigations, Defender and Windows Update, and
+anything that only moves a benchmark number.
 
-## Space
+## Remove apps
+
+The apps that came with Windows or the PC, from a fixed list. Nothing outside the list is ever shown, so the Store, App
+Installer, Photos, Calculator, Notepad, Paint, Terminal, Snipping Tool and Windows Security cannot be removed here.
+
+- **Usually not needed**: News, Weather, Money and Sports, Tips, Get Help, Feedback Hub, the Microsoft 365 app (your
+  Office apps stay), Solitaire, Clipchamp, Maps, Movies and TV, People, Mail and Calendar, discontinued apps (Skype,
+  Cortana, Dev Home), Copilot and promotions such as Candy Crush, TikTok and Disney+. They come checked.
+- **Used by some people**: Xbox, Game Bar, Phone Link, Teams, Outlook, To Do, Family Safety, Quick Assist, Media
+  Player, Sound Recorder, Clock, Sticky Notes, Spotify and Netflix. Each says what stops working; check one only if you
+  do not use it.
+
+"Remove" asks for confirmation first. The app is removed for your account; as administrator it is also removed from
+Windows itself, so new accounts and feature updates do not install it again. **Removed by DriveMedic** lists what was
+removed; "Get it back" opens the app in the Microsoft Store. Only apps on this PC are listed; one you install again
+leaves the removed list.
+
+## Disks: Space
 
 The folders that take the most space, largest first, with the files sitting directly in the folder as their own row.
 Click a folder to go in, use the back button to go up, pick another drive, or open the folder in Explorer. Folders
 that cannot be read completely show their size as "≥".
 
-## History
+## Disks: History
 
 Every action, newest first. Quarantined or moved items have a restore button. "Empty quarantine" deletes what is in
 quarantine for good.
@@ -190,5 +225,6 @@ Everything lives in `%LOCALAPPDATA%\DriveMedic`:
 | `disk-health.json` | The last state seen by the automatic alert. |
 | `tweaks.json` | The values each tweak replaced, so it can be undone. |
 | `spikes.jsonl` | The recorded spikes, one per line (the newest 1,000). |
+| `removed-apps.json` | The apps removed by DriveMedic, with their Store link. |
 
 Deleting the folder resets the app. Turn off the alert first if it is on.
