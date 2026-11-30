@@ -231,6 +231,14 @@ public sealed class TweakCatalogTests
         Assert.DoesNotContain(TweakCatalog.Preset(TweakCatalog.All(), TweakCatalog.Gaming, hasBattery: true), t => t.PowerPlan);
     }
 
+    // The GUIDs Windows ships for its plans (powercfg /list on a stock install; Microsoft Learn, "Power scheme GUIDs").
+    // A wrong one makes powercfg refuse the plan, so the tweak always fails.
+    [Theory]
+    [InlineData(TweakService.HighPerformanceScheme, "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")]
+    [InlineData(TweakService.BalancedScheme, "381b4222-f694-41f0-9685-ff5bb260df2e")]
+    [InlineData(TweakService.UltimatePerformanceScheme, "e9a42b02-d5df-448d-aa00-03f14749eb61")]
+    public void Power_plans_use_the_guids_windows_ships(string used, string windows) => Assert.Equal(windows, used);
+
     [Fact]
     public void Services_are_only_changed_when_they_exist() =>
         Assert.All(TweakCatalog.All().Where(t => t.Category == TweakCategory.Services).SelectMany(t => t.Settings), s => Assert.True(s.MustExist));
