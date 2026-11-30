@@ -1,3 +1,4 @@
+using DriveMedic.Core.Apps;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Avalonia.Threading;
@@ -32,25 +33,30 @@ public sealed partial class MainViewModel : ObservableObject
         Settings = Settings.Load(paths);
         NavDiagnostics = new NavItem(L.T("Diagnostics"), Icons.Get("GaugeIcon"));
         NavMonitor = new NavItem(L.T("Monitor"), Icons.Get("GraphIcon"));
-        NavDisks = new NavItem(L.T("Disks"), Icons.Get("DiskIcon"));
+        NavDiskSection = new NavItem(L.T("Disks"), Icons.Get("DiskIcon"));
+        NavDisks = new NavItem(L.T("Health"), Icons.Get("DiskIcon"));
         NavClean = new NavItem(L.T("Cleanup"), Icons.Get("BroomIcon"));
         NavResults = new NavItem(L.T("Results"), Icons.Get("ListIcon"));
         NavOptimize = new NavItem(L.T("Optimize"), Icons.Get("BoltIcon"));
         NavSpace = new NavItem(L.T("Space"), Icons.Get("LayersIcon"));
         NavTweaks = new NavItem(L.T("Tweaks"), Icons.Get("WrenchIcon"));
+        NavApps = new NavItem(L.T("Remove apps"), Icons.Get("PackageIcon"));
         NavHistory = new NavItem(L.T("History"), Icons.Get("ClockIcon"));
         NavSettings = new NavItem(L.T("Settings"), Icons.Get("GearIcon"));
-        Nav = [NavDiagnostics, NavMonitor, NavDisks, NavClean, NavResults, NavOptimize, NavTweaks, NavSpace, NavHistory, NavSettings];
+        Nav = [NavDiagnostics, NavMonitor, NavDiskSection, NavTweaks, NavApps, NavSettings];
+        DiskTabs = [NavDisks, NavClean, NavResults, NavOptimize, NavSpace, NavHistory];
         var commands = runner ?? new CommandRunner();
         Disks = new DisksViewModel(commands, IsAdmin, paths);
         Optimize = new OptimizeViewModel(commands, IsAdmin);
         Space = new SpaceViewModel(commands, env.SystemDrive);
         Tweaks = new TweaksViewModel(new TweakService(registry ?? new WindowsRegistry(), commands, TweakService.DefaultJournal(paths), IsAdmin),
             IsAdmin, TweakService.HasBattery());
+        Apps = new AppsViewModel(new AppService(commands, AppService.DefaultJournal(paths), IsAdmin), IsAdmin);
         Monitor = new MonitorViewModel(probe ?? (() => new WindowsProbe()), new SpikeLog(SpikeLog.Default(paths)));
         Diagnostics = new DiagnosticsViewModel(commands, IsAdmin, env.SystemDrive,
             (issues, ct) => Advisor.SummarizeIssuesAsync(issues, Settings, commands, env, ct), Go);
         selectedNav = NavDiagnostics;
+        selectedSection = NavDiagnostics;
         Scanners = [.. ScanEngine.AllScanners.Select(s => new ScannerOption(s.Id, s.Title, s.Description, Icons.Get(s.Icon))
         {
             IsEnabled = ScanEngine.DefaultEnabled.Contains(s.Id),
@@ -80,6 +86,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public TweaksViewModel Tweaks { get; }
 
+    public AppsViewModel Apps { get; }
+
     public Settings Settings { get; }
 
     public bool IsAdmin { get; }
@@ -90,7 +98,17 @@ public sealed partial class MainViewModel : ObservableObject
 
     // ---------- navigation ----------
 
+    /// <summary>The sidebar. A section with tabs (Disks) opens the tab used last.</summary>
     public IReadOnlyList<NavItem> Nav { get; }
+
+    /// <summary>The pages inside the Disks section, shown as tabs above the page.</summary>
+    public IReadOnlyList<NavItem> DiskTabs { get; }
+
+    public NavItem NavDiskSection { get; }
+
+    public NavItem NavApps { get; }
+
+    private readonly Dictionary<NavItem, NavItem> lastTab = [];
 
     public NavItem NavDiagnostics { get; }
 
@@ -112,10 +130,44 @@ public sealed partial class MainViewModel : ObservableObject
 
     public NavItem NavSettings { get; }
 
+    /// <summary>The page shown.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace), nameof(IsTweaks), nameof(IsMonitor),
-        nameof(IsHistory), nameof(IsSettings), nameof(PageTitle), nameof(PageSubtitle))]
+        nameof(IsApps), nameof(IsHistory), nameof(IsSettings), nameof(PageSubtitle), nameof(SelectedTab))]
     private NavItem selectedNav;
+
+    /// <summary>The sidebar item: the page itself, or the section that holds it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageTitle), nameof(Tabs), nameof(HasTabs), nameof(SelectedTab))]
+    private NavItem selectedSection;
+
+    public IReadOnlyList<NavItem> Tabs => SelectedSection == NavDiskSection ? DiskTabs : [];
+
+    public bool HasTabs => Tabs.Count > 0;
+
+    /// <summary>Bound to the tab strip; null when the page has no tabs (a null from the strip is ignored).</summary>
+    public NavItem? SelectedTab
+    {
+        get => Tabs.Contains(SelectedNav) ? SelectedNav : null;
+        set
+        {
+            if (value is not null)
+            {
+                SelectedNav = value;
+            }
+        }
+    }
+
+    private NavItem SectionOf(NavItem page) => DiskTabs.Contains(page) ? NavDiskSection : page;
+
+    partial void OnSelectedSectionChanged(NavItem value)
+    {
+        var page = value == NavDiskSection ? lastTab.GetValueOrDefault(value, NavDisks) : value;
+        if (SelectedNav != page)
+        {
+            SelectedNav = page;
+        }
+    }
 
     public bool IsDiagnostics => SelectedNav == NavDiagnostics;
 
@@ -133,11 +185,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsMonitor => SelectedNav == NavMonitor;
 
+    public bool IsApps => SelectedNav == NavApps;
+
     public bool IsHistory => SelectedNav == NavHistory;
 
     public bool IsSettings => SelectedNav == NavSettings;
 
-    public string PageTitle => SelectedNav.Title;
+    public string PageTitle => SelectedSection.Title;
 
     public string PageSubtitle => SelectedNav switch
     {
@@ -150,6 +204,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ when IsTweaks => L.T("Windows settings for games, speed and privacy. Each one can be undone, and a restore point comes first."),
         _ when IsSpace => L.T("What takes up the most space, folder by folder. Click a folder to open it."),
         _ when IsHistory => L.T("What has already been cleaned. Quarantined items and moved files can come back."),
+        _ when IsApps => L.T("Apps that came with Windows or the PC and that you may not need. Each one can be installed again."),
         _ => L.T("How cleaning works on this PC."),
     };
 
@@ -164,6 +219,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnSelectedNavChanged(NavItem value)
     {
+        var section = SectionOf(value);
+        if (section != value)
+        {
+            lastTab[section] = value;
+        }
+        SelectedSection = section;
         if (value == NavDiagnostics)
         {
             Diagnostics.EnsureLoaded();
@@ -187,6 +248,10 @@ public sealed partial class MainViewModel : ObservableObject
         else if (value == NavMonitor)
         {
             Monitor.EnsureLoaded();
+        }
+        else if (value == NavApps)
+        {
+            Apps.EnsureLoaded();
         }
     }
 

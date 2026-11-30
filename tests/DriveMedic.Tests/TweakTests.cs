@@ -21,6 +21,23 @@ public sealed class TweakServiceTests : IDisposable
 
     private TweakService Service(bool isAdmin = false) => new(registry, runner, Path.Combine(dir, "tweaks.json"), isAdmin);
 
+    /// <summary>powercfg that remembers the active plan.</summary>
+    private void ActivePlan(string start)
+    {
+        var active = start;
+        runner.Respond = (_, args) =>
+        {
+            if (args.StartsWith("/setactive ", StringComparison.Ordinal))
+            {
+                active = args[11..];
+            }
+            return new CommandResult(0, args == "/getactivescheme" ? $"GUID do esquema de energia: {active}  (Meu plano)" : "", false);
+        };
+    }
+
+    private static Tweak ServiceTweak(params string[] services) => new("svc", TweakCategory.Services, "Svc", "", TweakEffect.Restart,
+        [.. services.Select(s => new RegSetting(RegHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\" + s, "Start", RegValue.Dword(4), RegValue.Dword(3)) { MustExist = true })]);
+
     public void Dispose() => Directory.Delete(dir, recursive: true);
 
     [Fact]
@@ -109,10 +126,8 @@ public sealed class TweakServiceTests : IDisposable
     public async Task The_power_plan_goes_back_to_the_one_in_use_before()
     {
         const string current = "11111111-2222-3333-4444-555555555555";
-        runner.Respond = (_, args) => args == "/getactivescheme"
-            ? new CommandResult(0, $"GUID do esquema de energia: {current}  (Meu plano)", false)
-            : new CommandResult(0, "", false);
-        var plan = TweakCatalog.All().Single(t => t.PowerPlan);
+        ActivePlan(current);
+        var plan = TweakCatalog.All().Single(t => t.Id == "power-plan");
 
         await Service().ApplyAsync(plan, CancellationToken.None);
         await Service().RevertAsync(plan, CancellationToken.None);
@@ -127,7 +142,7 @@ public sealed class TweakServiceTests : IDisposable
         runner.Respond = (_, args) => args == "/getactivescheme"
             ? new CommandResult(0, $"Power Scheme GUID: {TweakService.BalancedScheme}  (Balanced)", false)
             : new CommandResult(1, "", false);
-        var plan = TweakCatalog.All().Single(t => t.PowerPlan);
+        var plan = TweakCatalog.All().Single(t => t.Id == "power-plan");
 
         var result = await Service().ApplyAsync(plan, CancellationToken.None);
 
@@ -146,12 +161,56 @@ public sealed class TweakServiceTests : IDisposable
             _ when args == $"/setactive {TweakService.HighPerformanceScheme}" => new CommandResult(1, "", false),
             _ => new CommandResult(0, "", false),
         };
-        var plan = TweakCatalog.All().Single(t => t.PowerPlan);
+        var plan = TweakCatalog.All().Single(t => t.Id == "power-plan");
 
         Assert.True((await Service().ApplyAsync(plan, CancellationToken.None)).Ok);
         await Service().RevertAsync(plan, CancellationToken.None);
 
         Assert.Equal($"powercfg.exe /delete {copy}", runner.Commands[^1]);
+    }
+
+    [Fact]
+    public async Task Undoing_a_power_plan_that_is_no_longer_in_use_keeps_the_current_plan()
+    {
+        const string before = "11111111-2222-3333-4444-555555555555";
+        ActivePlan(before);
+        var high = TweakCatalog.All().Single(t => t.Id == "power-plan");
+        var ultimate = TweakCatalog.All().Single(t => t.Id == "ultimate-power");
+
+        await Service().ApplyAsync(high, CancellationToken.None);
+        await Service().ApplyAsync(ultimate, CancellationToken.None);
+        await Service().RevertAsync(high, CancellationToken.None);
+
+        Assert.Equal($"powercfg.exe /setactive {TweakService.UltimatePerformanceScheme}", runner.Commands.Last(c => c.Contains("/setactive", StringComparison.Ordinal)));
+        Assert.DoesNotContain("power-plan", Service().ChangedByApp());
+    }
+
+    [Fact]
+    public async Task A_service_that_does_not_exist_is_never_created()
+    {
+        registry.Keys.Add((RegHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Here"));
+        var tweak = ServiceTweak("Here", "Gone");
+
+        var result = await Service(isAdmin: true).ApplyAsync(tweak, CancellationToken.None);
+
+        Assert.True(result.Ok);
+        Assert.Equal(RegValue.Dword(4), registry.Get(RegHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Here", "Start"));
+        Assert.False(registry.KeyExists(RegHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Gone"));
+    }
+
+    [Fact]
+    public async Task A_tweak_with_nothing_on_this_pc_is_not_available()
+    {
+        var tweak = ServiceTweak("Gone");
+
+        var status = Assert.Single(await Service(isAdmin: true).ReadAsync([tweak], CancellationToken.None));
+        var result = await Service(isAdmin: true).ApplyAsync(tweak, CancellationToken.None);
+
+        Assert.False(status.Available);
+        Assert.False(status.CanChange);
+        Assert.False(result.Ok);
+        Assert.Empty(registry.Values);
+        Assert.Empty(Service().ChangedByApp());
     }
 }
 
@@ -171,4 +230,8 @@ public sealed class TweakCatalogTests
         Assert.Contains(TweakCatalog.Preset(TweakCatalog.All(), TweakCatalog.Gaming, hasBattery: false), t => t.PowerPlan);
         Assert.DoesNotContain(TweakCatalog.Preset(TweakCatalog.All(), TweakCatalog.Gaming, hasBattery: true), t => t.PowerPlan);
     }
+
+    [Fact]
+    public void Services_are_only_changed_when_they_exist() =>
+        Assert.All(TweakCatalog.All().Where(t => t.Category == TweakCategory.Services).SelectMany(t => t.Settings), s => Assert.True(s.MustExist));
 }

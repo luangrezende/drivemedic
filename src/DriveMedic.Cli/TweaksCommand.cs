@@ -83,10 +83,10 @@ internal static class TweaksCommand
                 var notes = new[]
                 {
                     s.Tweak.Careful ? L.T("trade-off") : null,
-                    s.CanChange ? null : L.T("needs administrator"),
+                    !s.Available ? L.T("not on this PC") : s.CanChange ? null : L.T("needs administrator"),
                     s.ChangedByApp ? L.T("changed by DriveMedic") : null,
                 }.OfType<string>().ToList();
-                Console.WriteLine($"  [{(s.IsOn ? L.T("on") : L.T("off")),-3}] {s.Tweak.Id,-24} {s.Tweak.Title}{(notes.Count > 0 ? $" ({string.Join(", ", notes)})" : "")}");
+                Console.WriteLine($"  [{(s.IsOn ? L.T("on") : L.T("off")),-3}] {s.Tweak.Id,-28} {s.Tweak.Title}{(notes.Count > 0 ? $" ({string.Join(", ", notes)})" : "")}");
             }
         }
         Console.WriteLine();

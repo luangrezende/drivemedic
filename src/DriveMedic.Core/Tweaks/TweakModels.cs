@@ -8,6 +8,7 @@ public enum TweakCategory
     Responsiveness,
     Privacy,
     Windows,
+    Services,
 }
 
 /// <summary>When a change shows: right away, after signing out, or after a restart.</summary>
@@ -41,16 +42,23 @@ public sealed record RegValue(RegistryValueKind Kind, string Data)
 
 /// <summary>One value a tweak writes. <paramref name="Default"/> is what Windows has out of the box (null = the
 /// value does not exist); it is used to undo a tweak that was not applied by this app.</summary>
-public sealed record RegSetting(RegHive Hive, string Key, string Name, RegValue Target, RegValue? Default);
+public sealed record RegSetting(RegHive Hive, string Key, string Name, RegValue Target, RegValue? Default)
+{
+    /// <summary>Written only when the key already exists (a service's key: creating one would register a broken
+    /// service). A missing key is skipped when applying and checking.</summary>
+    public bool MustExist { get; init; }
+}
 
-/// <summary>A Windows setting the app can turn on and undo. Either registry values or the power plan.</summary>
+/// <summary>A Windows setting the app can turn on and undo. Either registry values or a power plan.</summary>
 public sealed record Tweak(string Id, TweakCategory Category, string Title, string Description, TweakEffect Effect, IReadOnlyList<RegSetting> Settings)
 {
     /// <summary>Has a trade-off worth reading first; never part of a preset.</summary>
     public bool Careful { get; init; }
 
-    /// <summary>Switches to the High performance power plan instead of writing the registry.</summary>
-    public bool PowerPlan { get; init; }
+    /// <summary>The power plan (scheme GUID) to switch to instead of writing the registry.</summary>
+    public string? PowerScheme { get; init; }
+
+    public bool PowerPlan => PowerScheme is not null;
 
     /// <summary>Left out of presets on PCs with a battery (costs battery life and heat).</summary>
     public bool AvoidOnBattery { get; init; }
@@ -68,11 +76,13 @@ public sealed record TweakBackup(string Id, DateTime AppliedUtc, IReadOnlyList<S
 {
     public string? PreviousPowerScheme { get; init; }
 
-    /// <summary>A copy of the High performance plan the app had to create (some PCs hide the original).</summary>
+    /// <summary>A copy of the power plan the app had to create (some PCs hide the original).</summary>
     public string? CreatedPowerScheme { get; init; }
 }
 
-public sealed record TweakStatus(Tweak Tweak, bool IsOn, bool CanChange, bool ChangedByApp);
+/// <summary><paramref name="Available"/> is false when nothing the tweak changes exists on this PC (for example a
+/// service that was removed).</summary>
+public sealed record TweakStatus(Tweak Tweak, bool IsOn, bool CanChange, bool ChangedByApp, bool Available = true);
 
 public sealed record TweakResult(string Id, bool Ok, string? Error);
 
@@ -84,4 +94,6 @@ public interface IRegistryStore
     void Set(RegHive hive, string key, string name, RegValue value);
 
     void Delete(RegHive hive, string key, string name);
+
+    bool KeyExists(RegHive hive, string key);
 }

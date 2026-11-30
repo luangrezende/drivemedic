@@ -15,6 +15,7 @@ public sealed partial class TweakService(IRegistryStore registry, ICommandRunner
 {
     public const string HighPerformanceScheme = "8c5e7fda-e8bf-4a96-9a85-cf2a6a8fa2f9";
     public const string BalancedScheme = "381b4222-f694-41f0-9685-ff5bb260df2e";
+    public const string UltimatePerformanceScheme = "e9a42b02-d5df-448d-aa00-03f14749eb61";
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
@@ -24,12 +25,20 @@ public sealed partial class TweakService(IRegistryStore registry, ICommandRunner
     {
         var journal = Load();
         var scheme = tweaks.Any(t => t.PowerPlan) ? await ActiveSchemeAsync(ct).ConfigureAwait(false) : null;
-        return [.. tweaks.Select(t => new TweakStatus(t, IsOn(t, scheme, journal), isAdmin || !t.NeedsAdmin, journal.ContainsKey(t.Id)))];
+        return [.. tweaks.Select(t =>
+        {
+            var present = Present(t);
+            var available = t.PowerPlan || present.Count > 0;
+            return new TweakStatus(t, available && IsOn(t, present, scheme, journal), available && (isAdmin || !t.NeedsAdmin), journal.ContainsKey(t.Id), available);
+        })];
     }
 
-    private bool IsOn(Tweak t, string? scheme, Dictionary<string, TweakBackup> journal) => t.PowerPlan
-        ? scheme is not null && (scheme == HighPerformanceScheme || (journal.TryGetValue(t.Id, out var b) && b.CreatedPowerScheme == scheme))
-        : t.Settings.All(s => s.Target.SameAs(registry.Get(s.Hive, s.Key, s.Name) ?? s.Default));
+    private bool IsOn(Tweak t, IReadOnlyList<RegSetting> present, string? scheme, Dictionary<string, TweakBackup> journal) => t.PowerPlan
+        ? scheme is not null && (scheme == t.PowerScheme || (journal.TryGetValue(t.Id, out var b) && b.CreatedPowerScheme == scheme))
+        : present.All(s => s.Target.SameAs(registry.Get(s.Hive, s.Key, s.Name) ?? s.Default));
+
+    /// <summary>The settings that can be written on this PC (a <see cref="RegSetting.MustExist"/> key may be missing).</summary>
+    private List<RegSetting> Present(Tweak t) => [.. t.Settings.Where(s => !s.MustExist || registry.KeyExists(s.Hive, s.Key))];
 
     /// <summary>Tweaks this app applied and can undo with the saved values.</summary>
     public IReadOnlyCollection<string> ChangedByApp() => Load().Keys;
@@ -45,7 +54,7 @@ public sealed partial class TweakService(IRegistryStore registry, ICommandRunner
         if (!journal.ContainsKey(tweak.Id))
         {
             journal[tweak.Id] = new TweakBackup(tweak.Id, DateTime.UtcNow,
-                [.. tweak.Settings.Select(s => new SavedValue(s.Hive, s.Key, s.Name, registry.Get(s.Hive, s.Key, s.Name)))])
+                [.. Present(tweak).Select(s => new SavedValue(s.Hive, s.Key, s.Name, registry.Get(s.Hive, s.Key, s.Name)))])
             {
                 PreviousPowerScheme = tweak.PowerPlan ? await ActiveSchemeAsync(ct).ConfigureAwait(false) : null,
             };
@@ -65,7 +74,17 @@ public sealed partial class TweakService(IRegistryStore registry, ICommandRunner
                 }
                 return result;
             }
-            foreach (var s in tweak.Settings)
+            var present = Present(tweak);
+            if (present.Count == 0)
+            {
+                if (created)
+                {
+                    journal.Remove(tweak.Id);
+                    Save(journal);
+                }
+                return new TweakResult(tweak.Id, false, L.T("Not on this PC."));
+            }
+            foreach (var s in present)
             {
                 registry.Set(s.Hive, s.Key, s.Name, s.Target);
             }
@@ -96,10 +115,15 @@ public sealed partial class TweakService(IRegistryStore registry, ICommandRunner
         {
             if (tweak.PowerPlan)
             {
-                var back = await RunPowerCfgAsync($"/setactive {backup?.PreviousPowerScheme ?? BalancedScheme}", ct).ConfigureAwait(false);
-                if (!back.Ok)
+                // Another plan may have been chosen since (another tweak, or the user): then only forget this one.
+                var active = await ActiveSchemeAsync(ct).ConfigureAwait(false);
+                if (active == tweak.PowerScheme || (active is not null && active == backup?.CreatedPowerScheme))
                 {
-                    return new TweakResult(tweak.Id, false, L.T("Windows did not switch the power plan."));
+                    var back = await RunPowerCfgAsync($"/setactive {backup?.PreviousPowerScheme ?? BalancedScheme}", ct).ConfigureAwait(false);
+                    if (!back.Ok)
+                    {
+                        return new TweakResult(tweak.Id, false, L.T("Windows did not switch the power plan."));
+                    }
                 }
                 if (backup?.CreatedPowerScheme is { } copy)
                 {
@@ -112,7 +136,7 @@ public sealed partial class TweakService(IRegistryStore registry, ICommandRunner
             }
             else
             {
-                foreach (var s in tweak.Settings)
+                foreach (var s in Present(tweak))
                 {
                     Write(s.Hive, s.Key, s.Name, s.Default);
                 }
@@ -153,12 +177,14 @@ public sealed partial class TweakService(IRegistryStore registry, ICommandRunner
 
     private async Task<TweakResult> ApplyPowerPlanAsync(Tweak tweak, Dictionary<string, TweakBackup> journal, CancellationToken ct)
     {
-        if ((await RunPowerCfgAsync($"/setactive {HighPerformanceScheme}", ct).ConfigureAwait(false)).Ok)
+        var scheme = tweak.PowerScheme!;
+        if ((await RunPowerCfgAsync($"/setactive {scheme}", ct).ConfigureAwait(false)).Ok)
         {
             return new TweakResult(tweak.Id, true, null);
         }
-        // Some PCs hide the plan (Modern Standby); a copy of it can still be made and used.
-        var copy = await RunPowerCfgAsync($"/duplicatescheme {HighPerformanceScheme}", ct).ConfigureAwait(false);
+        // Some PCs hide the plan (Modern Standby, and Ultimate Performance everywhere but Workstation editions); a
+        // copy of it can still be made and used.
+        var copy = await RunPowerCfgAsync($"/duplicatescheme {scheme}", ct).ConfigureAwait(false);
         if (SchemeGuid(copy.Output) is { } guid && (await RunPowerCfgAsync($"/setactive {guid}", ct).ConfigureAwait(false)).Ok)
         {
             journal[tweak.Id] = journal[tweak.Id] with { CreatedPowerScheme = guid };

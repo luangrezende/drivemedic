@@ -137,6 +137,14 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
                 row.IsBusy = false;
                 row.Error = result.Ok ? null : result.Error;
                 row.Show(result.Ok ? on : !on);
+                if (result.Ok && on && row.Tweak.PowerPlan)
+                {
+                    // Only one power plan can be active.
+                    foreach (var other in Rows.Where(r => r != row && r.Tweak.PowerPlan))
+                    {
+                        other.Show(false);
+                    }
+                }
                 if (result.Ok && row.Tweak.Effect != TweakEffect.Now)
                 {
                     RestartNote = row.Tweak.Effect == TweakEffect.Restart || RestartNote == L.T("Some changes show after you restart the PC.")
@@ -171,12 +179,15 @@ public sealed partial class TweakRow : ObservableObject
         this.change = change;
         Tweak = status.Tweak;
         CanChange = status.CanChange;
+        Available = status.Available;
         isOn = status.IsOn;
     }
 
     public Tweak Tweak { get; }
 
     public bool CanChange { get; }
+
+    public bool Available { get; }
 
     public string Title => Tweak.Title;
 
@@ -192,7 +203,7 @@ public sealed partial class TweakRow : ObservableObject
             TweakEffect.Restart => L.T("After a restart"),
             _ => null,
         },
-        Tweak.NeedsAdmin && !CanChange ? L.T("Needs administrator") : null,
+        !Available ? L.T("Not on this PC") : Tweak.NeedsAdmin && !CanChange ? L.T("Needs administrator") : null,
     }.OfType<string>());
 
     public bool HasNotes => Notes.Length > 0;

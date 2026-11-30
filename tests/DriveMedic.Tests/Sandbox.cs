@@ -119,4 +119,9 @@ internal sealed class FakeRegistry : IRegistryStore
     }
 
     public void Delete(RegHive hive, string key, string name) => Values.Remove((hive, key, name));
+
+    /// <summary>Keys that exist without values of interest (for example a service's key).</summary>
+    public HashSet<(RegHive, string)> Keys { get; } = [];
+
+    public bool KeyExists(RegHive hive, string key) => Keys.Contains((hive, key)) || Values.Keys.Any(k => k.Item1 == hive && k.Item2 == key);
 }

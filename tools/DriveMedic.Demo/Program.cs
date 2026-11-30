@@ -131,7 +131,7 @@ internal sealed class Tour(string dir)
         vm.SelectedGroup.Group.Findings.First(f => !f.IsSelected).IsSelected = true;
         Hold(1.8);
 
-        // Space map and optimization.
+        // Space map and optimization, the other tabs of the Disks section.
         vm.SelectedNav = vm.NavSpace;
         Hold(2.2);
         vm.SelectedNav = vm.NavOptimize;
@@ -143,6 +143,11 @@ internal sealed class Tour(string dir)
         Hold(2.4);
         Scroll(to: 480, seconds: 1.2);
         Hold(1.6);
+
+        // Remove apps: preinstalled apps, the unwanted ones already checked.
+        DemoData.Apps(vm);
+        vm.SelectedNav = vm.NavApps;
+        Hold(2.6);
 
         window.Close();
         return index;

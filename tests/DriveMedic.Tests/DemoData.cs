@@ -1,4 +1,5 @@
 using DriveMedic.Core;
+using DriveMedic.Core.Apps;
 using DriveMedic.Core.Diagnostics;
 using DriveMedic.Core.Disks;
 using DriveMedic.Core.Localization;
@@ -101,6 +102,18 @@ internal static class DemoData
         string[] on = ["game-mode", "show-file-extensions", "advertising-id-off", "startup-delay-off", "menu-delay"];
         string[] byApp = ["advertising-id-off", "startup-delay-off", "menu-delay"];
         return [.. TweakCatalog.All().Select(t => new TweakStatus(t, on.Contains(t.Id), !t.NeedsAdmin, byApp.Contains(t.Id)))];
+    }
+
+    /// <summary>The Remove apps page on a typical Windows 11 PC: a few promotions and unused apps, one already removed.</summary>
+    public static void Apps(MainViewModel vm)
+    {
+        string[] ids = ["news", "office-hub", "solitaire", "clipchamp", "games-promo", "copilot", "xbox", "phone-link", "teams", "quick-assist"];
+        var catalog = AppCatalog.All();
+        var installed = ids.Select(id => catalog.Single(a => a.Id == id))
+            .Select(a => new InstalledApp(a, [new AppPackage(a.Patterns[0].Replace("*", "Sample", StringComparison.Ordinal), a.Id + "_8wekyb3d8bbwe")]))
+            .ToList();
+        var weather = catalog.Single(a => a.Id == "weather");
+        vm.Apps.Show(installed, [new RemovedApp(weather.Id, weather.Name, ["Microsoft.BingWeather_8wekyb3d8bbwe"], new DateTime(2026, 11, 28, 15, 0, 0, DateTimeKind.Utc))]);
     }
 
     /// <summary>What the Diagnostics page shows on a PC with a few real-world troubles (sample events, localized by the rules).</summary>

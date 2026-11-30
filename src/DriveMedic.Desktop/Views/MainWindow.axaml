@@ -12,6 +12,10 @@
     <Style Selector="ListBox.nav ListBoxItem" x:DataType="vm:NavItem">
       <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
     </Style>
+    <Style Selector="ListBox.tabs ListBoxItem" x:DataType="vm:NavItem">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+      <Setter Property="MinHeight" Value="44" />
+    </Style>
   </Window.Styles>
 
   <Panel>
@@ -20,7 +24,7 @@
       <Border Background="{DynamicResource PanelAltBrush}" BorderBrush="{DynamicResource SectionDividerBrush}" BorderThickness="0,0,1,0">
         <!-- No brand row: the window title bar already shows the app name and icon. -->
         <Grid RowDefinitions="*,Auto">
-          <ListBox Classes="nav primary" Margin="12,18,12,12" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedNav}"
+          <ListBox Classes="nav primary" Margin="12,18,12,12" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedSection}"
                    AutomationProperties.Name="{l:T 'Main navigation'}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:NavItem">
@@ -51,7 +55,7 @@
       </Border>
 
       <!-- Content -->
-      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*">
         <Grid Margin="28,20,28,10" ColumnDefinitions="*,Auto">
           <StackPanel Spacing="3">
             <TextBlock Classes="h1" Text="{Binding PageTitle}" />
@@ -59,7 +63,20 @@
           </StackPanel>
           <Arc Grid.Column="1" Classes="spinner" IsVisible="{Binding IsBusy}" VerticalAlignment="Top" Margin="0,6,0,0" />
         </Grid>
-        <StackPanel Grid.Row="1" Margin="28,0,28,8" Spacing="6">
+        <!-- Tabs of a section (Disks) -->
+        <Border Grid.Row="1" Margin="28,0,28,10" BorderBrush="{DynamicResource SectionDividerBrush}" BorderThickness="0,0,0,1" IsVisible="{Binding HasTabs}">
+          <ListBox Classes="tabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" AutomationProperties.Name="{Binding PageTitle}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavItem">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Path Classes="icon" Data="{Binding Icon}" />
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+        <StackPanel Grid.Row="2" Margin="28,0,28,8" Spacing="6">
           <Border Classes="alert" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
             <SelectableTextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
           </Border>
@@ -73,13 +90,14 @@
             </StackPanel>
           </Border>
         </StackPanel>
-        <Panel Grid.Row="2" Margin="28,4,28,20">
+        <Panel Grid.Row="3" Margin="28,4,28,20">
           <Panel IsVisible="{Binding IsDiagnostics}"><views:DiagnosticsView DataContext="{Binding Diagnostics}" /></Panel>
           <Panel IsVisible="{Binding IsDisks}"><views:DisksView DataContext="{Binding Disks}" /></Panel>
           <views:OverviewView IsVisible="{Binding IsOverview}" />
           <Panel IsVisible="{Binding IsOptimize}"><views:OptimizeView DataContext="{Binding Optimize}" /></Panel>
           <Panel IsVisible="{Binding IsSpace}"><views:SpaceView DataContext="{Binding Space}" /></Panel>
           <Panel IsVisible="{Binding IsTweaks}"><views:TweaksView DataContext="{Binding Tweaks}" /></Panel>
+          <Panel IsVisible="{Binding IsApps}"><views:AppsView DataContext="{Binding Apps}" /></Panel>
           <Panel IsVisible="{Binding IsMonitor}"><views:MonitorView DataContext="{Binding Monitor}" /></Panel>
           <views:ResultsView IsVisible="{Binding IsResults}" />
           <views:HistoryView IsVisible="{Binding IsHistory}" />

@@ -282,7 +282,6 @@
   "Needs administrator": "Precisa de administrador",
   "Reading the current settings...": "Lendo as configurações atuais...",
   "Presets": "Prontos",
-  "Turn on a group of tweaks at once. Tweaks with a trade-off are never included, and on a laptop the power plan stays as it is.": "Liga um grupo de ajustes de uma vez. Ajustes com contrapartida nunca entram, e em notebook o plano de energia fica como está.",
   "Undo everything": "Desfazer tudo",
   "Trade-off": "Contrapartida",
   "Tweaks that change the whole PC, and the restore point, need administrator rights.": "Os ajustes que mudam o PC inteiro, e o ponto de restauração, precisam de direitos de administrador.",
@@ -302,5 +301,8 @@
   "PROGRAM": "PROGRAMA",
   "DISK": "DISCO",
   "Spikes": "Picos",
-  "Clear": "Limpar"
+  "Clear": "Limpar",
+  "Turn on a group of tweaks at once. Tweaks with a trade-off are never included, and on a laptop the ones that cost battery life are left out.": "Liga um grupo de ajustes de uma vez. Ajustes com contrapartida nunca entram, e em notebook os que gastam bateria ficam de fora.",
+  "Not on this PC": "Não existe neste PC",
+  "Health": "Saúde"
 }

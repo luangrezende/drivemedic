@@ -59,7 +59,53 @@ public sealed class UiRenderTests
             DemoData.Monitor(vm);
             vm.SelectedNav = vm.NavMonitor;
         }),
+        ("12-apps", vm =>
+        {
+            DemoData.Apps(vm);
+            vm.SelectedNav = vm.NavApps;
+        }),
     ];
+
+    [Fact]
+    public async Task The_disks_section_shows_its_pages_as_tabs_and_reopens_the_last_one()
+    {
+        using var session = HeadlessUnitTestSession.StartNew(typeof(TestAppBuilder));
+        using var box = new Sandbox();
+
+        var (tabsOnDisks, tabsOnTweaks, back, title) = await session.Dispatch(() =>
+        {
+            var vm = new MainViewModel(box.App, box.Env, new FakeRunner(), isAdmin: false, prepareAi: false, registry: new FakeRegistry());
+            vm.SelectedSection = vm.NavDiskSection;
+            vm.SelectedTab = vm.NavSpace;
+            var onDisks = vm.Tabs.Count;
+            vm.SelectedSection = vm.NavTweaks;
+            var onTweaks = vm.Tabs.Count;
+            vm.SelectedTab = null;
+            vm.SelectedSection = vm.NavDiskSection;
+            return (onDisks, onTweaks, vm.SelectedNav == vm.NavSpace, vm.PageTitle);
+        }, CancellationToken.None);
+
+        Assert.Equal(6, tabsOnDisks);
+        Assert.Equal(0, tabsOnTweaks);
+        Assert.True(back);
+        Assert.Equal("Disks", title);
+    }
+
+    [Fact]
+    public async Task Opening_a_disk_page_from_elsewhere_selects_the_disks_section()
+    {
+        using var session = HeadlessUnitTestSession.StartNew(typeof(TestAppBuilder));
+        using var box = new Sandbox();
+
+        var section = await session.Dispatch(() =>
+        {
+            var vm = new MainViewModel(box.App, box.Env, new FakeRunner(), isAdmin: false, prepareAi: false, registry: new FakeRegistry());
+            vm.SelectedNav = vm.NavResults;
+            return vm.SelectedSection == vm.NavDiskSection;
+        }, CancellationToken.None);
+
+        Assert.True(section);
+    }
 
     [Fact]
     public async Task Every_page_renders_in_both_themes_and_languages_without_binding_errors()

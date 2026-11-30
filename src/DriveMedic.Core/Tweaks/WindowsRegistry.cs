@@ -44,4 +44,10 @@ public sealed class WindowsRegistry : IRegistryStore
         using var k = Root(hive).OpenSubKey(key, writable: true);
         k?.DeleteValue(name, throwOnMissingValue: false);
     }
+
+    public bool KeyExists(RegHive hive, string key)
+    {
+        using var k = Root(hive).OpenSubKey(key);
+        return k is not null;
+    }
 }
