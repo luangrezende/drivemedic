@@ -4,7 +4,7 @@
 
 ### Added
 
-- Updates page and `dmedic updates`: programs with a newer version in winget, updated one by one or all at once.
+- Updates page and `otune updates`: programs with a newer version in winget, updated one by one or all at once.
   Programs pinned in winget are left out; Windows and drivers go through Windows Update. The Dashboard has an Updates
   tile.
 - Settings > Always open as administrator.
