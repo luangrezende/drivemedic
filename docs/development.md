@@ -1,0 +1,103 @@
+# Development
+
+## Requirements
+
+- Windows 10 or 11, 64-bit.
+- .NET 10 SDK.
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Build | `dotnet build PcCleaner.slnx` |
+| Test | `dotnet test tests/PcCleaner.Tests` |
+| Format check | `dotnet format PcCleaner.slnx --verify-no-changes` |
+| Open the app | `run.cmd` |
+| CLI | `dotnet run --project src/PcCleaner.Cli -- scan --no-ai --details` |
+
+Warnings are errors (`TreatWarningsAsErrors`, `AnalysisLevel latest`).
+
+`run.cmd` builds the app and the CLI in Release into `build-temp\run`, and only if that succeeds closes the running app,
+copies the build to `artifacts\app` and opens it. The running app locks its DLLs, which is why it builds elsewhere first.
+
+## Layout
+
+```
+src/
+  PcCleaner.Core      engine, no UI
+    Scanning/         one scanner per cleanup category, plus the shared scan infrastructure
+    Disks/            inventory (Windows Storage module), smartctl, HealthAssessor, HealthWatch (alert),
+                      SpeedTest, Optimizer, SystemSpace (Compact OS, restore points), SpaceMap, VendorTools
+    Ai/               Ollama client, automatic setup and the advisor that reviews findings
+    Localization/     L (lookup) and the translation catalogs
+    Safety, FileOps, Executor, Journal, ScanEngine, Settings, KnownFolders, Models
+  PcCleaner.Desktop   Avalonia 12 app, MVVM with CommunityToolkit.Mvvm and compiled bindings
+  PcCleaner.Cli       pcclean
+tests/
+  PcCleaner.Tests     xUnit, including a headless render of every page
+```
+
+The desktop app and the CLI are thin layers over Core. Core never references UI code.
+
+## How cleanup stays safe
+
+- `Safety` decides what may be touched. Windows, Program Files, the root folders of the profile (including their
+  localized names), anything inside `.git` and browser profiles are refused. `%TEMP%` is a protected root that may be
+  emptied, but every item inside it is checked.
+- Scanners only report. `Executor` checks `Safety` again right before each item and records every action in the
+  journal, so quarantined and moved items can be undone.
+- Regenerable caches are deleted outright; personal files follow the mode the user picked.
+- Duplicate and installer scanners skip "managed" folders (git repositories, browser profiles).
+- Disk tools only call what ships with Windows (`defrag`, `fsutil`, `Repair-Volume`, `compact`, `vssadmin`,
+  `schtasks`, the Storage module) and smartctl. Firmware is left to the manufacturer's app.
+- Output from Windows tools is read in a language-independent way: numbers, JSON from PowerShell, Win32 APIs (for
+  example `WofIsExternalFile` for Compact OS) or fixed markers printed by our own scripts. Windows PowerShell may print
+  CLIXML progress records that echo the script; use `PowerShell.Lines` or `PowerShell.FirstJsonLine` to read output.
+
+## Tests
+
+- Tests never touch the real profile: `Sandbox` builds a fake folder tree in `%TEMP%` with `KnownFolders.Sandbox`
+  and a temporary `AppPaths`, and `FakeRunner` answers external commands.
+- `DiskFixtures` holds real (anonymized) output from PowerShell Storage and smartctl.
+- `UiRenderTests` opens the real window headless, visits every page in both themes and both languages, and fails on
+  any binding error. The images land in `tests/PcCleaner.Tests/bin/Debug/net10.0-windows/screenshots`.
+- `LocalizationTests` keep the code and the catalogs in sync (see below).
+- A new test should fail without the code it protects.
+
+## Translations
+
+Code, comments and docs are English. Every text a person sees goes through `L`:
+
+- C#: `L.T("Free space")`, or `L.F("{0} free of {1}", free, total)` for formatted text. The argument must be a plain
+  string literal on the same line, because the tests read the literals from the source.
+- XAML: `Text="{l:T 'Free space'}"` with `xmlns:l="using:PcCleaner.Desktop.Localization"`. No apostrophes and no
+  backslashes inside the quotes (the markup parser treats `\` as an escape).
+
+English text is the key. Translations live in `src/PcCleaner.Core/Localization/<language>/*.json`, a flat
+`{ "English": "translation" }` object per area (`core`, `core-disks`, `desktop`, `cli`), embedded into Core.
+
+`LocalizationTests` fail when a text has no Portuguese entry, an entry is no longer used, placeholders differ between
+the key and the translation, two files translate the same text differently, a call is not a plain literal, or accented
+Portuguese letters appear outside the catalogs. Portuguese data that the code must recognize (for example localized
+Windows folder names) is written with `\u` escapes.
+
+To add a language: add it to `L.Languages`, create `Localization/<code>/` with the same files, and extend the tests that
+check Portuguese coverage to the new language.
+
+Changing the language in Settings saves it and rebuilds the main window, because XAML text is resolved when a view
+loads. The CLI takes `--lang`.
+
+## Releases
+
+1. Update `<Version>` in `Directory.Build.props` and add a section for it to `CHANGELOG.md`.
+2. Commit, then push a tag `v<version>`.
+3. `.github/workflows/release.yml` tests, publishes `PcCleaner.exe` and `pcclean.exe` as self-contained single files
+   for win-x64, zips them with the license and README, and creates the GitHub release with the changelog section as
+   notes. It stops if the tag and `<Version>` differ.
+
+To build the same zip contents locally:
+
+```
+dotnet publish src/PcCleaner.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+dotnet publish src/PcCleaner.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+```

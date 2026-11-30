@@ -1,0 +1,58 @@
+name: Release
+
+# Pushing a tag like v2.0.0 builds the app and the CLI, tests them and publishes a GitHub release with the zip.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: dotnet test PcCleaner.slnx -c Release
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $props = Get-Content Directory.Build.props -Raw
+          if ($props -notmatch "<Version>$([regex]::Escape($version))</Version>") {
+            throw "Tag v$version does not match <Version> in Directory.Build.props."
+          }
+          foreach ($project in 'PcCleaner.Desktop', 'PcCleaner.Cli') {
+            dotnet publish "src/$project" -c Release -r win-x64 --self-contained `
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+              -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+            if ($LASTEXITCODE -ne 0) { throw "Publishing $project failed." }
+          }
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item publish/PcCleaner.exe, publish/pcclean.exe, LICENSE, README.md release/
+          Compress-Archive -Path release/* -DestinationPath "PcCleaner-$version-win-x64.zip"
+
+      - name: Release notes
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $text = Get-Content CHANGELOG.md -Raw
+          $pattern = "(?s)## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=\n## \[|\z)"
+          if ($text -notmatch $pattern) { throw "CHANGELOG.md has no section for $version." }
+          $Matches[1].Trim() | Set-Content release-notes.md -Encoding utf8
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          gh release create '${{ github.ref_name }}' "PcCleaner-$version-win-x64.zip" `
+            --title "PC Cleaner $version" --notes-file release-notes.md

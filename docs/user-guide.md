@@ -1,0 +1,126 @@
+# User guide
+
+PC Cleaner looks after the disks and SSDs of a Windows PC. Each page below matches an item in the sidebar.
+
+## Administrator or not
+
+The app opens as a normal user. That is enough to scan, clean your own files, see the space map and test speed.
+Administrator rights add:
+
+- the full health data (temperature, life left, hours, data written, errors) read through smartmontools;
+- installing smartmontools and the manufacturer's firmware app automatically;
+- cleaning system areas (Windows\Temp, Windows Update leftovers, component store, hibernation file);
+- optimizing and checking disks, Compact OS and the restore point cap.
+
+"Reopen as administrator" at the bottom of the sidebar restarts the app elevated.
+
+## Disks
+
+One card per physical disk.
+
+- **Health** is the worst of the notes below it. The limits:
+
+  | Reading | Needs attention | At risk |
+  |---|---|---|
+  | Rated life used (SSD) | 90% or more | — (100% or more is still "attention": it is the maker's estimate, not a defect) |
+  | Spare blocks (NVMe) | within 10 points of the maker's threshold | at or below the threshold |
+  | Reallocated sectors | any | more than 100 |
+  | Pending sectors | any | more than 10 |
+  | Media errors, unreadable sectors, cable (CRC) errors | any | — |
+  | NVMe warnings: temperature, power-loss protection | any | — |
+  | NVMe warnings: spare below minimum, reliability dropped, read-only; failed self-test | — | any |
+  | Temperature, SSD | 70 °C | 80 °C |
+  | Temperature, HDD | 50 °C | 60 °C |
+
+- **Estimate** projects the remaining life in years from the hours used so far, at 8 hours a day.
+- **Free space** for each volume on the disk.
+- **Speed test** writes and reads a temporary 1 GB file with the Windows cache bypassed and shows sequential and random
+  4K speeds. The file is deleted at the end. The result is compared with what is normal for the disk type (NVMe SSD,
+  SATA SSD, HDD); USB drives are measured but not judged.
+- **Firmware**: firmware is only updated through the manufacturer's official app (Kingston SSD Manager, Samsung
+  Magician, Crucial Storage Executive, WD Dashboard, Solidigm, SeaTools, ADATA SSD ToolBox, Kioxia SSD Utility). The
+  button opens it, installing it through winget first when there is a package. PC Cleaner never writes firmware.
+
+### Automatic alert
+
+"Turn on alert" creates a Windows scheduled task (`\PcCleaner\Disk health`) that runs `PcCleaner.exe --check-health`
+every day at noon, or as soon as the PC is on if it was off at noon. It compares each disk with the last check and
+shows a Windows notification when:
+
+- the health level got worse;
+- reallocated sectors, pending sectors or media errors went up;
+- a new critical warning appeared;
+- life left dropped to 10% or less.
+
+The first check only alerts for a disk that is already at risk. With administrator rights the task runs elevated and
+uses the full health data; otherwise it uses what Windows reports. "Turn off alert" removes the task.
+
+## Cleanup and Results
+
+"Analyze" runs the scanners you picked under "What to analyze" and shows how much can be freed. The local AI writes a
+short summary. "Clean" asks for confirmation and then runs what is checked. "Review item by item" (or the Results page)
+shows each category with every item, its size, why it is there and a suggestion: "Can go", "You decide" or "Keep".
+
+What decides where things go:
+
+- Caches and folders that programs rebuild (node_modules, temporary files, package caches) are always deleted
+  outright: sending them to the Recycle Bin would not free any space.
+- Your own files (installers, duplicates, big files) follow the mode in Settings: Delete, Recycle Bin or Quarantine.
+  Quarantine moves them to `%LOCALAPPDATA%\PCCleaner\quarantine` and you can bring them back from History.
+- Big files are never checked automatically, not even by the AI.
+- Only obvious duplicate copies come checked: names like "(1)" or "- Copy", or a second download of the same file.
+  Duplicates inside git repositories and browser profiles are ignored.
+
+## Optimize
+
+- **Windows tweaks**: turns on TRIM and the weekly automatic optimization if either is off.
+- **Windows space**: compresses Windows system files (Compact OS, 2 to 4 GB, 10 to 20 minutes, safe and reversible
+  with `compact /compactos:never`) and caps restore points at 5% of the volume. Only the oldest restore points beyond
+  the cap are deleted.
+- **Disks**: for each volume, when it was last optimized and whether it needs it now. SSDs get TRIM; HDDs get
+  defragmented. "Check for errors" scans the file system and fixes what it can online.
+
+Everything here uses the tools built into Windows (`defrag`, `fsutil`, `schtasks`, `Repair-Volume`, `compact`,
+`vssadmin`) and needs administrator rights.
+
+## Space
+
+The folders that take the most space, largest first, with the files sitting directly in the folder as their own row.
+Click a folder to go in, use the back button to go up, pick another drive, or open the folder in Explorer. Folders
+that cannot be read completely show their size as "≥".
+
+## History
+
+Every action, newest first. Quarantined or moved items have a restore button. "Empty quarantine" deletes what is in
+quarantine for good.
+
+## Settings
+
+- **Language**: English or Brazilian Portuguese. Text, numbers and dates change right away.
+- **Personal files**: Delete, Recycle Bin or Quarantine (see Cleanup).
+- **Local AI**: on or off, the Ollama address and the model (empty picks one for you).
+- **Rules**: when an installer counts as old, when a project counts as idle, and how big a "big file" is.
+- **Folders**: where your code projects live, extra folders to search for installers, duplicates and big files, and an
+  option to scan only those folders.
+
+## Local AI
+
+The AI runs on the PC through Ollama. It receives only file names, sizes and dates, never file contents, and nothing
+is sent anywhere. On first start the app installs Ollama if needed (winget, or the official installer after checking
+its digital signature), starts it and downloads a model that fits the PC: qwen2.5 7B with 16 GB of RAM or more and
+enough free space, otherwise 3B. If there is no room for the model, it waits for the first cleanup and tries again.
+During a scan it only uses what is already installed and never downloads.
+
+## Where data is kept
+
+Everything lives in `%LOCALAPPDATA%\PCCleaner`:
+
+| File | Contents |
+|---|---|
+| `settings.json` | Your settings. |
+| `journal.jsonl` | Every action, one per line; History reads it. |
+| `plan.json` | The last plan saved by `pcclean scan`. |
+| `quarantine\` | Files sent to quarantine. |
+| `disk-health.json` | The last state seen by the automatic alert. |
+
+Deleting the folder resets the app. Turn off the alert first if it is on.

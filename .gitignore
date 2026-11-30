@@ -1,0 +1,12 @@
+﻿bin/
+obj/
+build-temp/
+artifacts/
+TestResults/
+*.user
+.vs/
+legacy-python/.venv/
+__pycache__/
+.omc/
+legacy-python/
+.claude/

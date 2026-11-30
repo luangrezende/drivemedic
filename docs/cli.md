@@ -1,0 +1,112 @@
+# Command line (`pcclean`)
+
+`pcclean.exe` ships next to `PcCleaner.exe` and uses the same engine, settings and history. Run it from a terminal;
+open the terminal as administrator for the full disk health data and for the system cleanups and optimizations.
+
+Progress goes to standard error and results to standard output, so `pcclean scan > report.txt` keeps only the report.
+Ctrl+C cancels and exits with code 130.
+
+## Global option
+
+| Option | Meaning |
+|---|---|
+| `--lang en\|pt-BR` | Output language. Default: the language chosen in the app, then the Windows display language. |
+
+## Cleanup
+
+### `pcclean scan`
+
+Scans, prints what can go by category and saves a plan. Deletes nothing.
+
+| Option | Meaning |
+|---|---|
+| `--no-ai` | Skip the local AI review and summary. |
+| `--only temp,apps,...` | Run only these groups (see [Groups](#groups)). |
+| `--details` | Show the reason and path of each item. |
+| `--all` | List every item instead of the first 12 per group. |
+| `--plan file.json` | Where to save the plan. Default: `%LOCALAPPDATA%\PCCleaner\plan.json`. |
+
+Before scanning it prepares the local AI the same way `pcclean ai` does, unless `--no-ai` is set or the AI is turned
+off in the app.
+
+### `pcclean apply`
+
+Runs the items that are checked in the plan.
+
+| Option | Meaning |
+|---|---|
+| `--dry-run` | Only show what would be done. |
+| `--mode delete\|recycle\|quarantine` | Where your own files go (caches are always deleted outright). Default: the mode chosen in the app. |
+| `--only group,...` | Apply only these groups. |
+| `--plan file.json` | Plan to apply. Default: the one `scan` saved. |
+
+Exit code 1 when any item failed, 2 when the plan does not exist.
+
+### `pcclean history [--all]`
+
+The last 40 actions (all of them with `--all`). Items marked `↶` can be restored.
+
+### `pcclean undo <id> [<id>...]`
+
+Restores quarantined or moved items by their history id. Exit code 1 when something could not be restored.
+
+### `pcclean ai`
+
+Installs Ollama if it is missing, starts it and downloads a model sized for the PC. Exit code 1 if the AI could not be
+prepared (the scan still works without it).
+
+### Groups
+
+`temp`, `apps`, `dev`, `projects`, `system`, `installers`, `duplicates`, `big-files`, `downloads`. `pcclean help`
+prints the current list. `downloads` (organize Downloads into subfolders) is off unless named in `--only`.
+
+## Disks
+
+### `pcclean health`
+
+Health of each disk: model, type, temperature, life left, power-on hours, data written, unsafe shutdowns, the notes
+behind the verdict, each volume's free space and the manufacturer's firmware app.
+
+| Option | Meaning |
+|---|---|
+| `--no-install` | Do not install smartmontools even if it is missing. |
+| `--check` | Compare with the last check and show a Windows notification if any disk got worse. Prints only the changes. |
+
+Exit code 2 when a disk is critical (or, with `--check`, when something got worse).
+
+### `pcclean speed`
+
+Writes and reads a temporary file with the Windows cache bypassed: 1 MiB blocks in sequence, then 4K blocks at random
+(queue depth 1). The file is deleted at the end, even if the test is cancelled.
+
+| Option | Meaning |
+|---|---|
+| `--letter C` | Volume to test. Default: the system drive. |
+| `--mb 1024` | Size of the test file in MB. Needs that much free space plus 2 GB. |
+
+### `pcclean optimize`
+
+Shows TRIM, automatic optimization, each volume's last optimization and fragmentation, Compact OS and the restore
+point space, then runs what is recommended.
+
+| Option | Meaning |
+|---|---|
+| `--dry-run` | Only show the state and what would be done. |
+| `--letter CD` | Only these volumes. |
+| `--compact-os` | Also compress Windows (Compact OS, frees 2 to 4 GB, takes 10 to 20 minutes). |
+| `--limit-restore-points` | Also cap restore points at 5% of each volume. |
+
+Everything except `--dry-run` needs administrator rights.
+
+### `pcclean space [folder]`
+
+What takes the most space inside a folder (default `C:\`), largest first, including the files that sit directly in it.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Done. |
+| 1 | Done, but something failed (see the output). |
+| 2 | Nothing to do or bad input (missing plan, no ids), or a disk is critical / got worse. |
+| 130 | Cancelled with Ctrl+C. |

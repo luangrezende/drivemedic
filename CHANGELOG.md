@@ -1,0 +1,21 @@
+# Changelog
+
+## [2.0.0] - 2026-11-30
+
+First public release. A rewrite of the earlier Python tool in .NET 10 and Avalonia, now covering disks and SSDs as a
+whole, not just cleanup.
+
+### Added
+
+- Disks page: S.M.A.R.T. health with clear verdicts and notes, life left with an estimate in years, free space per
+  volume, and the manufacturer's firmware app one click away (installed through winget when available).
+- Disk speed test: sequential and random 4K read and write with the Windows cache bypassed, judged against what is
+  normal for NVMe, SATA SSD and HDD.
+- Daily health alert: a scheduled task compares each disk with the last check and shows a Windows notification when
+  something gets worse.
+- Optimize page: TRIM and defragmentation through the Windows optimizer, automatic optimization, file system checks,
+  Compact OS and a 5% cap for restore points.
+- Space page: a folder-by-folder map of what takes the most space.
+- Cleanup with a local AI (Ollama) that sets itself up and only sees file names, sizes and dates.
+- English and Brazilian Portuguese interface, switchable in Settings.
+- `pcclean` command line with the same features.

@@ -1,0 +1,10 @@
+﻿<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PcCleaner.Core/PcCleaner.Core.csproj" />
+    <Project Path="src/PcCleaner.Cli/PcCleaner.Cli.csproj" />
+    <Project Path="src/PcCleaner.Desktop/PcCleaner.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PcCleaner.Tests/PcCleaner.Tests.csproj" />
+  </Folder>
+</Solution>
