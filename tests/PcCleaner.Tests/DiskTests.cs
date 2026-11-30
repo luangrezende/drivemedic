@@ -355,9 +355,10 @@ public sealed class SpaceMapTests
         box.File(Path.Combine(root, "big", "sub", "b.bin"), 3000);
         box.File(Path.Combine(root, "small", "c.bin"), 100);
         box.File(Path.Combine(root, "loose.txt"), 700);
-        var seen = new List<string>();
+        // Folders are measured in parallel, so progress arrives from several threads.
+        var seen = new System.Collections.Concurrent.ConcurrentQueue<string>();
 
-        var entries = await SpaceMap.MeasureAsync(root, TimeSpan.FromSeconds(10), new SyncProgress<SpaceEntry>(e => seen.Add(e.Name)), CancellationToken.None);
+        var entries = await SpaceMap.MeasureAsync(root, TimeSpan.FromSeconds(10), new SyncProgress<SpaceEntry>(e => seen.Enqueue(e.Name)), CancellationToken.None);
 
         Assert.Equal(["big", "Loose files in this folder", "small"], entries.Select(e => e.Name));
         Assert.Equal(8000, entries[0].Bytes);
