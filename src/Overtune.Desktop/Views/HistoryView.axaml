@@ -44,7 +44,10 @@
         </ListBox.ItemTemplate>
       </ListBox>
       <Border Classes="panel" IsVisible="{Binding HistoryEmpty}" VerticalAlignment="Top">
-        <TextBlock Classes="muted" Text="{l:T 'No cleanups yet. What you clean shows up here.'}" />
+        <StackPanel Spacing="4">
+          <Path Classes="empty" Data="{StaticResource ClockIcon}" />
+          <TextBlock Classes="muted" Text="{l:T 'No cleanups yet. What you clean shows up here.'}" TextWrapping="Wrap" />
+        </StackPanel>
       </Border>
     </Panel>
   </Grid>

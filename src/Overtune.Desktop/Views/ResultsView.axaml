@@ -9,6 +9,7 @@
     <!-- No scan yet -->
     <Border Classes="panel" IsVisible="{Binding !HasResult}" VerticalAlignment="Top" Padding="24,22">
       <StackPanel Spacing="12">
+        <Path Classes="empty" Data="{StaticResource SearchIcon}" />
         <TextBlock Classes="title" Text="{l:T 'No analysis yet'}" />
         <TextBlock Classes="muted" Text="{l:T 'Analyze the PC to list what can be cleaned.'}" />
         <Button Classes="btn primary big" Command="{Binding ScanCommand}" HorizontalAlignment="Left">
@@ -32,7 +33,7 @@
                   <TextBlock Classes="muted caption" Text="{Binding TotalText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                 </StackPanel>
                 <TextBlock Grid.Column="2" Classes="number" Text="{Binding SelectedText}" FontWeight="SemiBold" VerticalAlignment="Top"
-                           Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding HasSelection}" />
+                           Foreground="{DynamicResource LinkBrush}" IsVisible="{Binding HasSelection}" />
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>

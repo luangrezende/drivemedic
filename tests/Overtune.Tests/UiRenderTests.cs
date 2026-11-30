@@ -73,9 +73,24 @@ public sealed class UiRenderTests
         ("15-notices", vm =>
         {
             vm.Tweaks.Show(DemoData.Tweaks());
+            vm.Tweaks.StatusKind = NoticeKind.Success;
             vm.Tweaks.Status = L.T("Restore point created.");
             vm.Tweaks.RestartNote = L.T("Some changes show after you sign out and back in.");
             vm.SelectedNav = vm.NavTweaks;
+        }),
+        ("16-update-errors", vm =>
+        {
+            vm.Updates.Show(DemoData.Updates());
+            vm.Updates.Rows[1].Error = L.T("The update took too long.");
+            vm.Updates.StatusKind = NoticeKind.Attention;
+            vm.Updates.Status = L.F("{0} of {1} programs updated. The others say why below.", 2, 3);
+            vm.SelectedNav = vm.NavUpdates;
+        }),
+        ("17-no-updates", vm =>
+        {
+            vm.Updates.DismissStatusCommand.Execute(null);
+            vm.Updates.Show([]);
+            vm.SelectedNav = vm.NavUpdates;
         }),
     ];
 

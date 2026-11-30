@@ -36,6 +36,11 @@ public sealed partial class AppsViewModel(AppService service, bool isAdmin) : Ob
     [NotifyPropertyChangedFor(nameof(HasStatus))]
     private string? status;
 
+    /// <summary>Sets the notice's color and icon.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusIsSuccess), nameof(StatusIsAttention), nameof(StatusIsProblem))]
+    private NoticeKind statusKind;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RemoveText), nameof(ConfirmText))]
     [NotifyCanExecuteChangedFor(nameof(AskRemoveCommand))]
@@ -49,6 +54,18 @@ public sealed partial class AppsViewModel(AppService service, bool isAdmin) : Ob
     public bool HasError => Error is not null;
 
     public bool HasStatus => Status is not null;
+
+    public bool StatusIsSuccess => StatusKind == NoticeKind.Success;
+
+    public bool StatusIsAttention => StatusKind == NoticeKind.Attention;
+
+    public bool StatusIsProblem => StatusKind == NoticeKind.Problem;
+
+    private void Notify(string text, NoticeKind kind)
+    {
+        StatusKind = kind;
+        Status = text;
+    }
 
     public bool ShowContent => !IsLoading && !HasError;
 
@@ -148,7 +165,7 @@ public sealed partial class AppsViewModel(AppService service, bool isAdmin) : Ob
         {
             foreach (var row in todo)
             {
-                Status = L.F("Removing {0}...", row.Name);
+                Notify(L.F("Removing {0}...", row.Name), NoticeKind.Info);
                 row.IsBusy = true;
                 var result = await Task.Run(() => service.RemoveAsync(row.App, CancellationToken.None));
                 row.IsBusy = false;
@@ -165,7 +182,8 @@ public sealed partial class AppsViewModel(AppService service, bool isAdmin) : Ob
             {
                 Removed.Add(new RemovedRow(r, OpenStore));
             }
-            Status = done == todo.Count ? L.F("Apps removed: {0}.", done) : L.F("{0} of {1} apps removed. The others say why below.", done, todo.Count);
+            Notify(done == todo.Count ? L.F("Apps removed: {0}.", done) : L.F("{0} of {1} apps removed. The others say why below.", done, todo.Count),
+                Notice.ForBatch(done, todo.Count));
         }
         finally
         {

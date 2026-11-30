@@ -77,7 +77,8 @@ The desktop app and the CLI are thin layers over Core. Core never references UI 
 
 ## Screenshots and the README GIF
 
-The images in `docs/images` come from the headless render test, and `docs/images/demo.gif` from `tools\record-demo.cmd`.
+The images in `docs/images` come from the headless render test (`logo.png` and the exe icon
+`src/Overtune.Desktop/Assets/overtune.ico` from `python tools/make-icon.py`), and `docs/images/demo.gif` from `tools\record-demo.cmd`.
 That script runs `tools/Overtune.Demo`, which opens the real window headless, walks through the pages with the sample
 data in `tests/Overtune.Tests/DemoData.cs` and writes 10 frames per second; ffmpeg then encodes the GIF
 (`winget install Gyan.FFmpeg`). Nothing from the machine that runs it appears in the images. Run it again after a visible

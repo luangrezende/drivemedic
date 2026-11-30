@@ -31,6 +31,11 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
     [NotifyPropertyChangedFor(nameof(HasStatus))]
     private string? status;
 
+    /// <summary>Sets the notice's color and icon.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusIsSuccess), nameof(StatusIsAttention), nameof(StatusIsProblem))]
+    private NoticeKind statusKind;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRestartNote))]
     private string? restartNote;
@@ -45,6 +50,18 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
     public bool ShowContent => !IsLoading;
 
     public bool HasStatus => Status is not null;
+
+    public bool StatusIsSuccess => StatusKind == NoticeKind.Success;
+
+    public bool StatusIsAttention => StatusKind == NoticeKind.Attention;
+
+    public bool StatusIsProblem => StatusKind == NoticeKind.Problem;
+
+    private void Notify(string text, NoticeKind kind)
+    {
+        StatusKind = kind;
+        Status = text;
+    }
 
     public bool HasRestartNote => RestartNote is not null;
 
@@ -98,11 +115,12 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
         var todo = Rows.Where(r => ids.Contains(r.Tweak.Id) && !r.IsOn && r.CanChange).ToList();
         if (todo.Count == 0)
         {
-            Status = L.F("Everything in “{0}” is already on.", TweakCatalog.PresetTitle(preset));
+            Notify(L.F("Everything in “{0}” is already on.", TweakCatalog.PresetTitle(preset)), NoticeKind.Info);
             return;
         }
         await RunAsync(todo, on: true);
-        Status = L.F("“{0}” applied: {1} changed.", TweakCatalog.PresetTitle(preset), todo.Count(r => r.IsOn));
+        var on = todo.Count(r => r.IsOn);
+        Notify(L.F("“{0}” applied: {1} changed.", TweakCatalog.PresetTitle(preset), on), Notice.ForBatch(on, todo.Count));
     }
 
     private bool CanUndoAll => CanChange && ChangedCount > 0;
@@ -113,7 +131,8 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
         var changed = service.ChangedByApp().ToHashSet();
         var todo = Rows.Where(r => changed.Contains(r.Tweak.Id) && r.CanChange).ToList();
         await RunAsync(todo, on: false);
-        Status = L.T("Everything Overtune changed is back as it was.");
+        var back = todo.Count(r => !r.IsOn);
+        Notify(L.T("Everything Overtune changed is back as it was."), Notice.ForBatch(back, todo.Count));
     }
 
     private Task ChangeAsync(TweakRow row, bool on) => RunAsync([row], on);
@@ -126,9 +145,9 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
             if (on && isAdmin && !restorePointTried)
             {
                 restorePointTried = true;
-                Status = L.T("Creating a restore point first...");
+                Notify(L.T("Creating a restore point first..."), NoticeKind.Info);
                 var why = await Task.Run(() => service.CreateRestorePointAsync(CancellationToken.None));
-                Status = why is null ? L.T("Restore point created.") : why;
+                Notify(why ?? L.T("Restore point created."), why is null ? NoticeKind.Success : NoticeKind.Attention);
             }
             foreach (var row in rows)
             {

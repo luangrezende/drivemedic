@@ -33,6 +33,7 @@
       <!-- Before the first scan -->
       <Border Classes="panel" IsVisible="{Binding ShowEmptyState}" Padding="24,22">
         <StackPanel Spacing="14">
+          <Path Classes="empty" Data="{StaticResource SearchIcon}" />
           <TextBlock Classes="title" Text="{l:T 'Let us see how much space you can free'}" />
           <TextBlock Classes="muted" MaxWidth="700" HorizontalAlignment="Left"
                      Text="{l:T 'Analyzing deletes nothing and takes under a minute. You confirm before anything is cleaned.'}" />
@@ -114,7 +115,7 @@
                     <TextBlock Classes="muted caption" Text="{Binding TotalText}" />
                   </StackPanel>
                   <TextBlock Grid.Column="2" Classes="number" Text="{Binding SelectedText}" FontWeight="SemiBold" VerticalAlignment="Center"
-                             Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding HasSelection}" />
+                             Foreground="{DynamicResource LinkBrush}" IsVisible="{Binding HasSelection}" />
                   <Path Grid.Column="3" Classes="icon muted" Data="{StaticResource ChevronRightIcon}" />
                 </Grid>
               </Button>

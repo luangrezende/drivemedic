@@ -33,6 +33,7 @@
       <!-- No disks -->
       <Border Classes="panel" IsVisible="{Binding ShowEmpty}" Padding="24,22">
         <StackPanel Spacing="12">
+          <Path Classes="empty" Data="{StaticResource DiskIcon}" />
           <TextBlock Classes="title" Text="{l:T 'No disks read yet'}" />
           <TextBlock Classes="muted" Text="{l:T 'Click Refresh to read the disks in this PC.'}" TextWrapping="Wrap" />
           <Button Classes="btn primary" Command="{Binding RefreshCommand}" HorizontalAlignment="Left">
@@ -74,7 +75,7 @@
                     <TextBlock Classes="muted caption" Text="{Binding Subtitle}" />
                   </StackPanel>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top" Margin="0,4,0,0">
-                    <Rectangle Classes="dot" Width="10" Height="10" VerticalAlignment="Center"
+                    <Path Classes="status" VerticalAlignment="Center"
                                Classes.success="{Binding IsGood}" Classes.attention="{Binding IsAttention}" Classes.error="{Binding IsCritical}" />
                     <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" VerticalAlignment="Center" />
                   </StackPanel>

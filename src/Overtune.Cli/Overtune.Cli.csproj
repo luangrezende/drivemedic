@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>otune</AssemblyName>
+    <ApplicationIcon>../Overtune.Desktop/Assets/overtune.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Overtune.Core\Overtune.Core.csproj" />

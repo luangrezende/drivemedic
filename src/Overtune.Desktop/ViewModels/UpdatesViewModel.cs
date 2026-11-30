@@ -31,6 +31,11 @@ public sealed partial class UpdatesViewModel(UpdateService service, bool isAdmin
     [NotifyPropertyChangedFor(nameof(HasStatus))]
     private string? status;
 
+    /// <summary>Sets the notice's color and icon.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusIsSuccess), nameof(StatusIsAttention), nameof(StatusIsProblem))]
+    private NoticeKind statusKind;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UpdateText), nameof(ConfirmText))]
     [NotifyCanExecuteChangedFor(nameof(AskUpdateCommand))]
@@ -44,6 +49,18 @@ public sealed partial class UpdatesViewModel(UpdateService service, bool isAdmin
     public bool HasError => Error is not null;
 
     public bool HasStatus => Status is not null;
+
+    public bool StatusIsSuccess => StatusKind == NoticeKind.Success;
+
+    public bool StatusIsAttention => StatusKind == NoticeKind.Attention;
+
+    public bool StatusIsProblem => StatusKind == NoticeKind.Problem;
+
+    private void Notify(string text, NoticeKind kind)
+    {
+        StatusKind = kind;
+        Status = text;
+    }
 
     public bool ShowContent => !IsLoading && !HasError;
 
@@ -131,7 +148,7 @@ public sealed partial class UpdatesViewModel(UpdateService service, bool isAdmin
         {
             foreach (var row in todo)
             {
-                Status = L.F("Updating {0}...", row.Name);
+                Notify(L.F("Updating {0}...", row.Name), NoticeKind.Info);
                 row.Error = null;
                 row.IsBusy = true;
                 var result = await Task.Run(() => service.UpdateAsync(row.Update, CancellationToken.None));
@@ -143,7 +160,8 @@ public sealed partial class UpdatesViewModel(UpdateService service, bool isAdmin
                     Rows.Remove(row);
                 }
             }
-            Status = done == todo.Count ? L.F("Programs updated: {0}.", done) : L.F("{0} of {1} programs updated. The others say why below.", done, todo.Count);
+            Notify(done == todo.Count ? L.F("Programs updated: {0}.", done) : L.F("{0} of {1} programs updated. The others say why below.", done, todo.Count),
+                Notice.ForBatch(done, todo.Count));
         }
         finally
         {

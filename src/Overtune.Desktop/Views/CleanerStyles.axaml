@@ -1,6 +1,120 @@
 <!-- Styles specific to Overtune, on top of the Styles.axaml tokens. -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Overtune.Desktop.Views">
+  <!-- Overtune brand: asphalt black, white and one racing red. Included after Styles.axaml, so these keys win. -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AccentBrush" Color="#C8102E" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#A50D26" />
+          <SolidColorBrush x:Key="AccentPressedBrush" Color="#8A0B20" />
+          <SolidColorBrush x:Key="LinkBrush" Color="#A50D26" />
+          <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="RedlineZoneBrush" Color="#F6C9CF" />
+          <SolidColorBrush x:Key="ToastBrush" Color="#E9E9EC" />
+          <SolidColorBrush x:Key="ErrorFillBrush" Color="#FDE7EA" />
+          <SolidColorBrush x:Key="SuccessFillBrush" Color="#E3F4E8" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WindowBrush" Color="#0A0A0B" />
+          <SolidColorBrush x:Key="PanelBrush" Color="#141416" />
+          <SolidColorBrush x:Key="PanelAltBrush" Color="#0F0F11" />
+          <SolidColorBrush x:Key="SectionDividerBrush" Color="#26262A" />
+          <SolidColorBrush x:Key="ControlBorderBrush" Color="#71717A" />
+          <SolidColorBrush x:Key="TextBrush" Color="#F2F2F2" />
+          <SolidColorBrush x:Key="MutedTextBrush" Color="#A1A1AA" />
+          <SolidColorBrush x:Key="StatusNeutralBrush" Color="#71717A" />
+          <SolidColorBrush x:Key="NavSelectedBrush" Color="#1C1C1F" />
+          <!-- Fill red: white text on it passes AA; LinkBrush is the red for small text on the dark ground. -->
+          <SolidColorBrush x:Key="AccentBrush" Color="#D90414" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#E8091C" />
+          <SolidColorBrush x:Key="AccentPressedBrush" Color="#B8030F" />
+          <SolidColorBrush x:Key="LinkBrush" Color="#FF4D58" />
+          <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="RedlineZoneBrush" Color="#4A0A10" />
+          <!-- Notices sit on a lighter surface than the page and the panels, so they never blend in. -->
+          <SolidColorBrush x:Key="ToastBrush" Color="#2A2A30" />
+          <SolidColorBrush x:Key="ErrorFillBrush" Color="#3A1418" />
+          <SolidColorBrush x:Key="SuccessFillBrush" Color="#0F2A19" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <Color x:Key="SystemAccentColor">#D90414</Color>
+      <Color x:Key="SystemAccentColorDark1">#B8030F</Color>
+      <Color x:Key="SystemAccentColorDark2">#96020C</Color>
+      <Color x:Key="SystemAccentColorDark3">#730109</Color>
+      <Color x:Key="SystemAccentColorLight1">#FF1E2D</Color>
+      <Color x:Key="SystemAccentColorLight2">#FF4D58</Color>
+      <Color x:Key="SystemAccentColorLight3">#FF8A92</Color>
+
+      <!-- State icons, read by shape and not only by color: check, warning, cross, info. -->
+      <StreamGeometry x:Key="StatusOkIcon">M8 1.75a6.25 6.25 0 1 0 0 12.5a6.25 6.25 0 1 0 0-12.5zM5.25 8.25l1.9 1.9L10.9 6.25</StreamGeometry>
+      <StreamGeometry x:Key="StatusProblemIcon">M8 1.75a6.25 6.25 0 1 0 0 12.5a6.25 6.25 0 1 0 0-12.5zM5.9 5.9l4.2 4.2M10.1 5.9l-4.2 4.2</StreamGeometry>
+      <StreamGeometry x:Key="StatusInfoIcon">M8 1.75a6.25 6.25 0 1 0 0 12.5a6.25 6.25 0 1 0 0-12.5zM8 7.25v3.75M8 4.9v0.3</StreamGeometry>
+
+      <!-- The mark: a tachometer leaning forward with the needle in the redline. Same drawing as the window icon. -->
+      <DrawingImage x:Key="BrandMark">
+        <DrawingGroup>
+          <GeometryDrawing Brush="#1C1C1F" Geometry="M14 0H50A14 14 0 0 1 64 14V50A14 14 0 0 1 50 64H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0Z" />
+          <DrawingGroup Transform="1,0,-0.158,1,5.5,0">
+            <GeometryDrawing Geometry="M18.57 48.43A19 19 0 1 1 45.43 21.57">
+              <GeometryDrawing.Pen>
+                <Pen Brush="#F2F2F2" Thickness="6.5" LineCap="Round" />
+              </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M45.43 21.57A19 19 0 0 1 45.43 48.43">
+              <GeometryDrawing.Pen>
+                <Pen Brush="#FF1E2D" Thickness="9" />
+              </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M32 35L48.7 37.9">
+              <GeometryDrawing.Pen>
+                <Pen Brush="#FF1E2D" Thickness="5.5" LineCap="Round" />
+              </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#F2F2F2" Geometry="M27.5 35A4.5 4.5 0 1 0 36.5 35A4.5 4.5 0 1 0 27.5 35Z" />
+          </DrawingGroup>
+        </DrawingGroup>
+      </DrawingImage>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Wordmark: heavy italic capitals, the second half in red. -->
+  <Style Selector="TextBlock.wordmark">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="21" />
+    <Setter Property="FontWeight" Value="Black" />
+    <Setter Property="FontStyle" Value="Italic" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.wordmark Run.red">
+    <Setter Property="Foreground" Value="#FF1E2D" />
+  </Style>
+
+  <!-- Dashboard meters: a tachometer per resource with the number inside, in heavy italic. -->
+  <Style Selector="views|Gauge.meter">
+    <Setter Property="Width" Value="84" />
+    <Setter Property="Height" Value="84" />
+    <Setter Property="Thickness" Value="7" />
+    <Setter Property="TrackBrush" Value="{DynamicResource SectionDividerBrush}" />
+    <Setter Property="ZoneBrush" Value="{DynamicResource RedlineZoneBrush}" />
+    <Setter Property="ValueBrush" Value="{DynamicResource TextBrush}" />
+    <Setter Property="HighBrush" Value="{DynamicResource LinkBrush}" />
+  </Style>
+  <Style Selector="TextBlock.gauge-value">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontStyle" Value="Italic" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+  <Style Selector="TextBlock.gauge-value.high">
+    <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+  </Style>
   <!-- Comfortable click targets (at least 44 px tall on the main actions). -->
   <Style Selector="Button.btn.big">
     <Setter Property="MinHeight" Value="44" />
@@ -11,9 +125,10 @@
   <Style Selector="TextBlock.hero">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
     <Setter Property="FontSize" Value="40" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontStyle" Value="Italic" />
     <Setter Property="FontFeatures" Value="+tnum" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
   </Style>
   <Style Selector="TextBlock.verdict">
     <Setter Property="FontSize" Value="12" />
@@ -134,9 +249,87 @@
   </Style>
   <!-- A notice floating over the page: a full outline keeps it apart from what is under it. -->
   <Style Selector="Border.toast">
-    <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ToastBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.toast > Border.infobar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StatusNeutralBrush}" />
+  </Style>
+  <!-- Banner colors by status: the fill, the bar on the left and the icon all say how it went. -->
+  <Style Selector="Border.toast.success">
+    <Setter Property="Background" Value="{DynamicResource SuccessFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBrush}" />
+  </Style>
+  <Style Selector="Border.toast.success > Border.infobar">
+    <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBrush}" />
+  </Style>
+  <Style Selector="Border.toast.attention">
+    <Setter Property="Background" Value="{DynamicResource StatusAttentionFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StatusAttentionBrush}" />
+  </Style>
+  <Style Selector="Border.toast.attention > Border.infobar">
+    <Setter Property="BorderBrush" Value="{DynamicResource StatusAttentionBrush}" />
+  </Style>
+  <Style Selector="Border.toast.error">
+    <Setter Property="Background" Value="{DynamicResource ErrorFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StatusErrorBrush}" />
+  </Style>
+  <Style Selector="Border.toast.error > Border.infobar">
+    <Setter Property="BorderBrush" Value="{DynamicResource StatusErrorBrush}" />
+  </Style>
+
+  <!-- State of an item: an icon whose shape says it (info, check, warning, cross), colored to match. -->
+  <Style Selector="Path.status">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Stretch" Value="None" />
+    <Setter Property="StrokeThickness" Value="1.6" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Data" Value="{StaticResource StatusInfoIcon}" />
+    <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
+  </Style>
+  <Style Selector="Path.status.success">
+    <Setter Property="Data" Value="{StaticResource StatusOkIcon}" />
+    <Setter Property="Stroke" Value="{DynamicResource StatusSuccessBrush}" />
+  </Style>
+  <Style Selector="Path.status.attention">
+    <Setter Property="Data" Value="{StaticResource WarningIcon}" />
+    <Setter Property="Stroke" Value="{DynamicResource StatusAttentionBrush}" />
+  </Style>
+  <Style Selector="Path.status.error">
+    <Setter Property="Data" Value="{StaticResource StatusProblemIcon}" />
+    <Setter Property="Stroke" Value="{DynamicResource StatusErrorBrush}" />
+  </Style>
+  <Style Selector="Path.status.busy">
+    <Setter Property="Data" Value="{StaticResource ClockIcon}" />
+    <Setter Property="Stroke" Value="{DynamicResource LinkBrush}" />
+  </Style>
+
+  <!-- Empty state: a larger icon above the message. -->
+  <Style Selector="Path.empty">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="StrokeThickness" Value="1.8" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+    <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
+  </Style>
+  <Style Selector="Path.empty.success">
+    <Setter Property="Stroke" Value="{DynamicResource StatusSuccessBrush}" />
+  </Style>
+
+  <!-- A failed row: the message on a red-tinted box with the cross icon. -->
+  <Style Selector="Border.inline-error">
+    <Setter Property="Background" Value="{DynamicResource ErrorFillBrush}" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="Margin" Value="0,4,0,0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
   </Style>
   <Style Selector="Button.toast-close">
     <Setter Property="MinWidth" Value="44" />

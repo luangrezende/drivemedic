@@ -22,9 +22,12 @@
     <Grid ColumnDefinitions="232,*">
       <!-- Sidebar -->
       <Border Background="{DynamicResource PanelAltBrush}" BorderBrush="{DynamicResource SectionDividerBrush}" BorderThickness="0,0,1,0">
-        <!-- No brand row: the window title bar already shows the app name and icon. -->
-        <Grid RowDefinitions="*,Auto">
-          <ListBox Classes="nav primary" Margin="12,18,12,12" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedSection}"
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="24,20,12,6" AutomationProperties.Name="Overtune">
+            <Image Source="{StaticResource BrandMark}" Width="30" Height="30" />
+            <TextBlock Classes="wordmark"><Run Text="OVER" /><Run Classes="red" Text="TUNE" /></TextBlock>
+          </StackPanel>
+          <ListBox Grid.Row="1" Classes="nav primary" Margin="12,12,12,12" ItemsSource="{Binding Nav}" SelectedItem="{Binding SelectedSection}"
                    AutomationProperties.Name="{l:T 'Main navigation'}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:NavItem">
@@ -35,10 +38,10 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <Border Grid.Row="1" BorderBrush="{DynamicResource SectionDividerBrush}" BorderThickness="0,1,0,0">
+          <Border Grid.Row="2" BorderBrush="{DynamicResource SectionDividerBrush}" BorderThickness="0,1,0,0">
             <StackPanel Margin="12,10,12,12" Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
-                <Rectangle Classes="dot" Width="7" Height="7" VerticalAlignment="Center" Classes.success="{Binding IsAdmin}" Classes.attention="{Binding !IsAdmin}" />
+                <Path Classes="status" VerticalAlignment="Center" Classes.success="{Binding IsAdmin}" Classes.attention="{Binding !IsAdmin}" />
                 <TextBlock Classes="muted caption" Text="{Binding AdminText}" />
               </StackPanel>
               <Button Classes="btn ghost" IsVisible="{Binding !IsAdmin}" Command="{Binding RelaunchAsAdminCommand}" HorizontalAlignment="Stretch"

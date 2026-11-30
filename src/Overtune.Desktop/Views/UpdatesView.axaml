@@ -25,6 +25,7 @@
         <Border Classes="panel" Padding="24,18" IsVisible="{Binding IsEmpty}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Spacing="4">
+              <Path Classes="empty success" Data="{StaticResource StatusOkIcon}" />
               <TextBlock Classes="section" Text="{l:T 'Everything up to date'}" />
               <TextBlock Classes="muted caption" TextWrapping="Wrap" Text="{l:T 'No program has a newer version in winget.'}" />
             </StackPanel>
@@ -68,7 +69,12 @@
                     <StackPanel Grid.Column="1" Spacing="2">
                       <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                       <TextBlock Classes="muted caption" Text="{Binding Versions}" />
-                      <TextBlock Classes="caption error" Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+                      <Border Classes="inline-error" IsVisible="{Binding HasError}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                          <Path Classes="status error" VerticalAlignment="Top" />
+                          <TextBlock Grid.Column="1" Classes="caption error" Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </Grid>
+                      </Border>
                     </StackPanel>
                     <Arc Grid.Column="2" Classes="spinner" Width="14" Height="14" IsVisible="{Binding IsBusy}" VerticalAlignment="Top" />
                   </Grid>
@@ -105,10 +111,13 @@
     </ScrollViewer>
     <!-- Notices float over the top of the page instead of pushing it down. -->
     <StackPanel Classes="toasts" Spacing="8" MaxWidth="1000" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="0,0,16,0">
-      <Border Classes="toast" IsVisible="{Binding HasStatus}">
-        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" Padding="14,0,0,0">
+      <Border Classes="toast" IsVisible="{Binding HasStatus}" Classes.success="{Binding StatusIsSuccess}" Classes.attention="{Binding StatusIsAttention}" Classes.error="{Binding StatusIsProblem}">
+        <Border Classes="infobar" Padding="14,0,0,0">
           <Grid ColumnDefinitions="Auto,*,Auto">
-            <Arc Classes="spinner" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Panel VerticalAlignment="Center" Margin="0,0,12,0">
+              <Arc Classes="spinner" IsVisible="{Binding IsBusy}" />
+              <Path Classes="status" IsVisible="{Binding !IsBusy}" Classes.success="{Binding StatusIsSuccess}" Classes.attention="{Binding StatusIsAttention}" Classes.error="{Binding StatusIsProblem}" />
+            </Panel>
             <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,10,12,10" />
             <Button Grid.Column="2" Classes="btn ghost toast-close" Command="{Binding DismissStatusCommand}"
                     AutomationProperties.Name="{l:T 'Close'}" ToolTip.Tip="{l:T 'Close'}">

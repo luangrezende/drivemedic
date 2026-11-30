@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Overtune.Desktop.ViewModels"
              xmlns:l="using:Overtune.Desktop.Localization"
+             xmlns:views="using:Overtune.Desktop.Views"
              x:Class="Overtune.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -16,7 +17,7 @@
             <TextBlock Classes="head" Text="{l:T 'Diagnostics'}" />
           </StackPanel>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding Diagnostics.HasLevel}"
+            <Path Classes="status" VerticalAlignment="Top" Margin="0,2,0,0" IsVisible="{Binding Diagnostics.HasLevel}"
                        Classes.success="{Binding Diagnostics.IsGood}" Classes.attention="{Binding Diagnostics.IsAttention}" Classes.error="{Binding Diagnostics.IsProblem}" />
             <TextBlock Grid.Column="1" Classes="section" Text="{Binding Diagnostics.Title}" TextWrapping="Wrap" />
           </Grid>
@@ -32,7 +33,7 @@
             <TextBlock Classes="head" Text="{l:T 'Disks'}" />
           </StackPanel>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding DiskHealth.HasLevel}"
+            <Path Classes="status" VerticalAlignment="Top" Margin="0,2,0,0" IsVisible="{Binding DiskHealth.HasLevel}"
                        Classes.success="{Binding DiskHealth.IsGood}" Classes.attention="{Binding DiskHealth.IsAttention}" Classes.error="{Binding DiskHealth.IsProblem}" />
             <TextBlock Grid.Column="1" Classes="section" Text="{Binding DiskHealth.Title}" TextWrapping="Wrap" />
           </Grid>
@@ -53,18 +54,27 @@
             <Path Classes="icon muted" Data="{StaticResource GraphIcon}" />
             <TextBlock Classes="head" Text="{l:T 'Monitor'}" />
           </StackPanel>
-          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="section" Text="{Binding Monitor.Cpu.Text}" Classes.attention="{Binding Monitor.Cpu.IsHigh}" />
-              <TextBlock Classes="muted caption" Text="{l:T 'Processor'}" />
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+              <Panel>
+                <views:Gauge Classes="meter" Value="{Binding Monitor.Cpu.Value}" />
+                <TextBlock Classes="gauge-value" Text="{Binding Monitor.Cpu.Text}" Classes.high="{Binding Monitor.Cpu.IsHigh}" />
+              </Panel>
+              <TextBlock Classes="muted caption" HorizontalAlignment="Center" Text="{l:T 'Processor'}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="2">
-              <TextBlock Classes="section" Text="{Binding Monitor.Memory.Text}" Classes.attention="{Binding Monitor.Memory.IsHigh}" />
-              <TextBlock Classes="muted caption" Text="{l:T 'Memory'}" />
+            <StackPanel Grid.Column="1" Spacing="6" HorizontalAlignment="Center">
+              <Panel>
+                <views:Gauge Classes="meter" Value="{Binding Monitor.Memory.Value}" />
+                <TextBlock Classes="gauge-value" Text="{Binding Monitor.Memory.Text}" Classes.high="{Binding Monitor.Memory.IsHigh}" />
+              </Panel>
+              <TextBlock Classes="muted caption" HorizontalAlignment="Center" Text="{l:T 'Memory'}" />
             </StackPanel>
-            <StackPanel Grid.Column="2" Spacing="2">
-              <TextBlock Classes="section" Text="{Binding Monitor.Disk.Text}" Classes.attention="{Binding Monitor.Disk.IsHigh}" />
-              <TextBlock Classes="muted caption" Text="{l:T 'Disk'}" />
+            <StackPanel Grid.Column="2" Spacing="6" HorizontalAlignment="Center">
+              <Panel>
+                <views:Gauge Classes="meter" Value="{Binding Monitor.Disk.Value}" />
+                <TextBlock Classes="gauge-value" Text="{Binding Monitor.Disk.Text}" Classes.high="{Binding Monitor.Disk.IsHigh}" />
+              </Panel>
+              <TextBlock Classes="muted caption" HorizontalAlignment="Center" Text="{l:T 'Disk'}" />
             </StackPanel>
           </Grid>
           <TextBlock Classes="muted caption" Text="{Binding SpikesText}" TextWrapping="Wrap" />
@@ -79,7 +89,7 @@
             <TextBlock Classes="head" Text="{l:T 'Cleanup'}" />
           </StackPanel>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding Cleanup.HasLevel}"
+            <Path Classes="status" VerticalAlignment="Top" Margin="0,2,0,0" IsVisible="{Binding Cleanup.HasLevel}"
                        Classes.success="{Binding Cleanup.IsGood}" Classes.attention="{Binding Cleanup.IsAttention}" Classes.error="{Binding Cleanup.IsProblem}" />
             <TextBlock Grid.Column="1" Classes="section" Text="{Binding Cleanup.Title}" TextWrapping="Wrap" />
           </Grid>
@@ -107,7 +117,7 @@
             <TextBlock Classes="head" Text="{l:T 'Updates'}" />
           </StackPanel>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding UpdatesTile.HasLevel}"
+            <Path Classes="status" VerticalAlignment="Top" Margin="0,2,0,0" IsVisible="{Binding UpdatesTile.HasLevel}"
                        Classes.success="{Binding UpdatesTile.IsGood}" Classes.attention="{Binding UpdatesTile.IsAttention}" Classes.error="{Binding UpdatesTile.IsProblem}" />
             <TextBlock Grid.Column="1" Classes="section" Text="{Binding UpdatesTile.Title}" TextWrapping="Wrap" />
           </Grid>
@@ -122,7 +132,7 @@
             <TextBlock Classes="head" Text="{l:T 'Remove apps'}" />
           </StackPanel>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <Rectangle Classes="dot" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding AppsTile.HasLevel}"
+            <Path Classes="status" VerticalAlignment="Top" Margin="0,2,0,0" IsVisible="{Binding AppsTile.HasLevel}"
                        Classes.success="{Binding AppsTile.IsGood}" Classes.attention="{Binding AppsTile.IsAttention}" Classes.error="{Binding AppsTile.IsProblem}" />
             <TextBlock Grid.Column="1" Classes="section" Text="{Binding AppsTile.Title}" TextWrapping="Wrap" />
           </Grid>

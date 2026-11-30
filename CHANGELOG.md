@@ -13,12 +13,17 @@
 
 - DriveMedic is now Overtune, and the command line is `otune`. Settings, history, quarantine and the daily disk
   health check carry over on the first start.
+- New look and icon: black, white and racing red, a tachometer mark, and the Dashboard shows processor, memory and
+  disk as dials with the redline from 90%.
 - Notices after an action (Tweaks, Updates, Remove apps) float at the top of the page with a close button instead of
-  pushing the page down.
+  pushing the page down. Notices are green, yellow or red by outcome, with an icon.
+- State icons (check, warning, cross) instead of colored squares, errors under an item on a tinted line, and empty pages
+  show an icon with what to expect.
 
 ### Fixed
 
 - "Reopen as administrator" closed the app without opening it again.
+- The High performance power plan tweak always failed ("Windows did not switch the power plan").
 
 ## [2.4.0] - 2026-11-30
 

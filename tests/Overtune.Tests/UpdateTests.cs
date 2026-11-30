@@ -130,6 +130,26 @@ public sealed class UpdateTests
     }
 
     [Fact]
+    public async Task A_batch_where_one_update_fails_ends_with_a_yellow_notice()
+    {
+        var (service, _) = Service((_, args) => new CommandResult(args.Contains("Zoom.Zoom", StringComparison.Ordinal) ? 1 : 0, "", false));
+        var vm = new UpdatesViewModel(service, isAdmin: true);
+        vm.Show(UpdateService.Parse(German)!);
+
+        await vm.UpdateCommand.ExecuteAsync(null);
+
+        Assert.True(vm.StatusIsAttention);
+        Assert.False(vm.StatusIsSuccess);
+    }
+
+    [Theory]
+    [InlineData(3, 3, NoticeKind.Success)]
+    [InlineData(1, 3, NoticeKind.Attention)]
+    [InlineData(0, 3, NoticeKind.Problem)]
+    public void A_batch_notice_is_green_when_all_worked_yellow_when_some_red_when_none(int done, int total, NoticeKind kind) =>
+        Assert.Equal(kind, Notice.ForBatch(done, total));
+
+    [Fact]
     public void The_app_asks_to_elevate_at_start_only_when_the_setting_is_on_and_it_is_not_admin_yet()
     {
         Assert.True(AdminRelaunch.ShouldElevateAtStart(isAdmin: false, alwaysAdmin: true, []));

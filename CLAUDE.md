@@ -28,7 +28,10 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
   diagnostics (`Diagnostics/`), tweaks (`Tweaks/`), apps (`Apps/`), monitor (`Monitoring/`), updates (`Updates/`).
   Never references UI.
 - `src/Overtune.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
-  `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
+  `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`, which
+  also overrides the color tokens with the brand (asphalt black, white, racing red; `LinkBrush` is the red for small
+  text) and holds the `BrandMark` drawing used by the sidebar and the window icon. The exe icon and `docs/images/logo.png`
+  come from `python tools/make-icon.py` (same drawing).
 - Sidebar (`MainViewModel.Nav`): Dashboard (start page; `DashboardViewModel` only reads the other view models),
   Diagnostics, Monitor, Disks, Tweaks, Updates, Remove apps, Settings. Disks is a
   section whose pages are tabs (`DiskTabs`: Health, Cleanup, Results, Optimize, Space, History); `SelectedSection` is the

@@ -1,4 +1,4 @@
-# Overtune
+# <img src="docs/images/logo.png" alt="" width="40" align="top"> Overtune
 
 [Português](README.pt-BR.md)
 
