@@ -4,6 +4,8 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DriveMedic.Core;
+using DriveMedic.Core.Ai;
+using DriveMedic.Core.Diagnostics;
 using DriveMedic.Core.Localization;
 using DriveMedic.Core.Scanning;
 
@@ -25,6 +27,7 @@ public sealed partial class MainViewModel : ObservableObject
         adminOverride = isAdmin;
         IsAdmin = isAdmin ?? Elevation.IsAdmin();
         Settings = Settings.Load(paths);
+        NavDiagnostics = new NavItem(L.T("Diagnostics"), Icons.Get("GaugeIcon"));
         NavDisks = new NavItem(L.T("Disks"), Icons.Get("DiskIcon"));
         NavClean = new NavItem(L.T("Cleanup"), Icons.Get("BroomIcon"));
         NavResults = new NavItem(L.T("Results"), Icons.Get("ListIcon"));
@@ -32,12 +35,14 @@ public sealed partial class MainViewModel : ObservableObject
         NavSpace = new NavItem(L.T("Space"), Icons.Get("LayersIcon"));
         NavHistory = new NavItem(L.T("History"), Icons.Get("ClockIcon"));
         NavSettings = new NavItem(L.T("Settings"), Icons.Get("GearIcon"));
-        Nav = [NavDisks, NavClean, NavResults, NavOptimize, NavSpace, NavHistory, NavSettings];
+        Nav = [NavDiagnostics, NavDisks, NavClean, NavResults, NavOptimize, NavSpace, NavHistory, NavSettings];
         var commands = runner ?? new CommandRunner();
         Disks = new DisksViewModel(commands, IsAdmin, paths);
         Optimize = new OptimizeViewModel(commands, IsAdmin);
         Space = new SpaceViewModel(commands, env.SystemDrive);
-        selectedNav = NavDisks;
+        Diagnostics = new DiagnosticsViewModel(commands, IsAdmin, env.SystemDrive,
+            (issues, ct) => Advisor.SummarizeIssuesAsync(issues, Settings, commands, env, ct), Go);
+        selectedNav = NavDiagnostics;
         Scanners = [.. ScanEngine.AllScanners.Select(s => new ScannerOption(s.Id, s.Title, s.Description, Icons.Get(s.Icon))
         {
             IsEnabled = ScanEngine.DefaultEnabled.Contains(s.Id),
@@ -48,9 +53,12 @@ public sealed partial class MainViewModel : ObservableObject
         if (prepareAi)
         {
             StartAiSetup();
+            Diagnostics.EnsureLoaded();
             Disks.EnsureLoaded();
         }
     }
+
+    public DiagnosticsViewModel Diagnostics { get; }
 
     public DisksViewModel Disks { get; }
 
@@ -70,6 +78,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<NavItem> Nav { get; }
 
+    public NavItem NavDiagnostics { get; }
+
     public NavItem NavDisks { get; }
 
     public NavItem NavClean { get; }
@@ -85,9 +95,11 @@ public sealed partial class MainViewModel : ObservableObject
     public NavItem NavSettings { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace),
+    [NotifyPropertyChangedFor(nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace),
         nameof(IsHistory), nameof(IsSettings), nameof(PageTitle), nameof(PageSubtitle))]
     private NavItem selectedNav;
+
+    public bool IsDiagnostics => SelectedNav == NavDiagnostics;
 
     public bool IsDisks => SelectedNav == NavDisks;
 
@@ -107,6 +119,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string PageSubtitle => SelectedNav switch
     {
+        _ when IsDiagnostics => L.T("Errors, crashes and anomalies Windows recorded, with what to do about each one."),
         _ when IsDisks => L.T("Health of each disk, free space and firmware updates."),
         _ when IsOverview => L.T("Find out how much space you can free and clean with one click. Nothing is deleted without your confirmation."),
         _ when IsResults => L.T("Everything the scan found, by category. Check what you want to clean."),
@@ -116,9 +129,22 @@ public sealed partial class MainViewModel : ObservableObject
         _ => L.T("How cleaning works on this PC."),
     };
 
+    /// <summary>Buttons on the Diagnostics page that lead to another page.</summary>
+    private void Go(IssueAction action) => SelectedNav = action switch
+    {
+        IssueAction.DisksPage => NavDisks,
+        IssueAction.OptimizePage => NavOptimize,
+        IssueAction.CleanupPage => NavClean,
+        _ => SelectedNav,
+    };
+
     partial void OnSelectedNavChanged(NavItem value)
     {
-        if (value == NavDisks)
+        if (value == NavDiagnostics)
+        {
+            Diagnostics.EnsureLoaded();
+        }
+        else if (value == NavDisks)
         {
             Disks.EnsureLoaded();
         }

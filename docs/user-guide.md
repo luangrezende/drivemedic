@@ -1,6 +1,6 @@
 # User guide
 
-DriveMedic looks after the disks and SSDs of a Windows PC. Each page below matches an item in the sidebar.
+DriveMedic finds what is wrong with a Windows PC and looks after its disks and SSDs. Each page below matches an item in the sidebar.
 
 ## Administrator or not
 
@@ -13,6 +13,33 @@ Administrator rights add:
 - optimizing and checking disks, Compact OS and the restore point cap.
 
 "Reopen as administrator" at the bottom of the sidebar restarts the app elevated.
+
+## Diagnostics
+
+The start page. It reads what Windows already records about the last 30 days and turns it into a list of issues, most
+serious first. Each issue says how often it happened, when it last happened and what to do, and most have a button that
+opens the right place: Reliability Monitor, Device Manager, Task Manager, or the Disks, Optimize or Cleanup page.
+Nothing on the PC changes; "Check again" reads everything again.
+
+| What it looks for | Where Windows records it |
+|---|---|
+| Blue screens, with the name of the stop code | System log: WER-SystemErrorReporting 1001, Kernel-Power 41 |
+| Turning off without shutting down (power cut, freeze, power button held) | Kernel-Power 41, EventLog 6008 |
+| Graphics driver resets | Display 4101 |
+| Hardware errors, fatal and corrected | WHEA-Logger 17, 18, 19, 47 |
+| Disk trouble: damaged areas, reading and writing errors | disk 7, 11, 51, 153; storage drivers 129; disk health from the Disks page |
+| File system errors | Ntfs 55 |
+| Programs that crash or freeze 3 times or more | Application log: Application Error 1000, Application Hang 1002 |
+| Services that keep stopping | Service Control Manager 7031, 7034 |
+| Low memory, and the program that used the most | Resource-Exhaustion-Detector 2004 |
+| Devices that do not work (disabled or unplugged ones are left out) | Device Manager problem codes |
+| Battery wear, from 75% of the original charge down | Battery capacity reported by the firmware |
+| System disk almost full | Free space on the Windows drive |
+| No restart in two weeks or more | Time since Windows started |
+
+Each issue is a **Problem** (fix it), a **Warning** (worth a look) or a **Tip**. When the local AI is on it writes the
+summary at the top; otherwise a short line says where to start. Without administrator rights only the disk health part
+is shorter.
 
 ## Disks
 

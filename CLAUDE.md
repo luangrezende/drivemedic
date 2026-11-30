@@ -1,7 +1,8 @@
 # drivemedic
 
-Windows disk and SSD tool: health (S.M.A.R.T.), speed test, firmware, optimization, space map and cleanup with a local
-AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only.
+Windows PC tool: diagnostics (errors, crashes and anomalies Windows recorded), disk and SSD health (S.M.A.R.T.), speed
+test, firmware, optimization, space map and cleanup with a local AI (Ollama). Avalonia app and CLI over the same Core.
+Scope: diagnosing the PC (read only) plus disks and SSDs.
 
 ## Commands
 - Open the app: `run.cmd` (builds into `build-temp\run`; closes the running copy only if the build succeeds; copies to
@@ -11,7 +12,8 @@ AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only
   `tests/DriveMedic.Tests/bin/Debug/net10.0-windows/screenshots`)
 - Lint: warnings are errors; `dotnet format DriveMedic.slnx --verify-no-changes` (CI runs it)
 - CLI: `dotnet run --project src/DriveMedic.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
-  `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`, `--lang pt-BR`
+  `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`,
+  `-- diagnose [--days 30] [--no-ai]`, `--lang pt-BR`
 - Release: bump `<Version>` in `Directory.Build.props`, add the `CHANGELOG.md` section, push tag `v<version>`
   (`.github/workflows/release.yml` builds the zip and the GitHub release)
 
@@ -19,12 +21,13 @@ AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only
 - Docs: `README.md`, `docs/user-guide.md`, `docs/cli.md`, `docs/development.md` (architecture, safety, translations).
 - Code, comments and docs are always English. Every text a person sees goes through `L.T`/`L.F` (C#) or `{l:T '...'}`
   (XAML) with an entry in `src/DriveMedic.Core/Localization/pt-BR/*.json`; `LocalizationTests` enforce it.
-- `src/DriveMedic.Core`: scanners (`Scanning/`), `Safety`, `FileOps`, `Executor`, `Journal`, AI (`Ai/`), disks (`Disks/`).
+- `src/DriveMedic.Core`: scanners (`Scanning/`), `Safety`, `FileOps`, `Executor`, `Journal`, AI (`Ai/`), disks (`Disks/`),
+  diagnostics (`Diagnostics/`).
   Never references UI.
 - `src/DriveMedic.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
   `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
-- Pages: Disks, Cleanup, Results, Optimize, Space, History, Settings. Disks/Optimize/Space have their own view models
-  and load on first visit.
+- Pages: Diagnostics (start page), Disks, Cleanup, Results, Optimize, Space, History, Settings.
+  Diagnostics/Disks/Optimize/Space have their own view models and load on first visit.
 - `legacy-python/`: the old Python version, local reference only (not in git).
 - Named PC Cleaner until 2.0.0 (repo `pc-cleaner`). Data lives in `%LOCALAPPDATA%\DriveMedic`; `AppPaths.ForUser` moves
   the old `%LOCALAPPDATA%\PCCleaner` there on first start.
@@ -37,8 +40,8 @@ AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only
   each item. `%TEMP%` is a protected root that may be emptied (`Safety.ReasonUnsafeToEmpty`).
 - Duplicates and installers skip managed folders (git repositories, browser profiles). Only obvious duplicate copies come
   checked; big files are never checked, not even by the AI.
-- The AI sees only names, sizes and dates and runs locally. `Ai/OllamaSetup` installs, starts and downloads a model on
-  its own (app on start, CLI before scan); a scan only starts what exists and never downloads. The website installer
+- The AI sees only names, sizes and dates (and the issue list for the diagnostics summary) and runs locally.
+  `Ai/OllamaSetup` installs, starts and downloads a model on its own (app on start, CLI before scan); a scan only starts what exists and never downloads. The website installer
   runs only with a valid `CN=Ollama Inc.` signature. The AI answers in the interface language.
 - Health: smartctl installed through winget when missing and running as administrator; otherwise only what Windows
   reports, with a note. Limits in `HealthAssessor` (life >= 90% attention, 100% still attention; spare; reallocated and
@@ -48,6 +51,9 @@ AI (Ollama). Avalonia app and CLI over the same Core. Scope: disks and SSDs only
 - Firmware only through the manufacturer's app (`VendorTools`: winget or website). The app never writes firmware.
 - Optimize uses only Windows tools (`defrag /O`, `fsutil`, `schtasks`, `Repair-Volume`, `compact`, `vssadmin`); all need
   administrator rights.
+- Diagnostics is read only: `Get-WinEvent -FilterXPath` with provider + event id pairs (a FilterHashtable query fails
+  on an unknown provider), reading only event data, never the localized message; devices from `Win32_PnPEntity`
+  (codes 22 and 45 are not faults); battery from `root\wmi`. Rules and thresholds live in `IssueRules`.
 - Read Windows tool output language-independently (numbers, JSON, Win32 APIs, our own markers via `PowerShell.Lines`).
 
 ## AI Engine Tools

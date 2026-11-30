@@ -29,6 +29,7 @@ try
         "history" => History(),
         "undo" => Undo(),
         "ai" => await PrepareAiAsync(cts.Token),
+        "diagnose" => await DiagnoseCommand.RunAsync(options, settings, cts.Token),
         "health" => await DiskCommands.HealthAsync(options, cts.Token),
         "optimize" => await DiskCommands.OptimizeAsync(options, cts.Token),
         "speed" => await DiskCommands.SpeedAsync(options, cts.Token),
@@ -242,6 +243,8 @@ int Help()
     Console.WriteLine(L.T("  dmedic history [--all]"));
     Console.WriteLine(L.T("  dmedic undo <id> [<id>...]"));
     Console.WriteLine();
+    Console.WriteLine(L.T("  dmedic diagnose [--days 30] [--no-ai]"));
+    Console.WriteLine(L.T("      errors, crashes and anomalies Windows recorded, with what to do about each one"));
     Console.WriteLine(L.T("  dmedic health [--no-install]  health of each disk (S.M.A.R.T.), remaining life and firmware app"));
     Console.WriteLine(L.T("  dmedic health --check         compares with the last check and shows a notification if it got worse"));
     Console.WriteLine(L.T("  dmedic optimize [--dry-run] [--letter CD] [--compact-os] [--limit-restore-points]"));

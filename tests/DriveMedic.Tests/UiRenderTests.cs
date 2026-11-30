@@ -44,6 +44,11 @@ public sealed class UiRenderTests
         ("6-settings", vm => vm.SelectedNav = vm.NavSettings),
         ("7-optimize", vm => vm.SelectedNav = vm.NavOptimize),
         ("8-space", vm => vm.SelectedNav = vm.NavSpace),
+        ("9-diagnostics", vm =>
+        {
+            vm.Diagnostics.Show(DemoData.Diagnostics());
+            vm.SelectedNav = vm.NavDiagnostics;
+        }),
     ];
 
     [Fact]

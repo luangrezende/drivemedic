@@ -1,4 +1,5 @@
 using DriveMedic.Core;
+using DriveMedic.Core.Diagnostics;
 using DriveMedic.Core.Disks;
 using DriveMedic.Core.Localization;
 using DriveMedic.Desktop.ViewModels;
@@ -42,6 +43,33 @@ internal static class DemoData
             new SpaceEntry(Path.Combine(Profile, longName), longName, 7L << 30, 9_000, true, true),
             new SpaceEntry(Profile, L.T("Loose files in this folder"), 200L << 20, 31, false, false),
         ]);
+    }
+
+    /// <summary>What the Diagnostics page shows on a PC with a few real-world troubles (sample events, localized by the rules).</summary>
+    public static DiagnosticReport Diagnostics()
+    {
+        var last = new DateTime(2026, 11, 24, 21, 40, 0, DateTimeKind.Utc);
+        EventRecord At(int daysAgo, string provider, int id, params string[] data) => new(provider, id, last.AddDays(-daysAgo), data);
+        var lowMemory = new string[24];
+        Array.Fill(lowMemory, "0");
+        lowMemory[20] = "chrome.exe";
+        lowMemory[23] = "6442450944";
+        IReadOnlyList<EventRecord> events =
+        [
+            At(0, IssueRules.BugCheck, 1001, "0x00000116 (0xffffa50c3b1d4010, 0xfffff8065a1e1234)"),
+            At(9, IssueRules.BugCheck, 1001, "0x00000116 (0xffffa50c3b1d4010, 0xfffff8065a1e1234)"),
+            At(2, IssueRules.Display, 4101, "nvlddmkm"),
+            At(5, IssueRules.Display, 4101, "nvlddmkm"),
+            At(1, IssueRules.LowMemory, 2004, lowMemory),
+            At(3, IssueRules.LowMemory, 2004, lowMemory),
+            .. Enumerable.Range(0, 4).Select(i => At(i * 2, IssueRules.AppError, 1000, "PhotoEditor.exe")),
+        ];
+        var input = new DiagnosticInput(events,
+            [new DeviceProblem("USB Audio Device", "MEDIA", 28)],
+            new BatteryCapacity(52_000, 34_800),
+            [new DiskHealthFact(L.F("Disk {0} ({1})", 1, "WDC WD10EZEX-08WN4A0"), HealthLevel.Attention, L.F("{0:N0} bad sector(s) already swapped for spares. If the number grows, replace the disk.", 24))],
+            new SystemFacts(TimeSpan.FromDays(18), "C:", 120L << 30, 930L << 30));
+        return new DiagnosticReport(IssueRules.Analyze(input, 30), 30);
     }
 
     /// <summary>A healthy SSD (with S.M.A.R.T.) and an HDD with bad sectors, without admin rights.</summary>

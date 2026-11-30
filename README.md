@@ -1,9 +1,10 @@
 # DriveMedic
 
-A Windows tool for disks and SSDs: health (S.M.A.R.T.), speed, firmware, optimization, a space map and cleanup
-reviewed by a local AI. Nothing is deleted until you confirm it. Formerly PC Cleaner.
+A Windows tool that finds what is wrong with a PC and looks after its disks: a diagnosis of the errors, crashes and
+anomalies Windows recorded, disk health (S.M.A.R.T.), speed, firmware, optimization, a space map and cleanup reviewed
+by a local AI. Nothing is deleted until you confirm it. Formerly PC Cleaner.
 
-![DriveMedic: disk health, a speed test, a cleanup scan reviewed by the local AI, the space map and optimization](docs/images/demo.gif)
+![DriveMedic: diagnostics, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map and optimization](docs/images/demo.gif)
 
 ## Download
 
@@ -20,12 +21,15 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 
 | Page | What you get |
 |---|---|
+| Diagnostics | What Windows recorded in the last 30 days, read for you: blue screens with their stop codes, unexpected shutdowns, graphics driver resets, hardware errors, disk and file system errors, programs and services that keep crashing, low memory and the program behind it, devices that do not work, battery wear, a nearly full system disk and weeks without a restart. Each issue says what to do and opens the right Windows tool or page. The local AI writes a short summary. Read only: nothing on the PC changes. |
 | Disks | Health of each disk: temperature, life left with an estimate in years, power-on hours, data written, errors and bad sectors. Free space per volume. A speed test (sequential and random 4K, read and write). A button that opens, or installs, the manufacturer's firmware app. An optional daily alert that shows a Windows notification when a disk gets worse. |
 | Cleanup | Scans for what can go and shows how much you can free. One click cleans what is checked, after a confirmation. |
 | Results | Everything the scan found, by category, item by item. Each item says why it is there and whether it can go. |
 | Optimize | TRIM on SSDs and defragmentation on HDDs through the Windows optimizer, turns on TRIM and automatic optimization if they are off, checks and fixes file system errors, compresses Windows (Compact OS) and caps the space used by restore points. |
 | Space | What takes the most space, folder by folder. Click to go in, go back, switch disks, open in Explorer. |
 | History | What was cleaned. Quarantined and moved files can be restored. |
+
+![Diagnostics](docs/images/diagnostics.png)
 
 | Cleanup | Optimize | Space |
 |---|---|---|
@@ -59,14 +63,16 @@ a month, and Docker and WSL disks. These show up only when they exist on the PC;
 
 ## Local AI
 
-A local model (through [Ollama](https://ollama.com)) reviews old installers and big files and writes the summary on
-the Cleanup page. It sees only file names, sizes and dates, and nothing leaves the PC. It sets itself up: on first
+A local model (through [Ollama](https://ollama.com)) reviews old installers and big files and writes the summaries on
+the Diagnostics and Cleanup pages. It sees only file names, sizes and dates and the list of issues, and nothing leaves
+the PC. It sets itself up: on first
 start the app installs Ollama if it is missing (winget, or the official installer only when its digital signature is
 valid), starts the server and downloads a model sized for the PC. You can turn it off in Settings.
 
 ## Command line
 
 ```
+dmedic diagnose                errors, crashes and anomalies Windows recorded
 dmedic scan                    scan and save a plan (deletes nothing)
 dmedic apply --dry-run         show what the plan would do
 dmedic apply                   clean what is checked in the plan

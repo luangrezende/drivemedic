@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Diagnostics page, now the start page, and `dmedic diagnose`: blue screens with their stop codes, unexpected
+  shutdowns, graphics driver resets, hardware errors, disk and file system errors, programs and services that keep
+  crashing, low memory, devices that do not work, battery wear, a nearly full system disk and weeks without a restart.
+  Each issue says what to do; the local AI writes a short summary. Read only.
+
 ### Changed
 
 - Written for everyone, not just developers. Everyday categories come first; the developer ones (programming tool

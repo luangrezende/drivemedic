@@ -95,5 +95,13 @@
   "{0} records. ↶ = can be undone with: dmedic undo <id>": "{0} registros. ↶ = dá para desfazer com: dmedic undo <id>",
   "{0}: failed ({1})": "{0}: falhou ({1})",
   "{0}: ok": "{0}: ok",
-  "■ {0}  —  {1} found, {2} selected": "■ {0}  —  {1} encontrados, {2} marcados"
+  "■ {0}  —  {1} found, {2} selected": "■ {0}  —  {1} encontrados, {2} marcados",
+  "Last {0} days · problems: {1} · warnings: {2} · tips: {3}": "Últimos {0} dias · problemas: {1} · avisos: {2} · dicas: {3}",
+  "(local AI: {0})": "(IA local: {0})",
+  "What to do: {0}": "O que fazer: {0}",
+  "PROBLEM": "PROBLEMA",
+  "WARNING": "AVISO",
+  "TIP": "DICA",
+  "  dmedic diagnose [--days 30] [--no-ai]": "  dmedic diagnose [--days 30] [--no-ai]",
+  "      errors, crashes and anomalies Windows recorded, with what to do about each one": "      erros, travamentos e anomalias que o Windows registrou, com o que fazer em cada um"
 }

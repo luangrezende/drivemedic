@@ -55,6 +55,20 @@ internal sealed class Tour(string dir)
         DemoData.Fill(vm, withSpeed: false);
         vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.Ready, L.F("Local AI ready ({0}).", "qwen2.5:3b")));
 
+        // Diagnostics: what Windows recorded, each issue with what to do about it.
+        vm.SelectedNav = vm.NavDiagnostics;
+        vm.Diagnostics.IsLoading = true;
+        foreach (var step in new[] { "Reading what Windows recorded...", "Checking the disks..." })
+        {
+            vm.Diagnostics.Status = step;
+            Hold(0.8);
+        }
+        vm.Diagnostics.IsLoading = false;
+        vm.Diagnostics.Show(DemoData.Diagnostics());
+        Hold(2.6);
+        Scroll(to: 520, seconds: 1.2);
+        Hold(2.2);
+
         // Disks: health first, then a speed test, then the HDD that needs attention.
         vm.SelectedNav = vm.NavDisks;
         Hold(2.2);

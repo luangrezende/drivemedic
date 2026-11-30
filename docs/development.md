@@ -28,7 +28,9 @@ src/
     Scanning/         one scanner per cleanup category, plus the shared scan infrastructure
     Disks/            inventory (Windows Storage module), smartctl, HealthAssessor, HealthWatch (alert),
                       SpeedTest, Optimizer, SystemSpace (Compact OS, restore points), SpaceMap, VendorTools
-    Ai/               Ollama client, automatic setup and the advisor that reviews findings
+    Diagnostics/      DiagnosticsService (event log, devices, battery, disk health, free space; read only) and
+                      IssueRules (turns them into issues with advice)
+    Ai/               Ollama client, automatic setup and the advisor that reviews findings and summarizes the diagnostics
     Localization/     L (lookup) and the translation catalogs
     Safety, FileOps, Executor, Journal, ScanEngine, Settings, KnownFolders, Models
   DriveMedic.Desktop   Avalonia 12 app, MVVM with CommunityToolkit.Mvvm and compiled bindings

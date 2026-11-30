@@ -74,6 +74,7 @@
           </Border>
         </StackPanel>
         <Panel Grid.Row="2" Margin="28,4,28,20">
+          <Panel IsVisible="{Binding IsDiagnostics}"><views:DiagnosticsView DataContext="{Binding Diagnostics}" /></Panel>
           <Panel IsVisible="{Binding IsDisks}"><views:DisksView DataContext="{Binding Disks}" /></Panel>
           <views:OverviewView IsVisible="{Binding IsOverview}" />
           <Panel IsVisible="{Binding IsOptimize}"><views:OptimizeView DataContext="{Binding Optimize}" /></Panel>

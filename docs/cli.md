@@ -12,6 +12,14 @@ Ctrl+C cancels and exits with code 130.
 |---|---|
 | `--lang en\|pt-BR` | Output language. Default: the language chosen in the app, then the Windows display language. |
 
+## Diagnostics
+
+### `dmedic diagnose [--days 30] [--no-ai]`
+
+Reads the errors, crashes and anomalies Windows recorded in the last `--days` days (1 to 365, default 30) and prints each
+issue with what to do about it, most serious first. The local AI writes a short summary at the top; `--no-ai` skips it.
+Read only. Exits with code 2 when there is at least one problem.
+
 ## Cleanup
 
 ### `dmedic scan`
@@ -109,5 +117,5 @@ What takes the most space inside a folder (default `C:\`), largest first, includ
 |---|---|
 | 0 | Done. |
 | 1 | Done, but something failed (see the output). |
-| 2 | Nothing to do or bad input (missing plan, no ids), or a disk is critical / got worse. |
+| 2 | Nothing to do or bad input (missing plan, no ids), a disk is critical / got worse, or `diagnose` found a problem. |
 | 130 | Cancelled with Ctrl+C. |
