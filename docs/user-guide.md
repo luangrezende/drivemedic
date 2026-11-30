@@ -2,7 +2,7 @@
 
 [Português](user-guide.pt-BR.md)
 
-DriveMedic finds what is wrong with a Windows PC, makes it faster and looks after its disks and SSDs. The sidebar has
+Overtune finds what is wrong with a Windows PC, makes it faster and looks after its disks and SSDs. The sidebar has
 Dashboard, Diagnostics, Monitor, Disks, Tweaks, Updates, Remove apps and Settings. Disks holds everything about the disks in tabs at the
 top of the page: Health, Cleanup, Results, Optimize, Space and History. Each section below matches a page or a tab.
 
@@ -32,7 +32,7 @@ The start page. One tile per area, each with its state in a line or two:
 | Disks | The worst disk health and the list of disks |
 | Monitor | Processor, memory and disk use now, and the spikes recorded |
 | Cleanup | How much the last scan can free, and the free space on C: |
-| Tweaks | How many tweaks are on, and how many DriveMedic changed |
+| Tweaks | How many tweaks are on, and how many Overtune changed |
 | Updates | How many programs have a newer version in winget |
 | Remove apps | How many apps you may not need, and how many were removed |
 
@@ -75,8 +75,8 @@ What the PC is doing right now, read every second:
   even when the processor is idle.
 - **What is using the PC**: the eight programs using the most processor, memory or disk (pick one in "Sort by"). A
   program with several processes, such as a browser, is shown once with the count in brackets.
-- **Spikes**: when the processor, memory or a disk stays above 90% for 15 seconds or more, DriveMedic records it with
-  the program that used the most during it. A short burst does not count. Recording runs while DriveMedic is open, on
+- **Spikes**: when the processor, memory or a disk stays above 90% for 15 seconds or more, Overtune records it with
+  the program that used the most during it. A short burst does not count. Recording runs while Overtune is open, on
   any page, so you can leave it open while the slowdown happens and look afterwards. "Clear" empties the list.
 
 It works without administrator rights. Some protected system processes may show less than they use.
@@ -106,11 +106,11 @@ One card per physical disk.
   SATA SSD, HDD); USB drives are measured but not judged.
 - **Firmware**: firmware is only updated through the manufacturer's official app (Kingston SSD Manager, Samsung
   Magician, Crucial Storage Executive, WD Dashboard, Solidigm, SeaTools, ADATA SSD ToolBox, Kioxia SSD Utility). The
-  button opens it, installing it through winget first when there is a package. DriveMedic never writes firmware.
+  button opens it, installing it through winget first when there is a package. Overtune never writes firmware.
 
 ### Automatic alert
 
-"Turn on alert" creates a Windows scheduled task (`\DriveMedic\Disk health`) that runs `DriveMedic.exe --check-health`
+"Turn on alert" creates a Windows scheduled task (`\Overtune\Disk health`) that runs `Overtune.exe --check-health`
 every day at noon, or as soon as the PC is on if it was off at noon. It compares each disk with the last check and
 shows a Windows notification when:
 
@@ -133,7 +133,7 @@ What decides where things go:
 - Temporary files and caches that programs rebuild are always deleted outright: sending them to the Recycle Bin would
   not free any space.
 - Your own files (installers, duplicates, big files) follow the mode in Settings: Delete, Recycle Bin or Quarantine.
-  Quarantine moves them to `%LOCALAPPDATA%\DriveMedic\quarantine` and you can bring them back from History.
+  Quarantine moves them to `%LOCALAPPDATA%\Overtune\quarantine` and you can bring them back from History.
 - Big files are never checked automatically, not even by the AI.
 - Only obvious duplicate copies come checked: names like "(1)" or "- Copy", or a second download of the same file.
   Duplicates inside browser profiles and code repositories are ignored.
@@ -170,7 +170,7 @@ when it shows (right away, after signing out, after a restart).
 
 - **Presets**: Recommended, Gaming and Privacy turn on a group of tweaks at once. Tweaks marked "Trade-off" are never
   part of a preset; turn them on yourself if you want them. On a laptop the Gaming preset leaves the power plan alone.
-- **Undo**: turning a switch off puts back the value that was there before DriveMedic changed it. "Undo everything"
+- **Undo**: turning a switch off puts back the value that was there before Overtune changed it. "Undo everything"
   does that for every tweak the app changed. A tweak you turned on yourself in Windows goes back to the Windows
   default.
 - **Restore point**: as administrator, the app creates a Windows restore point before the first change of the
@@ -212,7 +212,7 @@ Installer, Photos, Calculator, Notepad, Paint, Terminal, Snipping Tool and Windo
   do not use it.
 
 "Remove" asks for confirmation first. The app is removed for your account; as administrator it is also removed from
-Windows itself, so new accounts and feature updates do not install it again. **Removed by DriveMedic** lists what was
+Windows itself, so new accounts and feature updates do not install it again. **Removed by Overtune** lists what was
 removed; "Get it back" opens the app in the Microsoft Store. Only apps on this PC are listed; one you install again
 leaves the removed list.
 
@@ -249,17 +249,17 @@ During a scan it only uses what is already installed and never downloads.
 
 ## Where data is kept
 
-Everything lives in `%LOCALAPPDATA%\DriveMedic`:
+Everything lives in `%LOCALAPPDATA%\Overtune`:
 
 | File | Contents |
 |---|---|
 | `settings.json` | Your settings. |
 | `journal.jsonl` | Every action, one per line; History reads it. |
-| `plan.json` | The last plan saved by `dmedic scan`. |
+| `plan.json` | The last plan saved by `otune scan`. |
 | `quarantine\` | Files sent to quarantine. |
 | `disk-health.json` | The last state seen by the automatic alert. |
 | `tweaks.json` | The values each tweak replaced, so it can be undone. |
 | `spikes.jsonl` | The recorded spikes, one per line (the newest 1,000). |
-| `removed-apps.json` | The apps removed by DriveMedic, with their Store link. |
+| `removed-apps.json` | The apps removed by Overtune, with their Store link. |
 
 Deleting the folder resets the app. Turn off the alert first if it is on.

@@ -11,6 +11,8 @@
 
 ### Changed
 
+- DriveMedic is now Overtune, and the command line is `otune`. Settings, history, quarantine and the daily disk
+  health check carry over on the first start.
 - Notices after an action (Tweaks, Updates, Remove apps) float at the top of the page with a close button instead of
   pushing the page down.
 

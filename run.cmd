@@ -8,7 +8,7 @@ set "STAGE=%~dp0build-temp\run"
 set "APP=%~dp0artifacts\app"
 
 echo Building...
-for %%P in (DriveMedic.Desktop DriveMedic.Cli) do (
+for %%P in (Overtune.Desktop Overtune.Cli) do (
   dotnet build src\%%P\%%P.csproj -c Release -nologo -v quiet "-p:OutDir=%STAGE%\\"
   if errorlevel 1 (
     echo.
@@ -19,10 +19,10 @@ for %%P in (DriveMedic.Desktop DriveMedic.Cli) do (
 )
 
 rem Full path: with Git on PATH, "find" may be the Unix find.
-tasklist /FI "IMAGENAME eq DriveMedic.exe" 2>nul | "%SystemRoot%\System32\find.exe" /I "DriveMedic.exe" >nul
+tasklist /FI "IMAGENAME eq Overtune.exe" 2>nul | "%SystemRoot%\System32\find.exe" /I "Overtune.exe" >nul
 if not errorlevel 1 (
-  echo Closing the running DriveMedic...
-  taskkill /IM DriveMedic.exe /F >nul
+  echo Closing the running Overtune...
+  taskkill /IM Overtune.exe /F >nul
   ping -n 3 127.0.0.1 >nul
 )
 
@@ -35,6 +35,6 @@ if errorlevel 8 (
   exit /b 1
 )
 
-echo Opening DriveMedic...
-start "" "%APP%\DriveMedic.exe"
+echo Opening Overtune...
+start "" "%APP%\Overtune.exe"
 endlocal

@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Overtune.Desktop.ViewModels"
+             xmlns:l="using:Overtune.Desktop.Localization"
+             x:Class="Overtune.Desktop.Views.SpaceView"
+             x:DataType="vm:SpaceViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
+    <!-- Where I am -->
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+      <Button Classes="btn" Command="{Binding UpCommand}" ToolTip.Tip="{l:T 'Parent folder'}" AutomationProperties.Name="{l:T 'Go back to the parent folder'}" MinWidth="44">
+        <Path Classes="icon" Data="{StaticResource ChevronLeftIcon}" />
+      </Button>
+      <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+        <TextBlock Text="{Binding CurrentPath}" FontWeight="SemiBold" TextTrimming="PrefixCharacterEllipsis" TextWrapping="NoWrap" />
+        <TextBlock Classes="muted caption" Text="{Binding TotalText}" />
+      </StackPanel>
+      <ItemsControl Grid.Column="2" ItemsSource="{Binding Drives}" VerticalAlignment="Center">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="6" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <Button Classes="btn ghost" Content="{Binding}" MinWidth="44"
+                    Command="{Binding $parent[UserControl].((vm:SpaceViewModel)DataContext).GoToDriveCommand}" CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button Grid.Column="3" Classes="btn ghost" Command="{Binding RevealCommand}" ToolTip.Tip="{l:T 'Open in Explorer'}" AutomationProperties.Name="{l:T 'Open in Explorer'}">
+        <StackPanel>
+          <Path Classes="icon" Data="{StaticResource OpenIcon}" />
+          <TextBlock Text="Explorer" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <StackPanel Grid.Row="1" Spacing="8">
+      <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsMeasuring}">
+        <Arc Classes="spinner" Width="14" Height="14" />
+        <TextBlock Classes="muted" Text="{l:T 'Measuring... folders appear as they finish.'}" VerticalAlignment="Center" />
+      </StackPanel>
+      <Border Classes="alert" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <SelectableTextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
+      </Border>
+      <TextBlock Classes="muted" Text="{l:T 'Empty folder.'}" IsVisible="{Binding ShowEmpty}" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+      <ItemsControl ItemsSource="{Binding Entries}" Margin="0,0,16,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SpaceRowViewModel">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,-1">
+              <Button Classes="btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="52" Padding="14,8"
+                      Command="{Binding $parent[UserControl].((vm:SpaceViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}"
+                      IsEnabled="{Binding IsFolder}" AutomationProperties.Name="{Binding Name}">
+                <Grid ColumnDefinitions="Auto,*,110,90" ColumnSpacing="12">
+                  <Path Classes="icon" Data="{StaticResource FolderIcon}" IsVisible="{Binding IsFolder}" VerticalAlignment="Center" />
+                  <Path Classes="icon muted" Data="{StaticResource FileIcon}" IsVisible="{Binding !IsFolder}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    <ProgressBar Classes="thin" Minimum="0" Maximum="100" Value="{Binding Percent}" AutomationProperties.Name="{l:T 'Proportion'}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="number" Text="{Binding SizeText}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="muted number" Text="{Binding PercentText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+              <Button Grid.Column="1" Classes="btn ghost" MinWidth="44" MinHeight="52" Margin="6,0,0,0" ToolTip.Tip="{l:T 'Show in Explorer'}"
+                      AutomationProperties.Name="{l:T 'Show in Explorer'}"
+                      Command="{Binding $parent[UserControl].((vm:SpaceViewModel)DataContext).RevealCommand}" CommandParameter="{Binding}">
+                <Path Classes="icon" Data="{StaticResource OpenIcon}" />
+              </Button>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

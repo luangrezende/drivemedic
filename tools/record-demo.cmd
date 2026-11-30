@@ -3,9 +3,9 @@ rem Builds docs\images\demo.gif: renders a tour of the app headless with sample 
 rem (winget install Gyan.FFmpeg). Nothing from this PC appears in it.
 setlocal
 cd /d "%~dp0.."
-set "FRAMES=%TEMP%\drivemedic-demo-frames"
+set "FRAMES=%TEMP%\overtune-demo-frames"
 
-dotnet run --project tools\DriveMedic.Demo -c Release -- "%FRAMES%"
+dotnet run --project tools\Overtune.Demo -c Release -- "%FRAMES%"
 if errorlevel 1 (
   echo Rendering the frames failed.
   exit /b 1

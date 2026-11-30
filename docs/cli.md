@@ -1,9 +1,9 @@
-# Command line (`dmedic`)
+# Command line (`otune`)
 
-`dmedic.exe` ships next to `DriveMedic.exe` and uses the same engine, settings and history. Run it from a terminal;
+`otune.exe` ships next to `Overtune.exe` and uses the same engine, settings and history. Run it from a terminal;
 open the terminal as administrator for the full disk health data and for the system cleanups and optimizations.
 
-Progress goes to standard error and results to standard output, so `dmedic scan > report.txt` keeps only the report.
+Progress goes to standard error and results to standard output, so `otune scan > report.txt` keeps only the report.
 Ctrl+C cancels and exits with code 130.
 
 ## Global option
@@ -14,7 +14,7 @@ Ctrl+C cancels and exits with code 130.
 
 ## Diagnostics
 
-### `dmedic diagnose [--days 30] [--no-ai]`
+### `otune diagnose [--days 30] [--no-ai]`
 
 Reads the errors, crashes and anomalies Windows recorded in the last `--days` days (1 to 365, default 30) and prints each
 issue with what to do about it, most serious first. The local AI writes a short summary at the top; `--no-ai` skips it.
@@ -22,7 +22,7 @@ Read only. Exits with code 2 when there is at least one problem.
 
 ## Monitor
 
-### `dmedic monitor [--minutes N] [--history]`
+### `otune monitor [--minutes N] [--history]`
 
 Prints processor, memory, the busiest disk and the busiest program every 2 seconds, and records spikes (a resource
 above 90% for 15 seconds or more, with the program behind it) to the same log the app uses. Stops with Ctrl+C or after
@@ -30,7 +30,7 @@ above 90% for 15 seconds or more, with the program behind it) to the same log th
 
 ## Cleanup
 
-### `dmedic scan`
+### `otune scan`
 
 Scans, prints what can go by category and saves a plan. Deletes nothing.
 
@@ -40,12 +40,12 @@ Scans, prints what can go by category and saves a plan. Deletes nothing.
 | `--only temp,apps,...` | Run only these groups (see [Groups](#groups)). |
 | `--details` | Show the reason and path of each item. |
 | `--all` | List every item instead of the first 12 per group. |
-| `--plan file.json` | Where to save the plan. Default: `%LOCALAPPDATA%\DriveMedic\plan.json`. |
+| `--plan file.json` | Where to save the plan. Default: `%LOCALAPPDATA%\Overtune\plan.json`. |
 
-Before scanning it prepares the local AI the same way `dmedic ai` does, unless `--no-ai` is set or the AI is turned
+Before scanning it prepares the local AI the same way `otune ai` does, unless `--no-ai` is set or the AI is turned
 off in the app.
 
-### `dmedic apply`
+### `otune apply`
 
 Runs the items that are checked in the plan.
 
@@ -58,15 +58,15 @@ Runs the items that are checked in the plan.
 
 Exit code 1 when any item failed, 2 when the plan does not exist.
 
-### `dmedic history [--all]`
+### `otune history [--all]`
 
 The last 40 actions (all of them with `--all`). Items marked `↶` can be restored.
 
-### `dmedic undo <id> [<id>...]`
+### `otune undo <id> [<id>...]`
 
 Restores quarantined or moved items by their history id. Exit code 1 when something could not be restored.
 
-### `dmedic ai`
+### `otune ai`
 
 Installs Ollama if it is missing, starts it and downloads a model sized for the PC. Exit code 1 if the AI could not be
 prepared (the scan still works without it).
@@ -74,12 +74,12 @@ prepared (the scan still works without it).
 ### Groups
 
 `temp`, `apps`, `system`, `installers`, `duplicates`, `big-files`, `downloads`, and for developers `dev` and
-`projects` (left out of the report when they find nothing). `dmedic help` prints the current list. `downloads`
+`projects` (left out of the report when they find nothing). `otune help` prints the current list. `downloads`
 (organize Downloads into subfolders) is off unless named in `--only`.
 
 ## Disks
 
-### `dmedic health`
+### `otune health`
 
 Health of each disk: model, type, temperature, life left, power-on hours, data written, unsafe shutdowns, the notes
 behind the verdict, each volume's free space and the manufacturer's firmware app.
@@ -91,7 +91,7 @@ behind the verdict, each volume's free space and the manufacturer's firmware app
 
 Exit code 2 when a disk is critical (or, with `--check`, when something got worse).
 
-### `dmedic speed`
+### `otune speed`
 
 Writes and reads a temporary file with the Windows cache bypassed: 1 MiB blocks in sequence, then 4K blocks at random
 (queue depth 1). The file is deleted at the end, even if the test is cancelled.
@@ -101,7 +101,7 @@ Writes and reads a temporary file with the Windows cache bypassed: 1 MiB blocks 
 | `--letter C` | Volume to test. Default: the system drive. |
 | `--mb 1024` | Size of the test file in MB. Needs that much free space plus 2 GB. |
 
-### `dmedic optimize`
+### `otune optimize`
 
 Shows TRIM, automatic optimization, each volume's last optimization and fragmentation, Compact OS and the restore
 point space, then runs what is recommended.
@@ -115,33 +115,33 @@ point space, then runs what is recommended.
 
 Everything except `--dry-run` needs administrator rights.
 
-### `dmedic space [folder]`
+### `otune space [folder]`
 
 What takes the most space inside a folder (default `C:\`), largest first, including the files that sit directly in it.
 
 ## Tweaks
 
-### `dmedic tweaks`
+### `otune tweaks`
 
 Without options, lists every tweak with its id, whether it is on, and notes (trade-off, needs administrator, changed
-by DriveMedic). With an option, changes them; as administrator a restore point is created before turning anything on.
+by Overtune). With an option, changes them; as administrator a restore point is created before turning anything on.
 
 | Option | Meaning |
 |---|---|
 | `--preset recommended\|gaming\|privacy` | Turn on the tweaks of a preset (never the ones with a trade-off). |
 | `--on id1,id2` | Turn on these tweaks. |
 | `--off id1,id2` | Undo these tweaks (the previous value, or the Windows default). |
-| `--undo-all` | Undo every tweak DriveMedic changed. |
+| `--undo-all` | Undo every tweak Overtune changed. |
 
 Tweaks that change the whole PC need administrator rights. Notes in the list: `trade-off`, `needs administrator`,
-`not on this PC` (a service this edition of Windows does not have) and `changed by DriveMedic`.
+`not on this PC` (a service this edition of Windows does not have) and `changed by Overtune`.
 
 ## Apps
 
-### `dmedic apps`
+### `otune apps`
 
-Without options, lists the preinstalled apps from DriveMedic's list that are on this PC, with their id, and the ones
-DriveMedic removed with their Microsoft Store link. Apps outside the list are never shown or removed.
+Without options, lists the preinstalled apps from Overtune's list that are on this PC, with their id, and the ones
+Overtune removed with their Microsoft Store link. Apps outside the list are never shown or removed.
 
 | Option | Meaning |
 |---|---|
@@ -153,7 +153,7 @@ bring it back. Exit code 1 when an app could not be removed, 2 when none of the 
 
 ## Updates
 
-### `dmedic updates`
+### `otune updates`
 
 Without options, lists the programs with a newer version in winget: id, name, installed and new version. Programs
 pinned in winget are left out.

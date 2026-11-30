@@ -1,4 +1,4 @@
-# DriveMedic
+# Overtune
 
 [Português](README.pt-BR.md)
 
@@ -8,12 +8,12 @@ performance, gaming and privacy tweaks, removal of preinstalled apps, disk healt
 optimization, a space map and cleanup reviewed by a local AI. Every change can be undone, and nothing is deleted until
 you confirm it. Formerly PC Cleaner.
 
-![DriveMedic: the dashboard, diagnostics, the monitor, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization, Windows tweaks and app removal](docs/images/demo.gif)
+![Overtune: the dashboard, diagnostics, the monitor, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization, Windows tweaks and app removal](docs/images/demo.gif)
 
 ## Download
 
-Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/latest), unzip it anywhere and run
-`DriveMedic.exe`. The zip also has `dmedic.exe`, the command-line version.
+Get `Overtune-<version>-win-x64.zip` from the [latest release](../../releases/latest), unzip it anywhere and run
+`Overtune.exe`. The zip also has `otune.exe`, the command-line version.
 
 - Windows 10 or 11, 64-bit. The .NET runtime is included; nothing else to install.
 - Run as administrator for the full picture. Without it, the app still works but shows only what Windows reports about
@@ -27,7 +27,7 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 |---|---|
 | Dashboard | The start page: one tile per area with its state (issues found, disk health, processor, memory and disk now, space to free, tweaks on, apps to remove). Click a tile to open the page. |
 | Diagnostics | What Windows recorded in the last 30 days, read for you: blue screens with their stop codes, unexpected shutdowns, graphics driver resets, hardware errors, disk and file system errors, programs and services that keep crashing, low memory and the program behind it, devices that do not work, battery wear, a nearly full system disk and weeks without a restart. Each issue says what to do and opens the right Windows tool or page. The local AI writes a short summary. Read only: nothing on the PC changes. |
-| Monitor | Processor, memory and the busiest disk right now, with the last minute as a line, and the programs using them (sort by processor, memory or disk). When one of them stays above 90% for 15 seconds or more, the spike is recorded with the program behind it, for as long as DriveMedic is open. Everything stays on the PC. |
+| Monitor | Processor, memory and the busiest disk right now, with the last minute as a line, and the programs using them (sort by processor, memory or disk). When one of them stays above 90% for 15 seconds or more, the spike is recorded with the program behind it, for as long as Overtune is open. Everything stays on the PC. |
 | Disks | Everything about the disks, in tabs at the top of the page: |
 | &nbsp;&nbsp;Health | Health of each disk: temperature, life left with an estimate in years, power-on hours, data written, errors and bad sectors. Free space per volume. A speed test (sequential and random 4K, read and write). A button that opens, or installs, the manufacturer's firmware app. An optional daily alert that shows a Windows notification when a disk gets worse. |
 | &nbsp;&nbsp;Cleanup | Scans for what can go and shows how much you can free. One click cleans what is checked, after a confirmation. |
@@ -65,7 +65,7 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 | Big files | Your largest personal files, so you can decide | Never |
 | Organize Downloads | Sorts Downloads into subfolders by type | Optional; moves instead of deleting |
 
-If you write code, DriveMedic also finds caches of programming tools, build folders in projects you have not touched in
+If you write code, Overtune also finds caches of programming tools, build folders in projects you have not touched in
 a month, and Docker and WSL disks. These show up only when they exist on the PC; see the
 [user guide](docs/user-guide.md#disks-cleanup-and-results).
 
@@ -76,14 +76,14 @@ a month, and Docker and WSL disks. These show up only when they exist on the PC;
   every item is checked again right before it is touched.
 - Caches that programs rebuild are deleted outright (the Recycle Bin would not free any space). Your own files go where
   you choose: Delete, Recycle Bin or Quarantine, which you can undo from History.
-- Firmware is only ever updated by the manufacturer's own app. DriveMedic never writes firmware.
+- Firmware is only ever updated by the manufacturer's own app. Overtune never writes firmware.
 - Tweaks only change settings that can be put back: the previous values are saved and, as administrator, a restore
   point comes first. Processor security mitigations, Defender and Windows Update are never touched.
 - Remove apps only offers apps from a fixed list; the Store, App Installer, Photos, Calculator, Notepad, Terminal and
   Windows Security never show up.
 - Updates install only what winget lists, for the exact package and source, silently. App Installer, which carries
   winget, goes last.
-- Every action is logged in `%LOCALAPPDATA%\DriveMedic\journal.jsonl`.
+- Every action is logged in `%LOCALAPPDATA%\Overtune\journal.jsonl`.
 
 ## Local AI
 
@@ -96,19 +96,19 @@ valid), starts the server and downloads a model sized for the PC. You can turn i
 ## Command line
 
 ```
-dmedic diagnose                errors, crashes and anomalies Windows recorded
-dmedic monitor                 watch processor, memory and disk and record spikes
-dmedic scan                    scan and save a plan (deletes nothing)
-dmedic apply --dry-run         show what the plan would do
-dmedic apply                   clean what is checked in the plan
-dmedic health                  health of each disk
-dmedic speed --letter C        speed test
-dmedic optimize --dry-run      show what would be optimized
-dmedic space D:\               what takes the most space in a folder
-dmedic tweaks --preset gaming  turn on the gaming tweaks (without options, lists them)
-dmedic updates --all           update every program with a newer version (without options, lists them)
-dmedic apps --suggested        remove the preinstalled apps you usually do not need
-dmedic help                    everything else
+otune diagnose                errors, crashes and anomalies Windows recorded
+otune monitor                 watch processor, memory and disk and record spikes
+otune scan                    scan and save a plan (deletes nothing)
+otune apply --dry-run         show what the plan would do
+otune apply                   clean what is checked in the plan
+otune health                  health of each disk
+otune speed --letter C        speed test
+otune optimize --dry-run      show what would be optimized
+otune space D:\               what takes the most space in a folder
+otune tweaks --preset gaming  turn on the gaming tweaks (without options, lists them)
+otune updates --all           update every program with a newer version (without options, lists them)
+otune apps --suggested        remove the preinstalled apps you usually do not need
+otune help                    everything else
 ```
 
 Full reference: [docs/cli.md](docs/cli.md).
@@ -123,7 +123,7 @@ Full reference: [docs/cli.md](docs/cli.md).
 ## Build from source
 
 ```
-dotnet test tests/DriveMedic.Tests
+dotnet test tests/Overtune.Tests
 run.cmd
 ```
 

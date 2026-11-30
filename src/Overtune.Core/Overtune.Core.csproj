@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Translation catalogs: Localization/<language>/<area>.json, read by L at runtime. -->
+    <EmbeddedResource Include="Localization\**\*.json" LogicalName="i18n/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Overtune.Tests" />
+    <InternalsVisibleTo Include="Overtune.Demo" />
+  </ItemGroup>
+</Project>

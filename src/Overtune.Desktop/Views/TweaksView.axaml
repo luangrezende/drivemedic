@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Overtune.Desktop.ViewModels"
+             xmlns:l="using:Overtune.Desktop.Localization"
+             x:Class="Overtune.Desktop.Views.TweaksView"
+             x:DataType="vm:TweaksViewModel">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+
+        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Arc Classes="spinner" VerticalAlignment="Center" />
+            <TextBlock Text="{l:T 'Reading the current settings...'}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <!-- Presets -->
+        <Border Classes="panel" Padding="24,20" IsVisible="{Binding ShowContent}">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="section" Text="{l:T 'Presets'}" />
+              <TextBlock Classes="muted caption" TextWrapping="Wrap"
+                         Text="{l:T 'Turns on a group at once. Never includes trade-off tweaks, nor battery-hungry ones on a laptop.'}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PresetItem">
+                    <Button Classes="btn" Margin="0,0,8,0" Content="{Binding Title}" Command="{Binding Command}" CommandParameter="{Binding Id}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Grid.Column="1" Classes="btn ghost" Command="{Binding UndoAllCommand}" VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Path Classes="icon" Data="{StaticResource UndoIcon}" />
+                  <TextBlock Text="{l:T 'Undo everything'}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <TextBlock Classes="muted caption" Text="{Binding ChangedText}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <!-- One panel per category, a switch per tweak -->
+        <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding ShowContent}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TweakGroup">
+              <Border Classes="panel" Padding="24,18" Margin="0,0,0,16">
+                <StackPanel Spacing="14">
+                  <TextBlock Classes="section" Text="{Binding Title}" />
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:TweakRow">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,14">
+                          <StackPanel Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                              <TextBlock Classes="label attention" Text="{l:T 'Trade-off'}" IsVisible="{Binding Careful}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Classes="muted caption" Text="{Binding Description}" TextWrapping="Wrap" />
+                            <TextBlock Classes="muted caption" Text="{Binding Notes}" IsVisible="{Binding HasNotes}" />
+                            <TextBlock Classes="caption error" Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                            <Arc Classes="spinner" Width="14" Height="14" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+                            <ToggleSwitch IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEnabled}" AutomationProperties.Name="{Binding Title}" />
+                          </StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding !IsAdmin}" Padding="14,10">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{l:T 'Tweaks that change the whole PC, and the restore point, need administrator rights.'}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <!-- Notices float over the top of the page instead of pushing it down. -->
+    <StackPanel Classes="toasts" Spacing="8" MaxWidth="1000" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="0,0,16,0">
+      <Border Classes="toast" IsVisible="{Binding HasStatus}">
+        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" Padding="14,0,0,0">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Arc Classes="spinner" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,10,12,10" />
+            <Button Grid.Column="2" Classes="btn ghost toast-close" Command="{Binding DismissStatusCommand}"
+                    AutomationProperties.Name="{l:T 'Close'}" ToolTip.Tip="{l:T 'Close'}">
+              <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+            </Button>
+          </Grid>
+        </Border>
+      </Border>
+      <Border Classes="toast" IsVisible="{Binding HasRestartNote}">
+        <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" Padding="14,0,0,0">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Text="{Binding RestartNote}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,10" />
+            <Button Grid.Column="1" Classes="btn ghost toast-close" Command="{Binding DismissRestartNoteCommand}"
+                    AutomationProperties.Name="{l:T 'Close'}" ToolTip.Tip="{l:T 'Close'}">
+              <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+            </Button>
+          </Grid>
+        </Border>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

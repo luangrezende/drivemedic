@@ -1,4 +1,4 @@
-# drivemedic
+# overtune
 
 Windows PC tool: diagnostics (errors, crashes and anomalies Windows recorded), live monitor, performance/gaming/privacy
 tweaks, preinstalled app removal, disk and SSD health (S.M.A.R.T.), speed test, firmware, optimization, space map and
@@ -8,11 +8,11 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
 ## Commands
 - Open the app: `run.cmd` (builds into `build-temp\run`; closes the running copy only if the build succeeds; copies to
   `artifacts\app`)
-- Build: `dotnet build DriveMedic.slnx`
-- Tests: `dotnet test tests/DriveMedic.Tests` (includes headless renders in both languages; images in
-  `tests/DriveMedic.Tests/bin/Debug/net10.0-windows/screenshots`)
-- Lint: warnings are errors; `dotnet format DriveMedic.slnx --verify-no-changes` (CI runs it)
-- CLI: `dotnet run --project src/DriveMedic.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
+- Build: `dotnet build Overtune.slnx`
+- Tests: `dotnet test tests/Overtune.Tests` (includes headless renders in both languages; images in
+  `tests/Overtune.Tests/bin/Debug/net10.0-windows/screenshots`)
+- Lint: warnings are errors; `dotnet format Overtune.slnx --verify-no-changes` (CI runs it)
+- CLI: `dotnet run --project src/Overtune.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
   `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`,
   `-- diagnose [--days 30] [--no-ai]`, `-- tweaks [--on ids|--off ids|--preset X|--undo-all]`, `-- monitor [--minutes N] [--history]`,
   `-- apps [--remove ids|--suggested]`, `-- updates [--update ids|--all]`, `--lang pt-BR`
@@ -23,11 +23,11 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
 - Docs: `README.md`, `docs/user-guide.md`, `docs/cli.md`, `docs/development.md` (architecture, safety, translations).
   `README.pt-BR.md` and `docs/user-guide.pt-BR.md` are Portuguese copies; keep them in step with the English ones.
 - Code, comments and docs are always English. Every text a person sees goes through `L.T`/`L.F` (C#) or `{l:T '...'}`
-  (XAML) with an entry in `src/DriveMedic.Core/Localization/pt-BR/*.json`; `LocalizationTests` enforce it.
-- `src/DriveMedic.Core`: scanners (`Scanning/`), `Safety`, `FileOps`, `Executor`, `Journal`, AI (`Ai/`), disks (`Disks/`),
+  (XAML) with an entry in `src/Overtune.Core/Localization/pt-BR/*.json`; `LocalizationTests` enforce it.
+- `src/Overtune.Core`: scanners (`Scanning/`), `Safety`, `FileOps`, `Executor`, `Journal`, AI (`Ai/`), disks (`Disks/`),
   diagnostics (`Diagnostics/`), tweaks (`Tweaks/`), apps (`Apps/`), monitor (`Monitoring/`), updates (`Updates/`).
   Never references UI.
-- `src/DriveMedic.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
+- `src/Overtune.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
   `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
 - Sidebar (`MainViewModel.Nav`): Dashboard (start page; `DashboardViewModel` only reads the other view models),
   Diagnostics, Monitor, Disks, Tweaks, Updates, Remove apps, Settings. Disks is a
@@ -35,12 +35,13 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
   sidebar item, `SelectedNav` the page, and the section reopens its last tab.
   Diagnostics/Disks/Optimize/Tweaks/Updates/Apps/Space/Monitor have their own view models and load on first visit
   (Monitor, Tweaks, Updates and Apps start with the app: spikes are recorded on any page and the Dashboard needs them).
-- One window at a time: mutex `Local\DriveMedic.Desktop` (`SingleInstance`). "Reopen as administrator" and the
+- One window at a time: mutex `Local\Overtune.Desktop` (`SingleInstance`). "Reopen as administrator" and the
   `AlwaysAdmin` setting start an elevated copy with `--elevated`, which waits up to 30 s for the previous window to close
   and never asks to elevate again.
 - `legacy-python/`: the old Python version, local reference only (not in git).
-- Named PC Cleaner until 2.0.0 (repo `pc-cleaner`). Data lives in `%LOCALAPPDATA%\DriveMedic`; `AppPaths.ForUser` moves
-  the old `%LOCALAPPDATA%\PCCleaner` there on first start.
+- Named PC Cleaner until 2.0.0 (repo `pc-cleaner`) and DriveMedic in 2.x (repo `drivemedic`, CLI `dmedic`). Data
+  lives in `%LOCALAPPDATA%\Overtune`; `AppPaths.ForUser` moves `%LOCALAPPDATA%\DriveMedic` (or the older `PCCleaner`)
+  there on first start, and `HealthWatch.MoveLegacyTaskAsync` moves the `\DriveMedic\` scheduled task.
 - Tests use `KnownFolders.Sandbox` and a temporary `AppPaths`; they never touch the real profile.
 
 ## Business rules and constraints
@@ -56,8 +57,8 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
 - Health: smartctl installed through winget when missing and running as administrator; otherwise only what Windows
   reports, with a note. Limits in `HealthAssessor` (life >= 90% attention, 100% still attention; spare; reallocated and
   pending sectors; SSD 70/80 °C, HDD 50/60 °C).
-- Health alert: scheduled task `\DriveMedic\Disk health` runs `DriveMedic.exe --check-health` daily; state in
-  `%LOCALAPPDATA%\DriveMedic\disk-health.json`.
+- Health alert: scheduled task `\Overtune\Disk health` runs `Overtune.exe --check-health` daily; state in
+  `%LOCALAPPDATA%\Overtune\disk-health.json`.
 - Firmware only through the manufacturer's app (`VendorTools`: winget or website). The app never writes firmware.
 - Optimize uses only Windows tools (`defrag /O`, `fsutil`, `schtasks`, `Repair-Volume`, `compact`, `vssadmin`); all need
   administrator rights.
@@ -68,18 +69,18 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
   the start type of non-essential services, which are `MustExist` so a missing service is never created); never
   timer/BCD hacks, processor mitigations, Defender or Windows Update. A tweak with a real cost is `Careful` and says so.
   Before a change, the previous
-  values go to `%LOCALAPPDATA%\DriveMedic\tweaks.json` (first backup kept); undo restores them, or the Windows default
+  values go to `%LOCALAPPDATA%\Overtune\tweaks.json` (first backup kept); undo restores them, or the Windows default
   when the app did not apply it; a missing value counts as the default. A failed write rolls back. As administrator a
   restore point comes first. Presets never include `Careful` tweaks, nor `AvoidOnBattery` ones on a laptop.
 - Apps (`Apps/`): only packages matching the allow list in `AppCatalog` (essential apps such as the Store, App
   Installer and Windows Security are never there); names validated before they reach PowerShell. Removed per user, and
-  as administrator also deprovisioned. Journal `%LOCALAPPDATA%\DriveMedic\removed-apps.json`, Store link to get it back.
+  as administrator also deprovisioned. Journal `%LOCALAPPDATA%\Overtune\removed-apps.json`, Store link to get it back.
 - Updates (`Updates/`): `winget list --upgrade-available` read by the column positions of its header, so any Windows
   language works; winget itself leaves pinned packages out. Each update runs silently for the exact id and source, both
   validated before they reach winget; App Installer goes last. Windows and drivers only through Windows Update.
 - Monitor (`Monitoring/`): Win32 APIs (GetSystemTimes, GlobalMemoryStatusEx, per-process times and I/O with limited
   query rights) and the PDH counter by its English name, so nothing depends on the Windows language. A spike is >= 90%
-  that stays >= 75% for 15 s or more (`SpikeDetector`); log in `%LOCALAPPDATA%\DriveMedic\spikes.jsonl`, newest 1,000
+  that stays >= 75% for 15 s or more (`SpikeDetector`); log in `%LOCALAPPDATA%\Overtune\spikes.jsonl`, newest 1,000
   kept. Local only, nothing is sent.
 - Read Windows tool output language-independently (numbers, JSON, Win32 APIs, our own markers via `PowerShell.Lines`).
 

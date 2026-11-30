@@ -2,7 +2,7 @@
 
 [English](user-guide.md)
 
-O DriveMedic descobre o que há de errado com um PC Windows, deixa ele mais rápido e cuida dos discos e SSDs. A barra
+O Overtune descobre o que há de errado com um PC Windows, deixa ele mais rápido e cuida dos discos e SSDs. A barra
 lateral tem Resumo, Diagnóstico, Monitor, Discos, Ajustes, Atualizações, Remover apps e Configurações. Discos reúne tudo sobre os discos em
 abas no topo da página: Saúde, Limpeza, Resultados, Otimizar, Espaço e Histórico. Cada seção abaixo corresponde a uma
 página ou aba.
@@ -34,7 +34,7 @@ A página inicial. Um bloco por área, cada um com o estado dela em uma ou duas 
 | Discos | A pior saúde entre os discos e a lista de discos |
 | Monitor | Uso de processador, memória e disco agora, e os picos registrados |
 | Limpeza | Quanto a última análise pode liberar, e o espaço livre no C: |
-| Ajustes | Quantos ajustes estão ligados, e quantos o DriveMedic alterou |
+| Ajustes | Quantos ajustes estão ligados, e quantos o Overtune alterou |
 | Atualizações | Quantos programas têm versão nova no winget |
 | Remover apps | Quantos apps talvez você não use, e quantos foram removidos |
 
@@ -77,8 +77,8 @@ O que o PC está fazendo agora, lido a cada segundo:
   com o processador parado.
 - **O que está usando o PC**: os oito programas que mais usam processador, memória ou disco (escolha em "Ordenar
   por"). Um programa com vários processos, como um navegador, aparece uma vez com a contagem entre parênteses.
-- **Picos**: quando o processador, a memória ou um disco fica acima de 90% por 15 segundos ou mais, o DriveMedic grava
-  o pico com o programa que mais usou durante ele. Um pico curto não conta. A gravação roda enquanto o DriveMedic está
+- **Picos**: quando o processador, a memória ou um disco fica acima de 90% por 15 segundos ou mais, o Overtune grava
+  o pico com o programa que mais usou durante ele. Um pico curto não conta. A gravação roda enquanto o Overtune está
   aberto, em qualquer página, então dá para deixar aberto enquanto a lentidão acontece e olhar depois. "Limpar" esvazia
   a lista.
 
@@ -109,11 +109,11 @@ Um cartão por disco físico.
   NVMe, SSD SATA, HD); unidades USB são medidas mas não avaliadas.
 - **Firmware**: o firmware só é atualizado pelo app oficial do fabricante (Kingston SSD Manager, Samsung Magician,
   Crucial Storage Executive, WD Dashboard, Solidigm, SeaTools, ADATA SSD ToolBox, Kioxia SSD Utility). O botão abre o
-  app, instalando antes pelo winget quando existe pacote. O DriveMedic nunca grava firmware.
+  app, instalando antes pelo winget quando existe pacote. O Overtune nunca grava firmware.
 
 ### Aviso automático
 
-"Ligar aviso" cria uma tarefa agendada do Windows (`\DriveMedic\Disk health`) que roda `DriveMedic.exe --check-health`
+"Ligar aviso" cria uma tarefa agendada do Windows (`\Overtune\Disk health`) que roda `Overtune.exe --check-health`
 todo dia ao meio-dia, ou assim que o PC ligar se estava desligado nesse horário. Ela compara cada disco com a última
 verificação e mostra uma notificação do Windows quando:
 
@@ -137,7 +137,7 @@ O que decide para onde as coisas vão:
 - Arquivos temporários e caches que os programas recriam são sempre apagados direto: mandar para a Lixeira não
   liberaria espaço.
 - Seus arquivos (instaladores, duplicados, arquivos grandes) seguem o modo escolhido em Configurações: Apagar, Lixeira
-  ou Quarentena. A quarentena move para `%LOCALAPPDATA%\DriveMedic\quarantine` e dá para trazer de volta pelo
+  ou Quarentena. A quarentena move para `%LOCALAPPDATA%\Overtune\quarantine` e dá para trazer de volta pelo
   Histórico.
 - Arquivos grandes nunca vêm marcados, nem pela IA.
 - Só cópias duplicadas óbvias vêm marcadas: nomes como "(1)" ou "- Cópia", ou um segundo download do mesmo arquivo.
@@ -176,7 +176,7 @@ mais rápido) e quando faz efeito (na hora, depois de sair da conta, depois de r
 
 - **Prontos**: Recomendado, Jogos e Privacidade ligam um grupo de ajustes de uma vez. Ajustes marcados como
   "Contrapartida" nunca entram num pronto; ligue você mesmo se quiser. Em notebook, os que gastam bateria ficam de fora.
-- **Desfazer**: desligar um botão devolve o valor que existia antes do DriveMedic mudar. "Desfazer tudo" faz isso para
+- **Desfazer**: desligar um botão devolve o valor que existia antes do Overtune mudar. "Desfazer tudo" faz isso para
   todo ajuste que o app mudou. Um ajuste que você mesmo ligou no Windows volta para o padrão do Windows.
 - **Ponto de restauração**: como administrador, o app cria um ponto de restauração do Windows antes da primeira mudança
   da sessão. O Windows faz no máximo um por dia, então um segundo no mesmo dia é pulado (o app avisa).
@@ -219,7 +219,7 @@ Windows não podem ser removidos aqui.
   funcionar; marque só se você não usa.
 
 "Remover" pede confirmação antes. O app sai da sua conta; como administrador ele também sai do próprio Windows, então
-contas novas e atualizações de recursos não o instalam de novo. **Removidos pelo DriveMedic** lista o que foi
+contas novas e atualizações de recursos não o instalam de novo. **Removidos pelo Overtune** lista o que foi
 removido; "Recuperar" abre o app na Microsoft Store. Só os apps que estão neste PC aparecem; um app que você instalar de
 novo sai da lista de removidos.
 
@@ -256,17 +256,17 @@ Durante uma análise ele só usa o que já está instalado e nunca baixa nada.
 
 ## Onde ficam os dados
 
-Tudo fica em `%LOCALAPPDATA%\DriveMedic`:
+Tudo fica em `%LOCALAPPDATA%\Overtune`:
 
 | Arquivo | Conteúdo |
 |---|---|
 | `settings.json` | Suas configurações. |
 | `journal.jsonl` | Toda ação, uma por linha; o Histórico lê daqui. |
-| `plan.json` | O último plano salvo por `dmedic scan`. |
+| `plan.json` | O último plano salvo por `otune scan`. |
 | `quarantine\` | Arquivos mandados para a quarentena. |
 | `disk-health.json` | O último estado visto pelo aviso automático. |
 | `tweaks.json` | Os valores que cada ajuste substituiu, para poder desfazer. |
 | `spikes.jsonl` | Os picos gravados, um por linha (os 1.000 mais novos). |
-| `removed-apps.json` | Os apps removidos pelo DriveMedic, com o link da Store. |
+| `removed-apps.json` | Os apps removidos pelo Overtune, com o link da Store. |
 
 Apagar a pasta zera o app. Desligue o aviso antes, se estiver ligado.

@@ -17,13 +17,13 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore DriveMedic.slnx
+        run: dotnet restore Overtune.slnx
 
       - name: Build
-        run: dotnet build DriveMedic.slnx -c Release --no-restore
+        run: dotnet build Overtune.slnx -c Release --no-restore
 
       - name: Test
-        run: dotnet test DriveMedic.slnx -c Release --no-build
+        run: dotnet test Overtune.slnx -c Release --no-build
 
       - name: Check formatting
-        run: dotnet format DriveMedic.slnx --verify-no-changes --no-restore
+        run: dotnet format Overtune.slnx --verify-no-changes --no-restore

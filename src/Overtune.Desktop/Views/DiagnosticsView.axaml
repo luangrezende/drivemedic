@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Overtune.Desktop.ViewModels"
+             xmlns:l="using:Overtune.Desktop.Localization"
+             x:Class="Overtune.Desktop.Views.DiagnosticsView"
+             x:DataType="vm:DiagnosticsViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+
+      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Arc Classes="spinner" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding HasNote}" Padding="14,10">
+        <TextBlock Text="{Binding Note}" TextWrapping="Wrap" />
+      </Border>
+
+      <!-- Summary -->
+      <Border Classes="panel" Padding="24,22" IsVisible="{Binding ShowContent}">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="title" Text="{Binding Headline}" TextWrapping="Wrap"
+                         Classes.error="{Binding HasProblems}" Classes.attention="{Binding HasWarningsOnly}" Classes.success="{Binding AllGood}" />
+              <TextBlock Classes="muted caption" Text="{Binding PeriodText}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="btn" Command="{Binding RefreshCommand}" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Path Classes="icon" Data="{StaticResource SyncIcon}" />
+                <TextBlock Text="{l:T 'Check again'}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="40">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="kpi" Text="{Binding Problems}" Classes.error="{Binding HasProblems}" />
+              <TextBlock Classes="label" Text="{l:T 'PROBLEMS'}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Classes="kpi" Text="{Binding Warnings}" />
+              <TextBlock Classes="label" Text="{l:T 'WARNINGS'}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="2">
+              <TextBlock Classes="kpi" Text="{Binding Tips}" />
+              <TextBlock Classes="label" Text="{l:T 'TIPS'}" />
+            </StackPanel>
+          </Grid>
+
+          <SelectableTextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasAiText}">
+            <Arc Classes="spinner" IsVisible="{Binding SummaryBusy}" Width="14" Height="14" VerticalAlignment="Center" />
+            <Path Classes="icon muted" Data="{StaticResource SparkIcon}" Width="14" Height="14" IsVisible="{Binding !SummaryBusy}" VerticalAlignment="Center" />
+            <TextBlock Classes="muted caption" Text="{Binding AiText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- One card per issue, most serious first -->
+      <ItemsControl ItemsSource="{Binding Issues}" IsVisible="{Binding ShowContent}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:IssueRow">
+            <Border Classes="panel" Padding="22,16" Margin="0,0,0,12">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Rectangle Classes="dot" Width="10" Height="10" VerticalAlignment="Top" Margin="0,6,0,0"
+                           Classes.error="{Binding IsProblem}" Classes.attention="{Binding IsAttention}" />
+                <StackPanel Grid.Column="1" Spacing="6">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Classes="section" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Classes="label" Text="{Binding SeverityText}" VerticalAlignment="Center"
+                               Classes.error="{Binding IsProblem}" Classes.attention="{Binding IsAttention}" />
+                  </StackPanel>
+                  <SelectableTextBlock Classes="muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Advice}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="btn" Content="{Binding ActionText}" Command="{Binding RunActionCommand}"
+                        IsVisible="{Binding HasAction}" VerticalAlignment="Top" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding !IsAdmin}" Padding="14,10">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{l:T 'Without administrator rights the disk health check is shorter.'}"
+                     TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
