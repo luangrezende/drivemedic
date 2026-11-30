@@ -19,7 +19,9 @@ public sealed class ProjectsScanner : IScanner
 
     public string Title => L.T("Code projects");
 
-    public string Description => L.T("node_modules, bin/obj, target, .next and the like. The next install or build recreates them.");
+    public string Description => L.T("For developers: build folders in code projects you have not touched for a while. The next build recreates them.");
+
+    public bool HiddenWhenEmpty => true;
 
     public string Icon => "FolderCodeIcon";
 

@@ -63,13 +63,17 @@ shows each category with every item, its size, why it is there and a suggestion:
 
 What decides where things go:
 
-- Caches and folders that programs rebuild (node_modules, temporary files, package caches) are always deleted
-  outright: sending them to the Recycle Bin would not free any space.
+- Temporary files and caches that programs rebuild are always deleted outright: sending them to the Recycle Bin would
+  not free any space.
 - Your own files (installers, duplicates, big files) follow the mode in Settings: Delete, Recycle Bin or Quarantine.
   Quarantine moves them to `%LOCALAPPDATA%\DriveMedic\quarantine` and you can bring them back from History.
 - Big files are never checked automatically, not even by the AI.
 - Only obvious duplicate copies come checked: names like "(1)" or "- Copy", or a second download of the same file.
-  Duplicates inside git repositories and browser profiles are ignored.
+  Duplicates inside browser profiles and code repositories are ignored.
+
+For developers, two more categories turn up only when the PC has something for them: caches of programming tools
+(package managers, test browsers) and build folders in code projects you have not touched for a while. Docker and WSL
+disks appear under "Recycle Bin and Windows" only if they are installed. Someone without these tools never sees them.
 
 ## Optimize
 
@@ -99,9 +103,10 @@ quarantine for good.
 - **Language**: English or Brazilian Portuguese. Text, numbers and dates change right away.
 - **Personal files**: Delete, Recycle Bin or Quarantine (see Cleanup).
 - **Local AI**: on or off, the Ollama address and the model (empty picks one for you).
-- **Rules**: when an installer counts as old, when a project counts as idle, and how big a "big file" is.
-- **Folders**: where your code projects live, extra folders to search for installers, duplicates and big files, and an
-  option to scan only those folders.
+- **Rules**: when an installer counts as old, how big a "big file" is and, for developers, when a code project counts
+  as idle.
+- **Folders**: extra folders to search for installers, duplicates and big files, and an option to scan only those
+  folders. Developers can also list where their code projects live; left empty, the usual places are searched.
 
 ## Local AI
 

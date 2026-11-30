@@ -35,20 +35,22 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 
 | Category | Examples | Checked by default? |
 |---|---|---|
-| Windows temporary files | %TEMP%, Windows\Temp, Windows Update leftovers, crash dumps, shader caches | Yes (some need administrator) |
-| Browser and app caches | Chrome, Edge, Brave, Firefox, VS Code, Teams, Slack, Discord... | Yes (cache only; passwords and history stay) |
-| Development caches | npm, pnpm, yarn, NuGet, uv, pip, Gradle, old Playwright browsers | What rebuilds itself |
-| Code projects | node_modules, bin/obj, target, .next in projects untouched for a while | Only in projects idle for 30+ days |
-| Recycle Bin, Docker and Windows | Recycle Bin, `docker system prune`, compacting the WSL/Docker disk, DISM component cleanup, hibernation file | Recycle Bin and Docker |
-| Old installers | Old .exe/.msi/.iso files in Downloads and Desktop | The old ones |
-| Duplicate files | Identical copies (checked by hash) | Only obvious copies: "(1)", "- Copy", downloaded again |
-| Big files | Your largest personal files | Never |
+| Windows temp files | Temporary files, Windows Update leftovers, error reports, game shader caches | Yes (some need administrator) |
+| Browser and app cache | Chrome, Edge, Firefox, Spotify, Teams, Discord and other apps | Yes (cache only; passwords, history and logins stay) |
+| Recycle Bin and Windows | Emptying the Recycle Bin, cleaning up after Windows updates, the hibernation file | The Recycle Bin |
+| Old installers | Setup files and disk images in Downloads and on the Desktop that were already used | The old ones |
+| Duplicate files | Identical copies (checked byte by byte) | Only obvious copies: "(1)", "- Copy", downloaded again |
+| Big files | Your largest personal files, so you can decide | Never |
 | Organize Downloads | Sorts Downloads into subfolders by type | Optional; moves instead of deleting |
+
+If you write code, DriveMedic also finds caches of programming tools, build folders in projects you have not touched in
+a month, and Docker and WSL disks. These show up only when they exist on the PC; see the
+[user guide](docs/user-guide.md#cleanup-and-results).
 
 ## Safety
 
 - Scanning never deletes anything.
-- Windows, Program Files, the root folders of your profile, git repositories and browser profiles are protected, and
+- Windows, Program Files, the root folders of your profile, browser profiles and code repositories are protected, and
   every item is checked again right before it is touched.
 - Caches that programs rebuild are deleted outright (the Recycle Bin would not free any space). Your own files go where
   you choose: Delete, Recycle Bin or Quarantine, which you can undo from History.

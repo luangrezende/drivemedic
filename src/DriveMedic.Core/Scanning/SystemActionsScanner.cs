@@ -17,9 +17,9 @@ public sealed partial class SystemActionsScanner : IScanner
 
     public string Id => "system";
 
-    public string Title => L.T("Recycle Bin, Docker and Windows");
+    public string Title => L.T("Recycle Bin and Windows");
 
-    public string Description => L.T("Recycle Bin, old Docker images, bloated WSL disks and Windows update leftovers.");
+    public string Description => L.T("Recycle Bin, Windows update leftovers and the hibernation file (plus Docker and WSL, if you use them).");
 
     public string Icon => "WrenchIcon";
 

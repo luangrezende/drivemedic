@@ -57,8 +57,9 @@ prepared (the scan still works without it).
 
 ### Groups
 
-`temp`, `apps`, `dev`, `projects`, `system`, `installers`, `duplicates`, `big-files`, `downloads`. `dmedic help`
-prints the current list. `downloads` (organize Downloads into subfolders) is off unless named in `--only`.
+`temp`, `apps`, `system`, `installers`, `duplicates`, `big-files`, `downloads`, and for developers `dev` and
+`projects` (left out of the report when they find nothing). `dmedic help` prints the current list. `downloads`
+(organize Downloads into subfolders) is off unless named in `--only`.
 
 ## Disks
 

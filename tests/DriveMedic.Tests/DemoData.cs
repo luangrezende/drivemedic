@@ -58,24 +58,41 @@ internal static class DemoData
         ], "Power-on hours, data written and errors need administrator rights. Use \"Reopen as administrator\".");
     }
 
-    /// <summary>Scan output as the scanners and the AI would produce it (sample data, not localized).</summary>
+    /// <summary>Scan output as the scanners and the AI would produce it on an everyday PC (sample data, not localized).</summary>
     public static ScanResult Scan()
     {
         var local = Path.Combine(Profile, "AppData", "Local");
-        var result = new ScanResult { AiModel = "qwen2.5:3b", Summary = "You can safely free 31.4 GB, almost all of it caches that programs rebuild on their own. Active projects are left for you to decide." };
-        var temp = new FindingGroup("temp", "Temporary files", "Leftovers from installs and programs.");
-        temp.Findings.Add(new Finding { Path = Path.Combine(local, "Temp"), Label = "User temporary files", SizeBytes = 2_400_000_000, Reason = "Files that programs left behind.", Verdict = Verdict.Discard, IsSelected = true, Regenerable = true, Action = ActionKind.CleanContents });
-        temp.Findings.Add(new Finding { Path = @"C:\Windows\Temp", Label = "Windows temporary files", SizeBytes = 900_000_000, Reason = "Needs administrator rights.", Verdict = Verdict.Review, Regenerable = true, Action = ActionKind.CleanContents });
-        temp.Note = "1 item needs the app running as administrator.";
-        var dev = new FindingGroup("dev", "Development caches", "Packages downloaded by npm, NuGet, uv...");
-        dev.Findings.Add(new Finding { Path = Path.Combine(local, "uv", "cache"), Label = "uv cache", SizeBytes = 21_700_000_000, SizeIsPartial = true, Reason = "uv downloads again whatever it needs.", Verdict = Verdict.Discard, IsSelected = true, Regenerable = true, Action = ActionKind.CleanContents });
-        dev.Findings.Add(new Finding { Path = Path.Combine(Profile, ".nuget", "packages"), Label = ".nuget\\packages", SizeBytes = 6_600_000_000, Reason = "Packages your projects use: the next build downloads them again.", Verdict = Verdict.Review, Regenerable = true, Action = ActionKind.CleanContents });
-        var dup = new FindingGroup("duplicates", "Duplicate files", "Identical copies.");
-        dup.Findings.Add(new Finding { Path = Path.Combine(Profile, "Downloads", "contract (1).pdf"), SizeBytes = 3_200_000, Reason = "Identical copy of Documents\\contract.pdf", Verdict = Verdict.Discard, IsSelected = true });
-        dup.Findings.Add(new Finding { Path = Path.Combine(Profile, "Desktop", "logo", "final", "logo.png"), SizeBytes = 800_000, Reason = "Same as logo\\options\\logo.png", Verdict = Verdict.Keep });
-        var big = new FindingGroup("big-files", "Big files", "Your largest personal files.");
-        result.Groups.AddRange([temp, dev, dup, big]);
-        result.Duration = TimeSpan.FromSeconds(42);
+        var downloads = Path.Combine(Profile, "Downloads");
+        var result = new ScanResult { AiModel = "qwen2.5:3b", Summary = "You can safely free about 11 GB: browser caches, temporary files and the Recycle Bin. The disk image and your videos are left for you to decide." };
+
+        var temp = new FindingGroup("temp", "Windows temp files", "Junk that Windows and programs leave behind. Safe to clean.");
+        temp.Findings.Add(new Finding { Path = Path.Combine(local, "Temp"), Label = "Your temp files", SizeBytes = 2_400_000_000, Reason = "Files programs created and never cleaned up. Windows recreates whatever it needs.", Verdict = Verdict.Discard, IsSelected = true, Regenerable = true, Action = ActionKind.CleanContents });
+        temp.Findings.Add(new Finding { Path = @"C:\Windows\SoftwareDistribution\Download", Label = "Windows Update cache", SizeBytes = 3_100_000_000, Reason = "Installers of updates already applied. It does not undo any update. Needs DriveMedic to be opened as administrator.", Verdict = Verdict.Review, NeedsAdmin = true, Regenerable = true, Action = ActionKind.CleanContents });
+        temp.Findings.Add(new Finding { Path = @"C:\Windows\Temp", Label = "Windows temp files", SizeBytes = 900_000_000, Reason = "The system's temporary area. Needs DriveMedic to be opened as administrator.", Verdict = Verdict.Review, NeedsAdmin = true, Regenerable = true, Action = ActionKind.CleanContents });
+        temp.Note = "2 items need the app running as administrator.";
+
+        const string cacheReason = "Cache only: the app downloads again whatever it needs. With the app open, part of it stays for next time.";
+        var apps = new FindingGroup("apps", "Browser and app cache", "Pages and files stored by browsers and apps. Passwords, history and logins stay.");
+        apps.Findings.Add(new Finding { Path = Path.Combine(local, "Spotify"), Label = "Spotify", SizeBytes = 2_200_000_000, Reason = cacheReason, Verdict = Verdict.Discard, IsSelected = true, Regenerable = true, IsDirectory = true, Action = ActionKind.CleanContents });
+        apps.Findings.Add(new Finding { Path = Path.Combine(local, "Google", "Chrome", "User Data", "Default"), Label = "Chrome", SizeBytes = 1_800_000_000, Reason = cacheReason, Verdict = Verdict.Discard, IsSelected = true, Regenerable = true, IsDirectory = true, Action = ActionKind.CleanContents });
+        apps.Findings.Add(new Finding { Path = Path.Combine(local, "Microsoft", "Edge", "User Data", "Default"), Label = "Edge", SizeBytes = 900_000_000, Reason = cacheReason, Verdict = Verdict.Discard, IsSelected = true, Regenerable = true, IsDirectory = true, Action = ActionKind.CleanContents });
+
+        var system = new FindingGroup("system", "Recycle Bin and Windows", "Recycle Bin, Windows update leftovers and the hibernation file (plus Docker and WSL, if you use them).");
+        system.Findings.Add(new Finding { Path = "recycle-bin", Label = "Empty the Recycle Bin", SizeBytes = 4_300_000_000, Reason = "1,284 items you already deleted. Once emptied they cannot be recovered.", Verdict = Verdict.Discard, IsSelected = true, Action = ActionKind.Special, SpecialId = "recycle-bin" });
+
+        var installers = new FindingGroup("installers", "Old installers", "Executables, ISOs and downloaded packages that have already been used.");
+        installers.Findings.Add(new Finding { Path = Path.Combine(downloads, "Windows 11 (backup).iso"), SizeBytes = 5_600_000_000, Reason = "A disk image from last year. Keep it only if you still plan to reinstall from it.", Verdict = Verdict.Review, AiScored = true, Modified = new DateTime(2025, 3, 14) });
+        installers.Findings.Add(new Finding { Path = Path.Combine(downloads, "PhotoEditor-Setup-2024.exe"), SizeBytes = 420_000_000, Reason = "Installer of a program that is already installed.", Verdict = Verdict.Discard, IsSelected = true, AiScored = true, Modified = new DateTime(2024, 11, 2) });
+
+        var dup = new FindingGroup("duplicates", "Duplicate files", "Identical copies, checked byte by byte. Only the obvious copies (like \u201C(1)\u201D or re-downloads) come selected.");
+        dup.Findings.Add(new Finding { Path = Path.Combine(downloads, "rental agreement (1).pdf"), SizeBytes = 3_200_000, Reason = "Identical copy of Documents\rental agreement.pdf", Verdict = Verdict.Discard, IsSelected = true });
+        dup.Findings.Add(new Finding { Path = Path.Combine(Profile, "Pictures", "Beach trip", "IMG_2041.jpg"), SizeBytes = 4_100_000, Reason = @"Same as Pictures\Phone backup\IMG_2041.jpg", Verdict = Verdict.Keep });
+
+        var big = new FindingGroup("big-files", "Big files", "The files that take up the most space in your folders. Nothing is selected: you decide.");
+        big.Findings.Add(new Finding { Path = Path.Combine(Profile, "Videos", "Family vacation 2025.mp4"), SizeBytes = 3_800_000_000, Reason = "Your own video: keep it, or move it to an external drive.", Verdict = Verdict.Keep, AiScored = true });
+
+        result.Groups.AddRange([temp, apps, system, installers, dup, big]);
+        result.Duration = TimeSpan.FromSeconds(38);
         return result;
     }
 }

@@ -33,7 +33,7 @@ public sealed class UiRenderTests
             vm.SelectedNav = vm.NavClean;
             vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.DownloadingModel, "Downloading the qwen2.5:3b model (only once)... 42%", 0.42));
         }),
-        ("2-result", vm => vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.Ready, "Local AI ready (qwen2.5:3b)."))),
+        ("2-result", vm => vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.Ready, L.F("Local AI ready ({0}).", "qwen2.5:3b")))),
         ("3-items", vm => vm.SelectedNav = vm.NavResults),
         ("4-confirm", vm => vm.CleanCommand.Execute(null)),
         ("5-history", vm =>

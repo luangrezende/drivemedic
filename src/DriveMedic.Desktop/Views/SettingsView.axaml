@@ -29,7 +29,7 @@
         <StackPanel Spacing="8">
           <TextBlock Classes="section" Text="{l:T 'Personal files'}" />
           <TextBlock Classes="muted caption" TextWrapping="Wrap"
-                     Text="{l:T 'Cache and recreatable folders (node_modules, temp files...) are always deleted directly: sending them to the Recycle Bin would not free space. This option applies to installers, duplicates and other personal files.'}" />
+                     Text="{l:T 'Cache and recreatable folders (temporary files, browser caches...) are always deleted directly: sending them to the Recycle Bin would not free space. This option applies to installers, duplicates and other personal files.'}" />
           <ListBox Classes="segments" SelectedIndex="{Binding ModeIndex}" AutomationProperties.Name="{l:T 'Destination of personal files'}">
             <ListBoxItem Content="{l:T 'Delete'}" />
             <ListBoxItem Content="{l:T 'Recycle Bin'}" />
@@ -83,7 +83,7 @@
       <Border Classes="panel">
         <StackPanel Spacing="8">
           <TextBlock Classes="section" Text="{l:T 'Folders'}" />
-          <TextBlock Classes="label" Text="{l:T 'PROJECT FOLDERS (ONE PER LINE; EMPTY = REPO, DESKTOP, DOCUMENTS...)'}" TextWrapping="Wrap" />
+          <TextBlock Classes="label" Text="{l:T 'CODE PROJECT FOLDERS, FOR DEVELOPERS (ONE PER LINE; EMPTY = THE USUAL PLACES)'}" TextWrapping="Wrap" />
           <TextBox Classes="field multi" Text="{Binding ProjectFolders}" AutomationProperties.Name="{l:T 'Project folders'}" />
           <TextBlock Classes="label" Text="{l:T 'EXTRA FOLDERS FOR INSTALLERS, DUPLICATES AND HUGE FILES'}" TextWrapping="Wrap" />
           <TextBox Classes="field multi" Text="{Binding ExtraFolders}" AutomationProperties.Name="{l:T 'Extra folders'}" />

@@ -58,7 +58,7 @@ public sealed record KnownFolders(
 
     public IEnumerable<string> DefaultProjectRoots()
     {
-        yield return Path.Combine(SystemDrive, "REPO");
+        yield return Path.Combine(SystemDrive, "repos");
         yield return Path.Combine(SystemDrive, "src");
         yield return Path.Combine(SystemDrive, "dev");
         yield return Path.Combine(UserProfile, "source", "repos");

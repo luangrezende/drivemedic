@@ -164,3 +164,18 @@ public sealed class SummaryTests
     public void Ai_advice_that_cites_sizes_is_rejected(string text, bool cites) =>
         Assert.Equal(cites, Advisor.CitesSizes(text));
 }
+
+public sealed class ScanEngineTests
+{
+    [Fact]
+    public async Task Developer_categories_with_nothing_found_are_left_out_of_the_results()
+    {
+        using var box = new Sandbox();
+        box.File(@"user\AppData\Local\Temp\old.tmp", modified: DateTime.Now.AddDays(-10));
+
+        var result = await new ScanEngine(box.Context(new Settings { UseAi = false }))
+            .RunAsync(["temp", "dev", "projects"], null, CancellationToken.None);
+
+        Assert.Equal(["temp"], result.Groups.Select(g => g.ScannerId));
+    }
+}

@@ -53,6 +53,10 @@ public interface IScanner
     /// <summary>False when the rules are already conclusive (cache is cache): the AI would only slow things down.</summary>
     bool UseAi { get; }
 
+    /// <summary>True for categories only some people have (developer tools): an empty result is left out instead of
+    /// showing "nothing found".</summary>
+    bool HiddenWhenEmpty => false;
+
     Task<FindingGroup> ScanAsync(ScanContext ctx, IProgress<ScanProgress>? progress, CancellationToken ct);
 }
 

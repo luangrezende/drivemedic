@@ -44,7 +44,9 @@ public sealed partial class DevCachesScanner : IScanner
 
     public string Title => L.T("Development caches");
 
-    public string Description => L.T("npm, NuGet, uv, pip, Gradle, Playwright and the like. Everything comes back on the next install or build.");
+    public string Description => L.T("For developers: packages downloaded by programming tools. Everything comes back on the next install or build.");
+
+    public bool HiddenWhenEmpty => true;
 
     public string Icon => "CodeIcon";
 

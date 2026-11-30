@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Written for everyone, not just developers. Everyday categories come first; the developer ones (programming tool
+  caches and code projects) come last and are left out of the results when nothing is found.
+- "Recycle Bin, Docker and Windows" is now "Recycle Bin and Windows"; Docker and WSL still show up there when installed.
+- New sample data for the README GIF and screenshots: an everyday PC instead of a developer's.
+
 ## [2.1.0] - 2026-11-30
 
 ### Changed

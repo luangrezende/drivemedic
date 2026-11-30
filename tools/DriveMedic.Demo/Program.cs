@@ -53,7 +53,7 @@ internal sealed class Tour(string dir)
         window = new MainWindow { DataContext = vm, Width = 1180, Height = 780 };
         window.Show();
         DemoData.Fill(vm, withSpeed: false);
-        vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.Ready, "Local AI ready (qwen2.5:3b)."));
+        vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.Ready, L.F("Local AI ready ({0}).", "qwen2.5:3b")));
 
         // Disks: health first, then a speed test, then the HDD that needs attention.
         vm.SelectedNav = vm.NavDisks;
@@ -77,8 +77,8 @@ internal sealed class Tour(string dir)
         vm.IsScanning = true;
         var steps = new (string Text, double Progress)[]
         {
-            ("Temporary files: done", 0.14), ("App caches: done", 0.32), ("Development caches: done", 0.55),
-            ("Projects: done", 0.68), ("Installers and duplicates: done", 0.82),
+            ("Temp files: done", 0.14), ("App cache: done", 0.32), ("Checking the Recycle Bin...", 0.5),
+            ("Looking for installers...", 0.68), ("Looking for big files...", 0.82),
             ("AI is reviewing the findings...", 0.9), ("AI is writing the summary...", 0.97),
         };
         var from = 0.0;
@@ -96,10 +96,10 @@ internal sealed class Tour(string dir)
         vm.ShowScan(DemoData.Scan());
         Hold(3.0);
 
-        // Results: open a category and tick one more item; the total updates.
+        // Results: open the installers the AI reviewed and tick the one it left for you; the total updates.
         vm.SelectedNav = vm.NavResults;
         Hold(1.6);
-        vm.SelectedGroup = vm.Groups.First(g => g.Group.Findings.Any(f => f.Label == "uv cache"));
+        vm.SelectedGroup = vm.Groups.First(g => g.Group.ScannerId == "installers");
         Hold(1.4);
         vm.SelectedGroup.Group.Findings.First(f => !f.IsSelected).IsSelected = true;
         Hold(1.8);

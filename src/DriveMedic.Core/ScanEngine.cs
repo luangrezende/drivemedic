@@ -34,13 +34,13 @@ public sealed class ScanEngine(ScanContext ctx, HttpClient? http = null)
     [
         new TempScanner(),
         new AppCachesScanner(),
-        new DevCachesScanner(),
-        new ProjectsScanner(),
         new SystemActionsScanner(),
         new InstallersScanner(),
         new DuplicatesScanner(),
         new BigFilesScanner(),
         new DownloadsScanner(),
+        new DevCachesScanner(),
+        new ProjectsScanner(),
     ];
 
     /// <summary>What is on by default: everything except organizing Downloads (it frees no space).</summary>
@@ -86,7 +86,8 @@ public sealed class ScanEngine(ScanContext ctx, HttpClient? http = null)
                 throttle.Release();
             }
         }).ToList();
-        result.Groups.AddRange(await Task.WhenAll(tasks).ConfigureAwait(false));
+        var groups = await Task.WhenAll(tasks).ConfigureAwait(false);
+        result.Groups.AddRange(groups.Where((g, i) => g.Findings.Count > 0 || g.Error is not null || !scanners[i].HiddenWhenEmpty));
 
         if (ctx.Settings.UseAi)
         {
