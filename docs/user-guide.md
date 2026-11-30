@@ -196,6 +196,11 @@ when the app opens; "Check again" checks once more.
 
 - "Update" asks for confirmation, then updates the checked programs one after the other, silently. A program that is
   open may close while it updates.
+- Each row has its own Update button for that program alone, with its own confirmation on the row.
+- Under the versions, a short summary of what changed in the new version, from the release notes its publisher gave
+  winget. "Show all notes" opens the full text when the summary is cut, and "Release notes" opens the publisher's page
+  in the browser. The notes are read from the public winget repository on GitHub; only the program id and the new
+  version are asked for. Programs without notes there show only the versions.
 - Programs you pinned in winget (`winget pin add`) are left out.
 - A program that fails stays in the list with what winget said; the ones that updated leave the list.
 - App Installer, which carries winget itself, is updated last.

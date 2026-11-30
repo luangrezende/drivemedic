@@ -62,6 +62,15 @@ public sealed partial class UpdateService(ICommandRunner runner)
     /// <summary>Opens Windows Update, where Windows and driver updates come from.</summary>
     public void OpenWindowsUpdate() => runner.StartDetached("explorer.exe", "ms-settings:windowsupdate");
 
+    /// <summary>Opens a web page (release notes) in the browser; anything but an https address is ignored.</summary>
+    public void OpenUrl(string url)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+        {
+            runner.StartDetached("explorer.exe", $"\"{uri.AbsoluteUri}\"");
+        }
+    }
+
     /// <summary>Reads winget's table. Columns are found by where the header words start, so it works in any Windows
     /// language; rows end at the summary line. Returns null when there is no table.</summary>
     internal static IReadOnlyList<AppUpdate>? Parse(string output)

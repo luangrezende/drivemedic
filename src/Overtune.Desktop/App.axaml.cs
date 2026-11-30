@@ -3,6 +3,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Overtune.Core;
 using Overtune.Core.Localization;
+using Overtune.Core.Updates;
 using Overtune.Desktop.ViewModels;
 using Overtune.Desktop.Views;
 
@@ -29,7 +30,7 @@ public partial class App : Avalonia.Application
 
     private MainWindow CreateWindow(IClassicDesktopStyleApplicationLifetime desktop, bool openSettings)
     {
-        var vm = new MainViewModel(AppPaths.Default, KnownFolders.Real);
+        var vm = new MainViewModel(AppPaths.Default, KnownFolders.Real, releaseNotes: new ReleaseNotesSource(new HttpClient()));
         if (openSettings)
         {
             vm.SelectedNav = vm.NavSettings;

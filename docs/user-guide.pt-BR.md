@@ -200,6 +200,11 @@ verificada quando o app abre; "Verificar de novo" verifica outra vez.
 
 - "Atualizar" pede confirmação e depois atualiza os programas marcados um depois do outro, em modo silencioso. Um
   programa aberto pode fechar durante a atualização.
+- Cada linha tem seu próprio botão Atualizar, só para aquele programa, com a confirmação na própria linha.
+- Abaixo das versões, um breve resumo do que mudou na versão nova, a partir das notas que o fabricante deu ao winget.
+  "Ver todas as notas" abre o texto inteiro quando o resumo é cortado, e "Notas da versão" abre a página do fabricante
+  no navegador. As notas vêm do repositório público do winget no GitHub; só o id do programa e a versão nova são
+  pedidos. Programas sem notas lá mostram só as versões.
 - Programas que você fixou no winget (`winget pin add`) ficam de fora.
 - Um programa que falha fica na lista com o que o winget disse; os que atualizaram saem da lista.
 - O Instalador de Aplicativo, que traz o próprio winget, é atualizado por último.

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- Updates: each row has its own Update button with a confirmation on the row, a short summary of what changed in the
+  new version (from the winget release notes, with "Show all notes" and a link to the publisher's page), and a line
+  between rows.
+
 ### Changed
 
 - The Dashboard is a list: processor, memory and disk as bars with the redline from 90%, then one row per area with

@@ -81,6 +81,8 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
 - Updates (`Updates/`): `winget list --upgrade-available` read by the column positions of its header, so any Windows
   language works; winget itself leaves pinned packages out. Each update runs silently for the exact id and source, both
   validated before they reach winget; App Installer goes last. Windows and drivers only through Windows Update.
+  Release notes (`ReleaseNotesSource`) come from the public winget-pkgs manifests on GitHub (only id and new version
+  are requested, winget source only, 10 s timeout, any failure means no notes); notes links open only if https.
 - Monitor (`Monitoring/`): Win32 APIs (GetSystemTimes, GlobalMemoryStatusEx, per-process times and I/O with limited
   query rights) and the PDH counter by its English name, so nothing depends on the Windows language. A spike is >= 90%
   that stays >= 75% for 15 s or more (`SpikeDetector`); log in `%LOCALAPPDATA%\Overtune\spikes.jsonl`, newest 1,000

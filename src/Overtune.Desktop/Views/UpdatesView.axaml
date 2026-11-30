@@ -61,14 +61,37 @@
                 </StackPanel>
               </Grid>
             </Border>
-            <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl Classes="rows" ItemsSource="{Binding Rows}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:UpdateRow">
-                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,12">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                     <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Top" Padding="0" AutomationProperties.Name="{Binding Name}" />
-                    <StackPanel Grid.Column="1" Spacing="2">
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                      <TextBlock Classes="muted caption" Text="{Binding Versions}" />
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted caption" Text="{Binding Versions}" />
+                      </StackPanel>
+                      <!-- What changed in the new version: the first sentences, or all of it when expanded. -->
+                      <TextBlock Classes="caption meta" Text="{Binding Summary}" IsVisible="{Binding ShowSummary}" TextWrapping="Wrap" />
+                      <SelectableTextBlock Classes="caption meta" Text="{Binding FullNotes}" IsVisible="{Binding IsExpanded}" TextWrapping="Wrap" />
+                      <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding HasNotes}">
+                        <Button Classes="link" Content="{Binding ExpandText}" Command="{Binding ToggleNotesCommand}" IsVisible="{Binding CanExpand}" />
+                        <Button Classes="link" Command="{Binding OpenNotesCommand}" IsVisible="{Binding HasLink}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{l:T 'Release notes'}" VerticalAlignment="Center" />
+                            <Path Classes="icon" Data="{StaticResource OpenIcon}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                      </StackPanel>
+                      <Border Classes="banner attention" IsVisible="{Binding IsConfirming}" Padding="14,10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="btn" Content="{l:T 'Cancel'}" Command="{Binding CancelCommand}" />
+                            <Button Classes="btn primary" Content="{l:T 'Update'}" Command="{Binding ConfirmCommand}" />
+                          </StackPanel>
+                        </Grid>
+                      </Border>
                       <Border Classes="inline-error" IsVisible="{Binding HasError}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                           <Path Classes="status error" VerticalAlignment="Top" />
@@ -76,7 +99,16 @@
                         </Grid>
                       </Border>
                     </StackPanel>
-                    <Arc Grid.Column="2" Classes="spinner" Width="14" Height="14" IsVisible="{Binding IsBusy}" VerticalAlignment="Top" />
+                    <Panel Grid.Column="2" VerticalAlignment="Top">
+                      <Arc Classes="spinner" Width="14" Height="14" IsVisible="{Binding IsBusy}" Margin="0,8,0,0" />
+                      <Button Classes="btn ghost" Command="{Binding AskCommand}" IsVisible="{Binding !IsBusy}"
+                              AutomationProperties.Name="{Binding UpdateName}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Path Classes="icon" Data="{StaticResource DownloadIcon}" />
+                          <TextBlock Text="{l:T 'Update'}" />
+                        </StackPanel>
+                      </Button>
+                    </Panel>
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

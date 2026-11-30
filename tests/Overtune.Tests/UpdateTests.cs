@@ -150,6 +150,69 @@ public sealed class UpdateTests
         Assert.Equal(kind, Notice.ForBatch(done, total));
 
     [Fact]
+    public async Task Updating_one_program_leaves_the_others_in_the_list()
+    {
+        var (service, runner) = Service((_, _) => new CommandResult(0, "", false));
+        var vm = new UpdatesViewModel(service, isAdmin: true);
+        vm.Show(UpdateService.Parse(German)!);
+        var zoom = vm.Rows.Single(r => r.Update.Id == "Zoom.Zoom");
+
+        zoom.AskCommand.Execute(null);
+        await zoom.ConfirmCommand.ExecuteAsync(null);
+
+        Assert.Equal(["VideoLAN.VLC"], vm.Rows.Select(r => r.Update.Id));
+        Assert.Contains("Zoom.Zoom", Assert.Single(runner.Commands), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_row_update_waits_for_its_own_confirmation()
+    {
+        var (service, runner) = Service((_, _) => new CommandResult(0, "", false));
+        var vm = new UpdatesViewModel(service, isAdmin: true);
+        vm.Show(UpdateService.Parse(German)!);
+
+        vm.Rows[0].AskCommand.Execute(null);
+
+        Assert.True(vm.Rows[0].IsConfirming);
+        Assert.Empty(runner.Commands);
+    }
+
+    [Fact]
+    public void A_row_with_long_notes_shows_their_start_and_offers_the_rest()
+    {
+        var (service, _) = Service((_, _) => null);
+        var vm = new UpdatesViewModel(service, isAdmin: true);
+        vm.Show(UpdateService.Parse(German)!);
+
+        vm.Rows[0].Notes = new ReleaseNotes(string.Join('\n', Enumerable.Repeat("- Fixes a crash when opening some videos over the network.", 5)), null);
+
+        Assert.Equal((true, true), (vm.Rows[0].Summary.StartsWith("Fixes a crash", StringComparison.Ordinal), vm.Rows[0].CanExpand));
+    }
+
+    [Fact]
+    public void A_row_with_short_notes_shows_them_whole()
+    {
+        var (service, _) = Service((_, _) => null);
+        var vm = new UpdatesViewModel(service, isAdmin: true);
+        vm.Show(UpdateService.Parse(German)!);
+
+        vm.Rows[0].Notes = new ReleaseNotes("- Fixes a crash.\n- New subtitle options.", null);
+
+        Assert.Equal(("Fixes a crash. New subtitle options.", false), (vm.Rows[0].Summary, vm.Rows[0].CanExpand));
+    }
+
+    [Fact]
+    public void Release_notes_open_only_from_an_https_address()
+    {
+        var (service, runner) = Service((_, _) => null);
+
+        service.OpenUrl("file:///C:/Windows/System32/calc.exe");
+        service.OpenUrl("https://example.test/notes");
+
+        Assert.Single(runner.Started);
+    }
+
+    [Fact]
     public void The_app_asks_to_elevate_at_start_only_when_the_setting_is_on_and_it_is_not_admin_yet()
     {
         Assert.True(AdminRelaunch.ShouldElevateAtStart(isAdmin: false, alwaysAdmin: true, []));

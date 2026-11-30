@@ -24,7 +24,7 @@ public sealed partial class MainViewModel : ObservableObject
     private CancellationTokenSource? scanCts;
 
     public MainViewModel(AppPaths paths, KnownFolders env, ICommandRunner? runner = null, bool? isAdmin = null, bool prepareAi = true,
-        IRegistryStore? registry = null, Func<ISystemProbe>? probe = null)
+        IRegistryStore? registry = null, Func<ISystemProbe>? probe = null, ReleaseNotesSource? releaseNotes = null)
     {
         this.paths = paths;
         this.env = env;
@@ -54,7 +54,7 @@ public sealed partial class MainViewModel : ObservableObject
         Space = new SpaceViewModel(commands, env.SystemDrive);
         Tweaks = new TweaksViewModel(new TweakService(registry ?? new WindowsRegistry(), commands, TweakService.DefaultJournal(paths), IsAdmin),
             IsAdmin, TweakService.HasBattery());
-        Updates = new UpdatesViewModel(new UpdateService(commands), IsAdmin);
+        Updates = new UpdatesViewModel(new UpdateService(commands), IsAdmin, releaseNotes);
         Apps = new AppsViewModel(new AppService(commands, AppService.DefaultJournal(paths), IsAdmin), IsAdmin);
         Monitor = new MonitorViewModel(probe ?? (() => new WindowsProbe()), new SpikeLog(SpikeLog.Default(paths)));
         Diagnostics = new DiagnosticsViewModel(commands, IsAdmin, env.SystemDrive,

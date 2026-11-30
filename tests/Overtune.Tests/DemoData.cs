@@ -128,6 +128,24 @@ internal static class DemoData
         new("App Installer", "Microsoft.AppInstaller", "1.23.1911.0", "1.24.25200.0", "winget"),
     ];
 
+    /// <summary>The Updates page with what changed in a few of the new versions (sample notes, as manifests write them).</summary>
+    public static void Updates(MainViewModel vm)
+    {
+        vm.Updates.Show(Updates());
+        var notes = new Dictionary<string, ReleaseNotes>
+        {
+            ["Mozilla.Firefox"] = new(
+                "## New\n- Tab groups keep related tabs together.\n- Faster page loads on slow connections.\n## Fixed\n- Fixed a crash when printing some pages.\n- Fixed video playback stutter on some laptops.",
+                "https://example.test/firefox/132.0.1"),
+            ["Notepad++.Notepad++"] = new("- Fixed a regression in Find in Files.\n- Updated the Scintilla editor component.", "https://example.test/notepad-plus-plus/8.7.1"),
+            ["VideoLAN.VLC"] = new("", "https://example.test/vlc/3.0.21"),
+        };
+        foreach (var row in vm.Updates.Rows)
+        {
+            row.Notes = notes.GetValueOrDefault(row.Update.Id);
+        }
+    }
+
     /// <summary>What the Diagnostics page shows on a PC with a few real-world troubles (sample events, localized by the rules).</summary>
     public static DiagnosticReport Diagnostics()
     {
