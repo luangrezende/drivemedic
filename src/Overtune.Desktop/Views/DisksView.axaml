@@ -5,10 +5,10 @@
              x:Class="Overtune.Desktop.Views.DisksView"
              x:DataType="vm:DisksViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+    <StackPanel Classes="page" Spacing="16">
 
       <!-- Loading -->
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+      <Border Classes="banner" IsVisible="{Binding IsLoading}" Padding="14,10">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Arc Classes="spinner" VerticalAlignment="Center" />
           <TextBlock Text="{Binding LoadingText}" VerticalAlignment="Center" TextWrapping="Wrap" />
@@ -21,11 +21,11 @@
       </Border>
 
       <!-- Partial data (no admin or no smartctl) -->
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding HasNote}" Padding="14,10">
+      <Border Classes="banner attention" IsVisible="{Binding HasNote}" Padding="14,10">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
           <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
           <TextBlock Grid.Column="1" Text="{Binding Note}" TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Grid.Column="2" Classes="btn ghost" IsVisible="{Binding !IsAdmin}"
+          <Button Grid.Column="2" Classes="btn" IsVisible="{Binding !IsAdmin}"
                   Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
         </Grid>
       </Border>

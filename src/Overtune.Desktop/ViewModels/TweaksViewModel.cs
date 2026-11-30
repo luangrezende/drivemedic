@@ -28,7 +28,7 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
     private bool isBusy;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    [NotifyPropertyChangedFor(nameof(HasStatus), nameof(HasNotice), nameof(StatusIsSuccess), nameof(StatusIsAttention), nameof(StatusIsProblem))]
     private string? status;
 
     /// <summary>Sets the notice's color and icon.</summary>
@@ -37,7 +37,7 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
     private NoticeKind statusKind;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasRestartNote))]
+    [NotifyPropertyChangedFor(nameof(HasRestartNote), nameof(HasNotice), nameof(StatusIsSuccess), nameof(StatusIsAttention), nameof(StatusIsProblem))]
     private string? restartNote;
 
     [ObservableProperty]
@@ -51,11 +51,19 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
 
     public bool HasStatus => Status is not null;
 
-    public bool StatusIsSuccess => StatusKind == NoticeKind.Success;
+    /// <summary>
+    /// The status and the restart note share one notice, so two banners never stack over the presets. The note alone
+    /// is a heads-up (yellow); with a status, the status sets the color.
+    /// </summary>
+    public bool HasNotice => HasStatus || HasRestartNote;
 
-    public bool StatusIsAttention => StatusKind == NoticeKind.Attention;
+    private NoticeKind NoticeColor => HasStatus ? StatusKind : NoticeKind.Attention;
 
-    public bool StatusIsProblem => StatusKind == NoticeKind.Problem;
+    public bool StatusIsSuccess => NoticeColor == NoticeKind.Success;
+
+    public bool StatusIsAttention => NoticeColor == NoticeKind.Attention;
+
+    public bool StatusIsProblem => NoticeColor == NoticeKind.Problem;
 
     private void Notify(string text, NoticeKind kind)
     {
@@ -179,11 +187,13 @@ public sealed partial class TweaksViewModel(TweakService service, bool isAdmin, 
         }
     }
 
+    /// <summary>Closing the notice clears both lines.</summary>
     [RelayCommand]
-    private void DismissStatus() => Status = null;
-
-    [RelayCommand]
-    private void DismissRestartNote() => RestartNote = null;
+    private void DismissStatus()
+    {
+        Status = null;
+        RestartNote = null;
+    }
 
     [RelayCommand]
     private static void RelaunchAsAdmin() => AdminRelaunch.Run();
@@ -228,8 +238,11 @@ public sealed partial class TweakRow : ObservableObject
             TweakEffect.Restart => L.T("After a restart"),
             _ => null,
         },
-        !Available ? L.T("Not on this PC") : Tweak.NeedsAdmin && !CanChange ? L.T("Needs administrator") : null,
+        DisabledReason,
     }.OfType<string>());
+
+    /// <summary>Why the switch cannot be flipped, if it cannot: in the notes, as a tip and for screen readers.</summary>
+    public string? DisabledReason => !Available ? L.T("Not on this PC") : Tweak.NeedsAdmin && !CanChange ? L.T("Needs administrator") : null;
 
     public bool HasNotes => Notes.Length > 0;
 

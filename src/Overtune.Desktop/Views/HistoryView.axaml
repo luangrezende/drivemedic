@@ -4,8 +4,8 @@
              xmlns:l="using:Overtune.Desktop.Localization"
              x:Class="Overtune.Desktop.Views.HistoryView"
              x:DataType="vm:MainViewModel">
-  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
-    <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}">
+  <Grid Classes="page" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+    <Border Classes="banner">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
         <TextBlock Text="{Binding QuarantineText}" TextWrapping="Wrap" VerticalAlignment="Center" />
         <Button Grid.Column="1" Classes="btn" Command="{Binding PurgeQuarantineCommand}" IsVisible="{Binding HasQuarantine}">

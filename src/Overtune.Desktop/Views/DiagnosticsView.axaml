@@ -5,16 +5,16 @@
              x:Class="Overtune.Desktop.Views.DiagnosticsView"
              x:DataType="vm:DiagnosticsViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+    <StackPanel Classes="page" Spacing="16">
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+      <Border Classes="banner" IsVisible="{Binding IsLoading}" Padding="14,10">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Arc Classes="spinner" VerticalAlignment="Center" />
           <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
         </StackPanel>
       </Border>
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding HasNote}" Padding="14,10">
+      <Border Classes="banner attention" IsVisible="{Binding HasNote}" Padding="14,10">
         <TextBlock Text="{Binding Note}" TextWrapping="Wrap" />
       </Border>
 
@@ -84,12 +84,12 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding !IsAdmin}" Padding="14,10">
+      <Border Classes="banner" IsVisible="{Binding !IsAdmin}" Padding="14,10">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
           <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
           <TextBlock Grid.Column="1" Text="{l:T 'Without administrator rights the disk health check is shorter.'}"
                      TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
+          <Button Grid.Column="2" Classes="btn" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
         </Grid>
       </Border>
     </StackPanel>

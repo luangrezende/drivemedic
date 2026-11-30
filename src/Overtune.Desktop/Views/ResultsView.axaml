@@ -5,7 +5,7 @@
              xmlns:core="using:Overtune.Core"
              x:Class="Overtune.Desktop.Views.ResultsView"
              x:DataType="vm:MainViewModel">
-  <Panel>
+  <Panel Classes="page">
     <!-- No scan yet -->
     <Border Classes="panel" IsVisible="{Binding !HasResult}" VerticalAlignment="Top" Padding="24,22">
       <StackPanel Spacing="12">
@@ -58,7 +58,7 @@
                 <TextBlock Classes="muted caption" Text="{Binding Description}" TextWrapping="Wrap" />
               </StackPanel>
               <StackPanel Grid.Row="1" Spacing="6">
-                <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding HasNote}" Padding="12,8">
+                <Border Classes="banner" IsVisible="{Binding HasNote}" Padding="12,8">
                   <TextBlock Classes="caption" Text="{Binding Note}" TextWrapping="Wrap" />
                 </Border>
                 <Border Classes="alert" IsVisible="{Binding HasError}" Padding="12,8">
@@ -86,7 +86,7 @@
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="core:Finding">
                       <Grid ColumnDefinitions="Auto,*,96,88,Auto" ColumnSpacing="12">
-                        <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Top" MinWidth="0" Padding="0"
+                        <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Top" Padding="0"
                                   AutomationProperties.Name="{Binding DisplayName}" />
                         <StackPanel Grid.Column="1" Spacing="2">
                           <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -97,7 +97,7 @@
                                    Classes.discard="{Binding Verdict, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static core:Verdict.Discard}}"
                                    Classes.keep="{Binding Verdict, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static core:Verdict.Keep}}" />
                         <TextBlock Grid.Column="3" Classes="number" Text="{Binding SizeText}" FontWeight="SemiBold" VerticalAlignment="Top" />
-                        <Button Grid.Column="4" Classes="btn ghost" MinWidth="32" Padding="0" VerticalAlignment="Top"
+                        <Button Grid.Column="4" Classes="btn ghost" Padding="0" VerticalAlignment="Top"
                                 Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).OpenLocationCommand}" CommandParameter="{Binding}"
                                 ToolTip.Tip="{l:T 'Open in Explorer'}" AutomationProperties.Name="{l:T 'Open in Explorer'}">
                           <Path Classes="icon muted" Data="{StaticResource OpenIcon}" />

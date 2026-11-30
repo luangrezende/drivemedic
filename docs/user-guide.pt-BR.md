@@ -3,7 +3,7 @@
 [English](user-guide.md)
 
 O Overtune descobre o que há de errado com um PC Windows, deixa ele mais rápido e cuida dos discos e SSDs. A barra
-lateral tem Resumo, Diagnóstico, Monitor, Discos, Ajustes, Atualizações, Remover apps e Configurações. Discos reúne tudo sobre os discos em
+lateral tem Resumo, Diagnóstico, Monitor, Discos, Otimizações, Atualizações, Remover apps e Configurações. Discos reúne tudo sobre os discos em
 abas no topo da página: Saúde, Limpeza, Resultados, Otimizar, Espaço e Histórico. Cada seção abaixo corresponde a uma
 página ou aba.
 
@@ -34,7 +34,7 @@ A página inicial. Um bloco por área, cada um com o estado dela em uma ou duas 
 | Discos | A pior saúde entre os discos e a lista de discos |
 | Monitor | Uso de processador, memória e disco agora, e os picos registrados |
 | Limpeza | Quanto a última análise pode liberar, e o espaço livre no C: |
-| Ajustes | Quantos ajustes estão ligados, e quantos o Overtune alterou |
+| Otimizações | Quantos ajustes estão ligados, e quantos o Overtune alterou |
 | Atualizações | Quantos programas têm versão nova no winget |
 | Remover apps | Quantos apps talvez você não use, e quantos foram removidos |
 
@@ -137,7 +137,7 @@ O que decide para onde as coisas vão:
 - Arquivos temporários e caches que os programas recriam são sempre apagados direto: mandar para a Lixeira não
   liberaria espaço.
 - Seus arquivos (instaladores, duplicados, arquivos grandes) seguem o modo escolhido em Configurações: Apagar, Lixeira
-  ou Quarentena. A quarentena move para `%LOCALAPPDATA%\Overtune\quarantine` e dá para trazer de volta pelo
+  (o padrão) ou Quarentena. A quarentena move para `%LOCALAPPDATA%\Overtune\quarantine` e dá para trazer de volta pelo
   Histórico.
 - Arquivos grandes nunca vêm marcados, nem pela IA.
 - Só cópias duplicadas óbvias vêm marcadas: nomes como "(1)" ou "- Cópia", ou um segundo download do mesmo arquivo.
@@ -160,7 +160,7 @@ ferramentas nunca os vê.
 Tudo aqui usa as ferramentas do próprio Windows (`defrag`, `fsutil`, `schtasks`, `Repair-Volume`, `compact`,
 `vssadmin`) e precisa de direitos de administrador.
 
-## Ajustes
+## Otimizações
 
 Cerca de 50 configurações do Windows para desempenho, jogos e privacidade, agrupadas pelo que fazem, com um botão cada.
 Cada ajuste diz o que faz e, quando importa, a contrapartida (a gravação de jogos para de funcionar, a bateria acaba
@@ -239,7 +239,7 @@ apaga de vez o que está na quarentena.
 - **Idioma**: inglês ou português do Brasil. Textos, números e datas mudam na hora.
 - **Sempre abrir como administrador**: o app reabre com elevação toda vez que inicia, então toda ação funciona. O
   Windows pede permissão a cada vez.
-- **Arquivos pessoais**: Apagar, Lixeira ou Quarentena (veja Limpeza).
+- **Arquivos pessoais**: Apagar, Lixeira (o padrão) ou Quarentena (veja Limpeza).
 - **IA local**: ligada ou desligada, o endereço do Ollama e o modelo (vazio escolhe um para você).
 - **Regras**: quando um instalador conta como antigo, qual o tamanho de um "arquivo grande" e, para quem programa,
   quando um projeto de código conta como parado.

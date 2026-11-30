@@ -167,4 +167,7 @@ public sealed class SpaceRowViewModel(SpaceEntry entry, long total)
     public double Percent => total > 0 ? 100.0 * entry.Bytes / total : 0;
 
     public string PercentText => total > 0 ? $"{Percent:N0}%" : "";
+
+    /// <summary>Holds half or more of the folder: the one bar drawn in red, so the eye goes to it first.</summary>
+    public bool IsLarge => Percent >= 50;
 }

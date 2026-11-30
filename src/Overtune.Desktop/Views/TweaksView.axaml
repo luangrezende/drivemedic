@@ -6,9 +6,9 @@
              x:DataType="vm:TweaksViewModel">
   <Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+      <StackPanel Classes="page" Spacing="16">
 
-        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+        <Border Classes="banner" IsVisible="{Binding IsLoading}" Padding="14,10">
           <StackPanel Orientation="Horizontal" Spacing="12">
             <Arc Classes="spinner" VerticalAlignment="Center" />
             <TextBlock Text="{l:T 'Reading the current settings...'}" VerticalAlignment="Center" />
@@ -54,17 +54,22 @@
               <Border Classes="panel" Padding="24,18" Margin="0,0,0,16">
                 <StackPanel Spacing="14">
                   <TextBlock Classes="section" Text="{Binding Title}" />
-                  <ItemsControl ItemsSource="{Binding Rows}">
+                  <ItemsControl Classes="rows" ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:TweakRow">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,14">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                           <StackPanel Spacing="3">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                               <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
-                              <TextBlock Classes="label attention" Text="{l:T 'Trade-off'}" IsVisible="{Binding Careful}" VerticalAlignment="Center" />
+                              <Border Classes="tag attention" IsVisible="{Binding Careful}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                  <Path Classes="status attention" VerticalAlignment="Center" />
+                                  <TextBlock Text="{l:T 'Trade-off'}" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Border>
                             </StackPanel>
                             <TextBlock Classes="muted caption" Text="{Binding Description}" TextWrapping="Wrap" />
-                            <TextBlock Classes="muted caption" Text="{Binding Notes}" IsVisible="{Binding HasNotes}" />
+                            <TextBlock Classes="caption meta" Text="{Binding Notes}" IsVisible="{Binding HasNotes}" />
                             <Border Classes="inline-error" IsVisible="{Binding HasError}">
                               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                                 <Path Classes="status error" VerticalAlignment="Top" />
@@ -74,7 +79,8 @@
                           </StackPanel>
                           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
                             <Arc Classes="spinner" Width="14" Height="14" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
-                            <ToggleSwitch IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEnabled}" AutomationProperties.Name="{Binding Title}" />
+                            <ToggleSwitch IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEnabled}" AutomationProperties.Name="{Binding Title}"
+                                          ToolTip.Tip="{Binding DisabledReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding DisabledReason}" />
                           </StackPanel>
                         </Grid>
                       </DataTemplate>
@@ -86,39 +92,30 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding !IsAdmin}" Padding="14,10">
+        <Border Classes="banner" IsVisible="{Binding !IsAdmin}" Padding="14,10">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
             <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
             <TextBlock Grid.Column="1" Text="{l:T 'Tweaks that change the whole PC, and the restore point, need administrator rights.'}"
                        TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
+            <Button Grid.Column="2" Classes="btn" Command="{Binding RelaunchAsAdminCommand}" Content="{l:T 'Reopen as administrator'}" />
           </Grid>
         </Border>
       </StackPanel>
     </ScrollViewer>
     <!-- Notices float over the top of the page instead of pushing it down. -->
-    <StackPanel Classes="toasts" Spacing="8" MaxWidth="1000" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="0,0,16,0">
-      <Border Classes="toast" IsVisible="{Binding HasStatus}" Classes.success="{Binding StatusIsSuccess}" Classes.attention="{Binding StatusIsAttention}" Classes.error="{Binding StatusIsProblem}">
+    <StackPanel Classes="toasts page" Spacing="8" VerticalAlignment="Top">
+      <Border Classes="toast" IsVisible="{Binding HasNotice}" Classes.success="{Binding StatusIsSuccess}" Classes.attention="{Binding StatusIsAttention}" Classes.error="{Binding StatusIsProblem}">
         <Border Classes="infobar" Padding="14,0,0,0">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <Panel VerticalAlignment="Center" Margin="0,0,12,0">
               <Arc Classes="spinner" IsVisible="{Binding IsBusy}" />
               <Path Classes="status" IsVisible="{Binding !IsBusy}" Classes.success="{Binding StatusIsSuccess}" Classes.attention="{Binding StatusIsAttention}" Classes.error="{Binding StatusIsProblem}" />
             </Panel>
-            <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,10,12,10" />
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" Margin="0,10,12,10">
+              <TextBlock Text="{Binding Status}" TextWrapping="Wrap" IsVisible="{Binding HasStatus}" />
+              <TextBlock Text="{Binding RestartNote}" TextWrapping="Wrap" IsVisible="{Binding HasRestartNote}" />
+            </StackPanel>
             <Button Grid.Column="2" Classes="btn ghost toast-close" Command="{Binding DismissStatusCommand}"
-                    AutomationProperties.Name="{l:T 'Close'}" ToolTip.Tip="{l:T 'Close'}">
-              <Path Classes="icon" Data="{StaticResource CloseIcon}" />
-            </Button>
-          </Grid>
-        </Border>
-      </Border>
-      <Border Classes="toast attention" IsVisible="{Binding HasRestartNote}">
-        <Border Classes="infobar" Padding="14,0,0,0">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-            <Path Classes="status attention" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{Binding RestartNote}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,10" />
-            <Button Grid.Column="2" Classes="btn ghost toast-close" Command="{Binding DismissRestartNoteCommand}"
                     AutomationProperties.Name="{l:T 'Close'}" ToolTip.Tip="{l:T 'Close'}">
               <Path Classes="icon" Data="{StaticResource CloseIcon}" />
             </Button>

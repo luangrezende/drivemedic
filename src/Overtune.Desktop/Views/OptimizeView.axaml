@@ -5,19 +5,19 @@
              x:Class="Overtune.Desktop.Views.OptimizeView"
              x:DataType="vm:OptimizeViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+    <StackPanel Classes="page" Spacing="16">
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusAttentionBrush}" IsVisible="{Binding NeedsAdmin}" Padding="14,10">
+      <Border Classes="banner attention" IsVisible="{Binding NeedsAdmin}" Padding="14,10">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
           <Path Classes="icon" Data="{StaticResource ShieldIcon}" VerticalAlignment="Center" />
           <TextBlock Grid.Column="1" Text="{l:T 'Optimizing and checking disks needs administrator rights.'}"
                      TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Grid.Column="2" Classes="btn ghost" Command="{Binding RelaunchAsAdminCommand}"
+          <Button Grid.Column="2" Classes="btn" Command="{Binding RelaunchAsAdminCommand}"
                   Content="{l:T 'Reopen as administrator'}" />
         </Grid>
       </Border>
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+      <Border Classes="banner" IsVisible="{Binding IsLoading}" Padding="14,10">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Arc Classes="spinner" VerticalAlignment="Center" />
           <TextBlock Text="{l:T 'Checking how the disks are...'}" VerticalAlignment="Center" />
@@ -35,12 +35,12 @@
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
             <Path Classes="status" VerticalAlignment="Center" Classes.success="{Binding TrimOk}" Classes.error="{Binding TrimOff}" />
             <TextBlock Grid.Column="1" Text="{Binding TrimText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="2" Classes="btn" Content="{l:T 'Turn on'}" Command="{Binding FixTrimCommand}" IsVisible="{Binding TrimOff}" IsEnabled="{Binding IsAdmin}" />
+            <Button Grid.Column="2" Classes="btn" Content="{l:T 'Turn on'}" Command="{Binding FixTrimCommand}" IsVisible="{Binding TrimOff}" IsEnabled="{Binding IsAdmin}" ToolTip.Tip="{Binding AdminReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding AdminReason}" />
           </Grid>
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
             <Path Classes="status" VerticalAlignment="Center" Classes.success="{Binding ScheduleOk}" Classes.attention="{Binding ScheduleOff}" />
             <TextBlock Grid.Column="1" Text="{Binding ScheduleText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="2" Classes="btn" Content="{l:T 'Turn on'}" Command="{Binding FixScheduleCommand}" IsVisible="{Binding ScheduleOff}" IsEnabled="{Binding IsAdmin}" />
+            <Button Grid.Column="2" Classes="btn" Content="{l:T 'Turn on'}" Command="{Binding FixScheduleCommand}" IsVisible="{Binding ScheduleOff}" IsEnabled="{Binding IsAdmin}" ToolTip.Tip="{Binding AdminReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding AdminReason}" />
           </Grid>
           <TextBlock Classes="muted caption" Text="{Binding ActionStatus}" IsVisible="{Binding ActionStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
         </StackPanel>
@@ -57,7 +57,7 @@
                          Classes.success="{Binding CompactOk}" Classes.attention="{Binding CompactOff}" />
             </Panel>
             <TextBlock Grid.Column="1" Text="{Binding CompactText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="2" Classes="btn" Content="{l:T 'Compact'}" Command="{Binding CompactCommand}" IsVisible="{Binding CompactOff}" />
+            <Button Grid.Column="2" Classes="btn" Content="{l:T 'Compact'}" Command="{Binding CompactCommand}" IsVisible="{Binding CompactOff}" ToolTip.Tip="{Binding AdminReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding AdminReason}" />
           </Grid>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding NoRestorePoints}">
             <Rectangle Classes="dot success" Width="9" Height="9" VerticalAlignment="Center" />
@@ -74,7 +74,7 @@
                     <TextBlock Classes="muted" Text="{Binding Detail}" TextWrapping="Wrap" />
                   </StackPanel>
                   <Button Grid.Column="2" Classes="btn" Content="{Binding LimitButton}" Command="{Binding LimitCommand}"
-                          IsVisible="{Binding CanLimitNow}" VerticalAlignment="Center" />
+                          IsVisible="{Binding CanLimitNow}" ToolTip.Tip="{Binding AdminReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding AdminReason}" VerticalAlignment="Center" />
                   <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="caption" Text="{Binding Status}"
                              IsVisible="{Binding HasStatus}" TextWrapping="Wrap" />
                 </Grid>
@@ -88,7 +88,7 @@
       <StackPanel Spacing="8" IsVisible="{Binding ShowContent}">
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Classes="section" Text="{l:T 'Disks'}" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="btn primary" Command="{Binding OptimizeAllCommand}" IsEnabled="{Binding IsAdmin}">
+          <Button Grid.Column="1" Classes="btn primary" Command="{Binding OptimizeAllCommand}" IsEnabled="{Binding IsAdmin}" ToolTip.Tip="{Binding AdminReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding AdminReason}">
             <StackPanel>
               <Path Classes="icon" Data="{StaticResource BoltIcon}" />
               <TextBlock Text="{l:T 'Optimize what needs it'}" />
@@ -120,19 +120,19 @@
                     <TextBlock Grid.Column="1" Classes="muted" Text="{Binding FsText}" TextWrapping="Wrap" />
                   </Grid>
                   <WrapPanel Orientation="Horizontal">
-                    <Button Classes="btn" Command="{Binding OptimizeCommand}" Margin="0,0,10,0">
+                    <Button Classes="btn" Command="{Binding OptimizeCommand}" Margin="0,0,10,0" ToolTip.Tip="{Binding AdminReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding AdminReason}">
                       <StackPanel>
                         <Path Classes="icon" Data="{StaticResource BoltIcon}" />
                         <TextBlock Text="{Binding ActionName}" />
                       </StackPanel>
                     </Button>
-                    <Button Classes="btn ghost" Command="{Binding CheckCommand}" Margin="0,0,10,0">
+                    <Button Classes="btn ghost" Command="{Binding CheckCommand}" Margin="0,0,10,0" ToolTip.Tip="{Binding AdminReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding AdminReason}">
                       <StackPanel>
                         <Path Classes="icon" Data="{StaticResource SearchIcon}" />
                         <TextBlock Text="{l:T 'Check for errors'}" />
                       </StackPanel>
                     </Button>
-                    <Button Classes="btn" Command="{Binding SpotFixCommand}" IsVisible="{Binding NeedsFix}">
+                    <Button Classes="btn" Command="{Binding SpotFixCommand}" IsVisible="{Binding NeedsFix}" ToolTip.Tip="{Binding AdminReason}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding AdminReason}">
                       <StackPanel>
                         <Path Classes="icon" Data="{StaticResource WrenchIcon}" />
                         <TextBlock Text="{l:T 'Fix'}" />

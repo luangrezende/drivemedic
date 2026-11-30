@@ -5,7 +5,7 @@
              x:Class="Overtune.Desktop.Views.OverviewView"
              x:DataType="vm:MainViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+    <StackPanel Classes="page" Spacing="16">
 
       <!-- Disk -->
       <Border Classes="panel">
@@ -19,7 +19,7 @@
       </Border>
 
       <!-- Local AI setting itself up -->
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding ShowAiSetup}" Padding="14,10">
+      <Border Classes="banner" IsVisible="{Binding ShowAiSetup}" Padding="14,10">
         <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
           <Arc Classes="spinner" IsVisible="{Binding AiSetupBusy}" VerticalAlignment="Center" />
           <Path Classes="icon muted" Data="{StaticResource SparkIcon}" IsVisible="{Binding !AiSetupBusy}" VerticalAlignment="Center" />

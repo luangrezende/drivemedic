@@ -47,3 +47,13 @@ public class AppPathsTests
         Assert.True(Directory.Exists(Path.Combine(local, "DriveMedic")));
     }
 }
+
+public sealed class SettingsDefaultsTests
+{
+    [Fact]
+    public void A_fresh_install_sends_personal_files_to_the_recycle_bin()
+    {
+        using var box = new Sandbox();
+        Assert.Equal(RemovalMode.RecycleBin, Settings.Load(box.App).Mode);
+    }
+}

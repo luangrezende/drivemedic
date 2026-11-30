@@ -227,7 +227,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ when IsHistory => L.T("What was cleaned. Quarantined and moved files can be restored."),
         _ when IsUpdates => L.T("Newer versions of your programs, from winget."),
         _ when IsApps => L.T("Preinstalled apps you may not need. Each one can be reinstalled from the Store."),
-        _ => L.T("How cleaning works on this PC."),
+        _ => L.T("Language, permissions, the local AI and cleanup rules."),
     };
 
     /// <summary>Buttons on the Diagnostics page that lead to another page.</summary>

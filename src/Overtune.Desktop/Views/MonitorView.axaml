@@ -18,16 +18,16 @@
   </UserControl.DataTemplates>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch" Margin="0,0,16,0">
+    <StackPanel Classes="page" Spacing="16">
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusNeutralBrush}" IsVisible="{Binding IsLoading}" Padding="14,10">
+      <Border Classes="banner" IsVisible="{Binding IsLoading}" Padding="14,10">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Arc Classes="spinner" VerticalAlignment="Center" />
           <TextBlock Text="{l:T 'Reading the PC activity...'}" VerticalAlignment="Center" />
         </StackPanel>
       </Border>
 
-      <Border Classes="infobar" BorderBrush="{DynamicResource StatusErrorBrush}" IsVisible="{Binding HasError}" Padding="14,10">
+      <Border Classes="alert" IsVisible="{Binding HasError}">
         <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
       </Border>
 

@@ -19,7 +19,8 @@
   </Window.Styles>
 
   <Panel>
-    <Grid ColumnDefinitions="232,*">
+    <!-- Disabled while the dialog is open, so Tab and the pointer cannot reach the page behind it. -->
+    <Grid ColumnDefinitions="232,*" IsEnabled="{Binding !IsConfirmOpen}">
       <!-- Sidebar -->
       <Border Background="{DynamicResource PanelAltBrush}" BorderBrush="{DynamicResource SectionDividerBrush}" BorderThickness="0,0,1,0">
         <Grid RowDefinitions="Auto,*,Auto">
@@ -44,7 +45,7 @@
                 <Path Classes="status" VerticalAlignment="Center" Classes.success="{Binding IsAdmin}" Classes.attention="{Binding !IsAdmin}" />
                 <TextBlock Classes="muted caption" Text="{Binding AdminText}" />
               </StackPanel>
-              <Button Classes="btn ghost" IsVisible="{Binding !IsAdmin}" Command="{Binding RelaunchAsAdminCommand}" HorizontalAlignment="Stretch"
+              <Button Classes="btn" IsVisible="{Binding !IsAdmin}" Command="{Binding RelaunchAsAdminCommand}" HorizontalAlignment="Stretch"
                       ToolTip.Tip="{l:T 'Some Windows cleanups only work as administrator'}" AutomationProperties.Name="{l:T 'Reopen as administrator'}">
                 <StackPanel>
                   <Path Classes="icon" Data="{StaticResource ShieldIcon}" />
@@ -83,7 +84,7 @@
           <Border Classes="alert" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
             <SelectableTextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap" />
           </Border>
-          <Border Classes="infobar" BorderBrush="{DynamicResource StatusSuccessBrush}" IsVisible="{Binding LastReport, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Border Classes="banner success live" IsVisible="{Binding LastReport, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel Spacing="6">
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <Path Classes="icon success" Data="{StaticResource CheckIcon}" />
@@ -113,9 +114,9 @@
 
     <!-- Confirmation before cleaning -->
     <Border Classes="scrim" IsVisible="{Binding IsConfirmOpen}">
-      <Border Classes="dialog">
+      <Border Classes="dialog" KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="{Binding ConfirmTitle}">
         <StackPanel Spacing="14">
-          <TextBlock Classes="title" Text="{Binding ConfirmTitle}" />
+          <TextBlock Classes="h1" Text="{Binding ConfirmTitle}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding ConfirmRegenerable}" TextWrapping="Wrap" IsVisible="{Binding ConfirmRegenerable, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <StackPanel Spacing="8" IsVisible="{Binding ConfirmHasPersonal}">
             <TextBlock Text="{Binding ConfirmPersonal}" TextWrapping="Wrap" />
@@ -130,7 +131,7 @@
             <TextBlock Text="{Binding ConfirmWarning}" TextWrapping="Wrap" />
           </Border>
           <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,6,0,0">
-            <Button Classes="btn big" Content="{l:T 'Cancel'}" Command="{Binding CancelConfirmCommand}" IsCancel="True" />
+            <Button x:Name="ConfirmCancel" Classes="btn big" Content="{l:T 'Cancel'}" Command="{Binding CancelConfirmCommand}" IsCancel="True" />
             <Button Classes="btn primary big" Command="{Binding ConfirmCleanCommand}" IsDefault="True" AutomationProperties.Name="{l:T 'Confirm cleanup'}">
               <StackPanel>
                 <Path Classes="icon" Data="{StaticResource BroomIcon}" />

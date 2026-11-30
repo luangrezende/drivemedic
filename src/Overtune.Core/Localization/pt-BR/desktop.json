@@ -100,7 +100,7 @@
   "HDD": "HD",
   "Health, free space and firmware of each disk.": "Saúde, espaço livre e firmware de cada disco.",
   "History": "Histórico",
-  "How cleaning works on this PC.": "Como a limpeza funciona neste PC.",
+  "Language, permissions, the local AI and cleanup rules.": "Idioma, permissões, IA local e regras de limpeza.",
   "HUGE FILE FROM (MB)": "ARQUIVO GIGANTE A PARTIR DE (MB)",
   "Huge file size": "Tamanho de arquivo gigante",
   "IDLE PROJECT AFTER (DAYS)": "PROJETO PARADO APÓS (DIAS)",
@@ -268,7 +268,7 @@
   "WARNINGS": "AVISOS",
   "TIPS": "DICAS",
   "Without administrator rights the disk health check is shorter.": "Sem administrador, a checagem de saúde dos discos é mais curta.",
-  "Tweaks": "Ajustes",
+  "Tweaks": "Otimizações",
   "Windows settings for games, speed and privacy. All can be undone; a restore point comes first.": "Configurações do Windows para jogos, velocidade e privacidade. Tudo pode ser desfeito; um ponto de restauração vem antes.",
   "Nothing changed yet. Every switch can be turned back off.": "Nada mudado ainda. Todo botão pode ser desligado de novo.",
   "{0} changed by Overtune. Each one can be undone; the previous values are saved.": "{0} mudados pelo Overtune. Cada um pode ser desfeito; os valores anteriores estão guardados.",
@@ -361,5 +361,6 @@
   "Without administrator rights, Windows may ask for permission for some programs.": "Sem direitos de administrador, o Windows pode pedir permissão para alguns programas.",
   "Always open as administrator": "Sempre abrir como administrador",
   "Every action works. Windows asks for permission each time Overtune opens.": "Todas as ações funcionam. O Windows pede permissão sempre que o Overtune abre.",
-  "Close": "Fechar"
+  "Close": "Fechar",
+  "Processor {0}, memory {1}, disk {2}": "Processador {0}, memória {1}, disco {2}"
 }

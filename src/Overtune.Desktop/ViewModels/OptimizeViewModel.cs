@@ -75,6 +75,9 @@ public sealed partial class OptimizeViewModel(ICommandRunner runner, bool isAdmi
 
     public bool NeedsAdmin => !isAdmin;
 
+    /// <summary>Why the buttons are off without administrator rights: shown as a tip and read by screen readers.</summary>
+    public string? AdminReason => isAdmin ? null : L.T("Needs administrator rights.");
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowContent))]
     private bool isLoading;
@@ -217,6 +220,9 @@ public sealed partial class RestorePointRow(RestorePointStorage info, SystemSpac
 
     public string Title => L.F("Restore points on {0}:", Info.Letter);
 
+    /// <summary>Why the buttons are off without administrator rights: shown as a tip and read by screen readers.</summary>
+    public string? AdminReason => isAdmin ? null : L.T("Needs administrator rights.");
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Detail), nameof(CanLimitNow))]
     [NotifyCanExecuteChangedFor(nameof(LimitCommand))]
@@ -284,6 +290,9 @@ public sealed partial class VolumeOptimizeRow : ObservableObject
     }
 
     public VolumeOptimization Info { get; }
+
+    /// <summary>Why the buttons are off without administrator rights: shown as a tip and read by screen readers.</summary>
+    public string? AdminReason => isAdmin ? null : L.T("Needs administrator rights.");
 
     public string Name => Info.Volume.Name;
 

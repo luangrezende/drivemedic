@@ -113,7 +113,11 @@ public sealed partial class MonitorViewModel(Func<ISystemProbe> probeFactory, Sp
             ? L.T("Windows does not report disk activity on this PC.")
             : Top(sample, Resource.Disk) is { } diskTop ? L.F("Most: {0}, {1}/s", diskTop.Name, Bytes.Format(diskTop.DiskBytesPerSecond)) : "";
         ShowProcesses();
+        OnPropertyChanged(nameof(Spoken));
     }
+
+    /// <summary>The three readings in one sentence, for screen readers (the dials draw them, the text sits inside).</summary>
+    public string Spoken => L.F("Processor {0}, memory {1}, disk {2}", Cpu.Text, Memory.Text, Disk.Text);
 
     public void ShowSpikes(IEnumerable<Spike> spikes)
     {

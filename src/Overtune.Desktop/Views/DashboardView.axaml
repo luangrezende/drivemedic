@@ -6,11 +6,10 @@
              x:Class="Overtune.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16" MaxWidth="1100"
-          HorizontalAlignment="Stretch" Margin="0,0,16,0">
+    <Grid Classes="page" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
 
       <!-- Diagnostics -->
-      <Button Classes="btn tile" Command="{Binding OpenDiagnosticsCommand}" AutomationProperties.Name="{l:T 'Diagnostics'}">
+      <Button Classes="btn tile" Command="{Binding OpenDiagnosticsCommand}" AutomationProperties.Name="{l:T 'Diagnostics'}" AutomationProperties.HelpText="{Binding Diagnostics.Spoken}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource GaugeIcon}" />
@@ -26,7 +25,7 @@
       </Button>
 
       <!-- Disks -->
-      <Button Grid.Column="1" Classes="btn tile" Command="{Binding OpenDisksCommand}" AutomationProperties.Name="{l:T 'Disks'}">
+      <Button Grid.Column="1" Classes="btn tile" Command="{Binding OpenDisksCommand}" AutomationProperties.Name="{l:T 'Disks'}" AutomationProperties.HelpText="{Binding DisksSpoken}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource DiskIcon}" />
@@ -48,7 +47,7 @@
       </Button>
 
       <!-- Monitor -->
-      <Button Grid.Column="2" Grid.ColumnSpan="2" Classes="btn tile" Command="{Binding OpenMonitorCommand}" AutomationProperties.Name="{l:T 'Monitor'}">
+      <Button Grid.Column="2" Grid.ColumnSpan="2" Classes="btn tile" Command="{Binding OpenMonitorCommand}" AutomationProperties.Name="{l:T 'Monitor'}" AutomationProperties.HelpText="{Binding Monitor.Spoken}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource GraphIcon}" />
@@ -57,21 +56,21 @@
           <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
             <StackPanel Spacing="6" HorizontalAlignment="Center">
               <Panel>
-                <views:Gauge Classes="meter" Value="{Binding Monitor.Cpu.Value}" />
+                <views:Gauge Classes="meter" Value="{Binding Monitor.Cpu.Value}" AutomationProperties.Name="{l:T 'Processor'}" />
                 <TextBlock Classes="gauge-value" Text="{Binding Monitor.Cpu.Text}" Classes.high="{Binding Monitor.Cpu.IsHigh}" />
               </Panel>
               <TextBlock Classes="muted caption" HorizontalAlignment="Center" Text="{l:T 'Processor'}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="6" HorizontalAlignment="Center">
               <Panel>
-                <views:Gauge Classes="meter" Value="{Binding Monitor.Memory.Value}" />
+                <views:Gauge Classes="meter" Value="{Binding Monitor.Memory.Value}" AutomationProperties.Name="{l:T 'Memory'}" />
                 <TextBlock Classes="gauge-value" Text="{Binding Monitor.Memory.Text}" Classes.high="{Binding Monitor.Memory.IsHigh}" />
               </Panel>
               <TextBlock Classes="muted caption" HorizontalAlignment="Center" Text="{l:T 'Memory'}" />
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="6" HorizontalAlignment="Center">
               <Panel>
-                <views:Gauge Classes="meter" Value="{Binding Monitor.Disk.Value}" />
+                <views:Gauge Classes="meter" Value="{Binding Monitor.Disk.Value}" AutomationProperties.Name="{l:T 'Disk'}" />
                 <TextBlock Classes="gauge-value" Text="{Binding Monitor.Disk.Text}" Classes.high="{Binding Monitor.Disk.IsHigh}" />
               </Panel>
               <TextBlock Classes="muted caption" HorizontalAlignment="Center" Text="{l:T 'Disk'}" />
@@ -82,7 +81,7 @@
       </Button>
 
       <!-- Cleanup -->
-      <Button Grid.Row="1" Classes="btn tile" Command="{Binding OpenCleanupCommand}" AutomationProperties.Name="{l:T 'Cleanup'}">
+      <Button Grid.Row="1" Classes="btn tile" Command="{Binding OpenCleanupCommand}" AutomationProperties.Name="{l:T 'Cleanup'}" AutomationProperties.HelpText="{Binding Cleanup.Spoken}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource BroomIcon}" />
@@ -98,7 +97,7 @@
       </Button>
 
       <!-- Tweaks -->
-      <Button Grid.Row="1" Grid.Column="1" Classes="btn tile" Command="{Binding OpenTweaksCommand}" AutomationProperties.Name="{l:T 'Tweaks'}">
+      <Button Grid.Row="1" Grid.Column="1" Classes="btn tile" Command="{Binding OpenTweaksCommand}" AutomationProperties.Name="{l:T 'Tweaks'}" AutomationProperties.HelpText="{Binding Tweaks.Spoken}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource WrenchIcon}" />
@@ -110,7 +109,7 @@
       </Button>
 
       <!-- Updates -->
-      <Button Grid.Row="1" Grid.Column="2" Classes="btn tile" Command="{Binding OpenUpdatesCommand}" AutomationProperties.Name="{l:T 'Updates'}">
+      <Button Grid.Row="1" Grid.Column="2" Classes="btn tile" Command="{Binding OpenUpdatesCommand}" AutomationProperties.Name="{l:T 'Updates'}" AutomationProperties.HelpText="{Binding UpdatesTile.Spoken}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource SyncIcon}" />
@@ -125,7 +124,7 @@
       </Button>
 
       <!-- Remove apps -->
-      <Button Grid.Row="1" Grid.Column="3" Classes="btn tile" Command="{Binding OpenAppsCommand}" AutomationProperties.Name="{l:T 'Remove apps'}">
+      <Button Grid.Row="1" Grid.Column="3" Classes="btn tile" Command="{Binding OpenAppsCommand}" AutomationProperties.Name="{l:T 'Remove apps'}" AutomationProperties.HelpText="{Binding AppsTile.Spoken}">
         <StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Classes="icon muted" Data="{StaticResource PackageIcon}" />

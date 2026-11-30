@@ -6,7 +6,7 @@
              x:Class="Overtune.Desktop.Views.SettingsView"
              x:DataType="vm:MainViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
+    <StackPanel Classes="page" Spacing="16">
       <Border Classes="panel">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
           <StackPanel Spacing="2" VerticalAlignment="Center">

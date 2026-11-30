@@ -4,7 +4,7 @@
              xmlns:l="using:Overtune.Desktop.Localization"
              x:Class="Overtune.Desktop.Views.SpaceView"
              x:DataType="vm:SpaceViewModel">
-  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
+  <Grid Classes="page" RowDefinitions="Auto,Auto,*" RowSpacing="12">
     <!-- Where I am -->
     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
       <Button Classes="btn" Command="{Binding UpCommand}" ToolTip.Tip="{l:T 'Parent folder'}" AutomationProperties.Name="{l:T 'Go back to the parent folder'}" MinWidth="44">
@@ -59,7 +59,7 @@
                   <Path Classes="icon muted" Data="{StaticResource FileIcon}" IsVisible="{Binding !IsFolder}" VerticalAlignment="Center" />
                   <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                    <ProgressBar Classes="thin" Minimum="0" Maximum="100" Value="{Binding Percent}" AutomationProperties.Name="{l:T 'Proportion'}" />
+                    <ProgressBar Classes="thin share" Classes.large="{Binding IsLarge}" Minimum="0" Maximum="100" Value="{Binding Percent}" AutomationProperties.Name="{l:T 'Proportion'}" />
                   </StackPanel>
                   <TextBlock Grid.Column="2" Classes="number" Text="{Binding SizeText}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="3" Classes="muted number" Text="{Binding PercentText}" HorizontalAlignment="Right" VerticalAlignment="Center" />

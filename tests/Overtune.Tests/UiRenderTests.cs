@@ -1,8 +1,11 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Logging;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Overtune.Core;
 using Overtune.Core.Ai;
 using Overtune.Core.Disks;
@@ -25,52 +28,52 @@ public static class TestAppBuilder
 /// The images land in bin\...\screenshots for a visual check.</summary>
 public sealed class UiRenderTests
 {
-    private static readonly (string Name, Action<MainViewModel> Open)[] Pages =
+    private static readonly (string Name, Action<MainViewModel, MainWindow> Open)[] Pages =
     [
-        ("0-disks", vm => vm.SelectedNav = vm.NavDisks),
-        ("1-empty", vm =>
+        ("0-disks", (vm, _) => vm.SelectedNav = vm.NavDisks),
+        ("1-empty", (vm, _) =>
         {
             vm.SelectedNav = vm.NavClean;
             vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.DownloadingModel, "Downloading the qwen2.5:3b model (only once)... 42%", 0.42));
         }),
-        ("2-result", vm => vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.Ready, L.F("Local AI ready ({0}).", "qwen2.5:3b")))),
-        ("3-items", vm => vm.SelectedNav = vm.NavResults),
-        ("4-confirm", vm => vm.CleanCommand.Execute(null)),
-        ("5-history", vm =>
+        ("2-result", (vm, _) => vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.Ready, L.F("Local AI ready ({0}).", "qwen2.5:3b")))),
+        ("3-items", (vm, _) => vm.SelectedNav = vm.NavResults),
+        ("4-confirm", (vm, _) => vm.CleanCommand.Execute(null)),
+        ("5-history", (vm, _) =>
         {
             vm.CancelConfirmCommand.Execute(null);
             vm.SelectedNav = vm.NavHistory;
         }),
-        ("6-settings", vm => vm.SelectedNav = vm.NavSettings),
-        ("7-optimize", vm => vm.SelectedNav = vm.NavOptimize),
-        ("8-space", vm => vm.SelectedNav = vm.NavSpace),
-        ("9-diagnostics", vm =>
+        ("6-settings", (vm, _) => vm.SelectedNav = vm.NavSettings),
+        ("7-optimize", (vm, _) => vm.SelectedNav = vm.NavOptimize),
+        ("8-space", (vm, _) => vm.SelectedNav = vm.NavSpace),
+        ("9-diagnostics", (vm, _) =>
         {
             vm.Diagnostics.Show(DemoData.Diagnostics());
             vm.SelectedNav = vm.NavDiagnostics;
         }),
-        ("10-tweaks", vm =>
+        ("10-tweaks", (vm, _) =>
         {
             vm.Tweaks.Show(DemoData.Tweaks());
             vm.SelectedNav = vm.NavTweaks;
         }),
-        ("11-monitor", vm =>
+        ("11-monitor", (vm, _) =>
         {
             DemoData.Monitor(vm);
             vm.SelectedNav = vm.NavMonitor;
         }),
-        ("12-apps", vm =>
+        ("12-apps", (vm, _) =>
         {
             DemoData.Apps(vm);
             vm.SelectedNav = vm.NavApps;
         }),
-        ("13-updates", vm =>
+        ("13-updates", (vm, _) =>
         {
             vm.Updates.Show(DemoData.Updates());
             vm.SelectedNav = vm.NavUpdates;
         }),
-        ("14-dashboard", vm => vm.SelectedNav = vm.NavDashboard),
-        ("15-notices", vm =>
+        ("14-dashboard", (vm, _) => vm.SelectedNav = vm.NavDashboard),
+        ("15-notices", (vm, _) =>
         {
             vm.Tweaks.Show(DemoData.Tweaks());
             vm.Tweaks.StatusKind = NoticeKind.Success;
@@ -78,7 +81,7 @@ public sealed class UiRenderTests
             vm.Tweaks.RestartNote = L.T("Some changes show after you sign out and back in.");
             vm.SelectedNav = vm.NavTweaks;
         }),
-        ("16-update-errors", vm =>
+        ("16-update-errors", (vm, _) =>
         {
             vm.Updates.Show(DemoData.Updates());
             vm.Updates.Rows[1].Error = L.T("The update took too long.");
@@ -86,11 +89,19 @@ public sealed class UiRenderTests
             vm.Updates.Status = L.F("{0} of {1} programs updated. The others say why below.", 2, 3);
             vm.SelectedNav = vm.NavUpdates;
         }),
-        ("17-no-updates", vm =>
+        ("17-no-updates", (vm, _) =>
         {
             vm.Updates.DismissStatusCommand.Execute(null);
             vm.Updates.Show([]);
             vm.SelectedNav = vm.NavUpdates;
+        }),
+        ("18-keyboard-focus", (vm, window) =>
+        {
+            vm.Tweaks.DismissStatusCommand.Execute(null);
+            vm.Tweaks.RestartNote = null;
+            vm.SelectedNav = vm.NavTweaks;
+            Dispatcher.UIThread.RunJobs();
+            window.GetVisualDescendants().OfType<ToggleSwitch>().First(t => t.IsEffectivelyVisible).Focus(NavigationMethod.Tab);
         }),
     ];
 
@@ -168,7 +179,7 @@ public sealed class UiRenderTests
                         var suffix = $"{language.Code}-{(theme == ThemeVariant.Dark ? "dark" : "light")}";
                         foreach (var (name, open) in Pages)
                         {
-                            open(vm);
+                            open(vm, window);
                             if (name == "2-result")
                             {
                                 vm.ShowScan(DemoData.Scan());

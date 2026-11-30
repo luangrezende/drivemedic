@@ -49,8 +49,11 @@ public sealed class Settings
         Converters = { new JsonStringEnumConverter() },
     };
 
-    /// <summary>Deleting outright is the default: it is what actually frees space.</summary>
-    public RemovalMode Mode { get; set; } = RemovalMode.Delete;
+    /// <summary>
+    /// Where personal files go. The Recycle Bin is the default, so a wrong choice can still be undone; caches are
+    /// deleted outright whatever this says.
+    /// </summary>
+    public RemovalMode Mode { get; set; } = RemovalMode.RecycleBin;
 
     /// <summary>Interface language code ("en", "pt-BR"). Null follows the Windows display language.</summary>
     public string? Language { get; set; }

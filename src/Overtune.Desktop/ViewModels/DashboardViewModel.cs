@@ -20,6 +20,9 @@ public sealed record Tile(string Title, string Detail, TileLevel Level)
 {
     public bool HasDetail => Detail.Length > 0;
 
+    /// <summary>What a screen reader says after the tile's name: the headline and the detail line.</summary>
+    public string Spoken => HasDetail ? $"{Title}. {Detail}" : Title;
+
     public bool HasLevel => Level != TileLevel.None;
 
     public bool IsGood => Level == TileLevel.Good;
@@ -112,6 +115,9 @@ public sealed partial class DashboardViewModel : ObservableObject
             return new(title, "", level);
         }
     }
+
+    /// <summary>What a screen reader says for the Disks tile: the verdict and each disk.</summary>
+    public string DisksSpoken => string.Join(". ", new[] { DiskHealth.Title }.Concat(Disk.Disks.Select(d => d.Title)));
 
     // ---------- monitor ----------
 

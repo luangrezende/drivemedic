@@ -178,3 +178,34 @@ public sealed partial class LocalizationTests
     [GeneratedRegex("[\u00E3\u00F5\u00E7\u00E1\u00E9\u00ED\u00F3\u00FA\u00E2\u00EA\u00F4\u00E0\u00C3\u00D5\u00C7\u00C1\u00C9\u00CD\u00D3\u00DA\u00C2\u00CA\u00D4\u00C0]")]
     private static partial Regex PortugueseLetters();
 }
+
+/// <summary>The screenshots in the docs come from the sample data, so in Portuguese it must read in Portuguese.</summary>
+public sealed class DemoDataLanguageTests
+{
+    private static List<string> Texts()
+    {
+        var scan = DemoData.Scan();
+        return [scan.Summary ?? "", .. scan.Groups.SelectMany(g => new[] { g.Title, g.Description, g.Note ?? "" }
+            .Concat(g.Findings.Select(f => f.Reason)).Concat(g.Findings.Select(f => f.Label ?? "")))];
+    }
+
+    [Fact]
+    public void The_sample_scan_reads_in_the_interface_language()
+    {
+        var english = Texts();
+        List<string> portuguese;
+        L.Use(L.Portuguese);
+        try
+        {
+            portuguese = Texts();
+        }
+        finally
+        {
+            L.Use(L.English);
+        }
+
+        var same = english.Zip(portuguese).Where(p => p.First.Length > 0 && p.First == p.Second && p.First.Contains(' ')).Select(p => p.First).ToList();
+        Assert.True(same.Count == 0, "Still in English:\n" + string.Join("\n", same));
+    }
+}
+

@@ -132,7 +132,8 @@ What decides where things go:
 
 - Temporary files and caches that programs rebuild are always deleted outright: sending them to the Recycle Bin would
   not free any space.
-- Your own files (installers, duplicates, big files) follow the mode in Settings: Delete, Recycle Bin or Quarantine.
+- Your own files (installers, duplicates, big files) follow the mode in Settings: Delete, Recycle Bin (the default) or
+  Quarantine.
   Quarantine moves them to `%LOCALAPPDATA%\Overtune\quarantine` and you can bring them back from History.
 - Big files are never checked automatically, not even by the AI.
 - Only obvious duplicate copies come checked: names like "(1)" or "- Copy", or a second download of the same file.
@@ -232,7 +233,7 @@ quarantine for good.
 - **Language**: English or Brazilian Portuguese. Text, numbers and dates change right away.
 - **Always open as administrator**: the app reopens elevated each time it starts, so every action works. Windows asks
   for permission each time.
-- **Personal files**: Delete, Recycle Bin or Quarantine (see Cleanup).
+- **Personal files**: Delete, Recycle Bin (the default) or Quarantine (see Cleanup).
 - **Local AI**: on or off, the Ollama address and the model (empty picks one for you).
 - **Rules**: when an installer counts as old, how big a "big file" is and, for developers, when a code project counts
   as idle.

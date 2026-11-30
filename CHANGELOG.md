@@ -19,6 +19,21 @@
   pushing the page down. Notices are green, yellow or red by outcome, with an icon.
 - State icons (check, warning, cross) instead of colored squares, errors under an item on a tinted line, and empty pages
   show an icon with what to expect.
+- Personal files now go to the Recycle Bin by default (it was Delete). Caches are still deleted outright, and a mode
+  already chosen in Settings is kept.
+- Accessibility: the cleanup dialog takes the keyboard (focus starts on Cancel, Tab stays inside, focus returns to the
+  Clean button), the page behind it cannot be reached, and it is announced by its title. Notices are announced when
+  they appear (errors interrupt). Dashboard tiles and dials read their numbers to screen readers, state icons are
+  hidden from them, and every button, switch, field and tab is at least 44 pixels each way.
+- Banners share one look (tinted fill and a colored edge), "Reopen as administrator" has a border, switched-off
+  buttons are gray instead of a faded red, and every switched-off control says why (tooltip and screen reader).
+- Tweaks: the status and the restart note share one notice; rows have dividing lines, "Trade-off" is a tag with an
+  icon, and notes such as "Needs administrator" stand out from the description. In Portuguese the page is now
+  "Otimizações".
+- Space: share bars are gray, red only for a folder holding half or more.
+- Every page and tab has the same width; the selected sidebar item stands out more in dark mode; the cleanup dialog
+  has a darker backdrop and a larger title; the Settings subtitle covers the whole page.
+- The sample data used for screenshots reads in the interface language.
 
 ### Fixed
 

@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Media;
 
@@ -73,6 +75,9 @@ public sealed class Gauge : Control
     /// <summary>How far round the dial a percentage goes, in degrees; out-of-range values stop at the ends.</summary>
     public static double SweepFor(double percent) => Math.Clamp(percent, 0, 100) / 100 * TotalSweep;
 
+    /// <summary>Screen readers see a read-only progress bar from 0 to 100 with the reading as its value.</summary>
+    protected override AutomationPeer OnCreateAutomationPeer() => new GaugeAutomationPeer(this);
+
     /// <summary>The value's color: <see cref="HighBrush"/> once it reaches the redline.</summary>
     public IBrush? BrushFor(double percent) => percent >= RedlineAt ? HighBrush ?? ValueBrush : ValueBrush;
 
@@ -114,4 +119,31 @@ public sealed class Gauge : Control
         var t = degrees * Math.PI / 180;
         return new Point(center.X + (radius * Math.Cos(t)), center.Y + (radius * Math.Sin(t)));
     }
+}
+
+/// <summary>Exposes a <see cref="Gauge"/> to UI Automation as a read-only range: the name comes from
+/// <c>AutomationProperties.Name</c> and the value is the reading in percent.</summary>
+public sealed class GaugeAutomationPeer(Gauge owner) : ControlAutomationPeer(owner), IRangeValueProvider
+{
+    private Gauge Gauge => (Gauge)Owner;
+
+    public bool IsReadOnly => true;
+
+    public double Minimum => 0;
+
+    public double Maximum => 100;
+
+    public double Value => Math.Clamp(Gauge.Value ?? 0, 0, 100);
+
+    public double LargeChange => 10;
+
+    public double SmallChange => 1;
+
+    public void SetValue(double value) => throw new InvalidOperationException("A gauge is read only.");
+
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ProgressBar;
+
+    protected override bool IsContentElementCore() => true;
+
+    protected override bool IsControlElementCore() => true;
 }
