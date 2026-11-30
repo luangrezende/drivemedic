@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-11-30
+
 ### Added
 
 - Updates page and `otune updates`: programs with a newer version in winget, updated one by one or all at once.
