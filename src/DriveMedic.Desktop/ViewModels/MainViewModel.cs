@@ -8,6 +8,7 @@ using DriveMedic.Core.Ai;
 using DriveMedic.Core.Diagnostics;
 using DriveMedic.Core.Localization;
 using DriveMedic.Core.Scanning;
+using DriveMedic.Core.Tweaks;
 
 namespace DriveMedic.Desktop.ViewModels;
 
@@ -19,7 +20,8 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly bool? adminOverride;
     private CancellationTokenSource? scanCts;
 
-    public MainViewModel(AppPaths paths, KnownFolders env, ICommandRunner? runner = null, bool? isAdmin = null, bool prepareAi = true)
+    public MainViewModel(AppPaths paths, KnownFolders env, ICommandRunner? runner = null, bool? isAdmin = null, bool prepareAi = true,
+        IRegistryStore? registry = null)
     {
         this.paths = paths;
         this.env = env;
@@ -33,13 +35,16 @@ public sealed partial class MainViewModel : ObservableObject
         NavResults = new NavItem(L.T("Results"), Icons.Get("ListIcon"));
         NavOptimize = new NavItem(L.T("Optimize"), Icons.Get("BoltIcon"));
         NavSpace = new NavItem(L.T("Space"), Icons.Get("LayersIcon"));
+        NavTweaks = new NavItem(L.T("Tweaks"), Icons.Get("WrenchIcon"));
         NavHistory = new NavItem(L.T("History"), Icons.Get("ClockIcon"));
         NavSettings = new NavItem(L.T("Settings"), Icons.Get("GearIcon"));
-        Nav = [NavDiagnostics, NavDisks, NavClean, NavResults, NavOptimize, NavSpace, NavHistory, NavSettings];
+        Nav = [NavDiagnostics, NavDisks, NavClean, NavResults, NavOptimize, NavTweaks, NavSpace, NavHistory, NavSettings];
         var commands = runner ?? new CommandRunner();
         Disks = new DisksViewModel(commands, IsAdmin, paths);
         Optimize = new OptimizeViewModel(commands, IsAdmin);
         Space = new SpaceViewModel(commands, env.SystemDrive);
+        Tweaks = new TweaksViewModel(new TweakService(registry ?? new WindowsRegistry(), commands, TweakService.DefaultJournal(paths), IsAdmin),
+            IsAdmin, TweakService.HasBattery());
         Diagnostics = new DiagnosticsViewModel(commands, IsAdmin, env.SystemDrive,
             (issues, ct) => Advisor.SummarizeIssuesAsync(issues, Settings, commands, env, ct), Go);
         selectedNav = NavDiagnostics;
@@ -66,6 +71,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public SpaceViewModel Space { get; }
 
+    public TweaksViewModel Tweaks { get; }
+
     public Settings Settings { get; }
 
     public bool IsAdmin { get; }
@@ -90,12 +97,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     public NavItem NavSpace { get; }
 
+    public NavItem NavTweaks { get; }
+
     public NavItem NavHistory { get; }
 
     public NavItem NavSettings { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace),
+    [NotifyPropertyChangedFor(nameof(IsDiagnostics), nameof(IsDisks), nameof(IsOverview), nameof(IsResults), nameof(IsOptimize), nameof(IsSpace), nameof(IsTweaks),
         nameof(IsHistory), nameof(IsSettings), nameof(PageTitle), nameof(PageSubtitle))]
     private NavItem selectedNav;
 
@@ -111,6 +120,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsSpace => SelectedNav == NavSpace;
 
+    public bool IsTweaks => SelectedNav == NavTweaks;
+
     public bool IsHistory => SelectedNav == NavHistory;
 
     public bool IsSettings => SelectedNav == NavSettings;
@@ -124,6 +135,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ when IsOverview => L.T("Find out how much space you can free and clean with one click. Nothing is deleted without your confirmation."),
         _ when IsResults => L.T("Everything the scan found, by category. Check what you want to clean."),
         _ when IsOptimize => L.T("TRIM on SSDs, defragmentation on HDDs and error checking, using the tools built into Windows."),
+        _ when IsTweaks => L.T("Windows settings for games, speed and privacy. Each one can be undone, and a restore point comes first."),
         _ when IsSpace => L.T("What takes up the most space, folder by folder. Click a folder to open it."),
         _ when IsHistory => L.T("What has already been cleaned. Quarantined items and moved files can come back."),
         _ => L.T("How cleaning works on this PC."),
@@ -155,6 +167,10 @@ public sealed partial class MainViewModel : ObservableObject
         else if (value == NavSpace)
         {
             Space.EnsureLoaded();
+        }
+        else if (value == NavTweaks)
+        {
+            Tweaks.EnsureLoaded();
         }
     }
 

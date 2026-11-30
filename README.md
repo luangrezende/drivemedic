@@ -4,7 +4,7 @@ A Windows tool that finds what is wrong with a PC and looks after its disks: a d
 anomalies Windows recorded, disk health (S.M.A.R.T.), speed, firmware, optimization, a space map and cleanup reviewed
 by a local AI. Nothing is deleted until you confirm it. Formerly PC Cleaner.
 
-![DriveMedic: diagnostics, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map and optimization](docs/images/demo.gif)
+![DriveMedic: diagnostics, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization and Windows tweaks](docs/images/demo.gif)
 
 ## Download
 
@@ -26,6 +26,7 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 | Cleanup | Scans for what can go and shows how much you can free. One click cleans what is checked, after a confirmation. |
 | Results | Everything the scan found, by category, item by item. Each item says why it is there and whether it can go. |
 | Optimize | TRIM on SSDs and defragmentation on HDDs through the Windows optimizer, turns on TRIM and automatic optimization if they are off, checks and fixes file system errors, compresses Windows (Compact OS) and caps the space used by restore points. |
+| Tweaks | Windows settings for games, speed and privacy, one switch each: Game Mode, no background game recording, the High performance power plan, no mouse acceleration, startup apps without the delay, faster menus, no advertising ID, Start search without Bing, no tips, ads or apps installed on their own, and more. Presets (Recommended, Gaming, Privacy) turn on a group at once. Only documented settings that can be undone: the app saves the previous values and creates a restore point first. |
 | Space | What takes the most space, folder by folder. Click to go in, go back, switch disks, open in Explorer. |
 | History | What was cleaned. Quarantined and moved files can be restored. |
 
@@ -34,6 +35,8 @@ Get `DriveMedic-<version>-win-x64.zip` from the [latest release](../../releases/
 | Cleanup | Optimize | Space |
 |---|---|---|
 | ![Cleanup](docs/images/cleanup.png) | ![Optimize](docs/images/optimize.png) | ![Space](docs/images/space.png) |
+
+![Tweaks](docs/images/tweaks.png)
 
 ### What the cleanup finds
 
@@ -80,6 +83,7 @@ dmedic health                  health of each disk
 dmedic speed --letter C        speed test
 dmedic optimize --dry-run      show what would be optimized
 dmedic space D:\               what takes the most space in a folder
+dmedic tweaks --preset gaming  turn on the gaming tweaks (without options, lists them)
 dmedic help                    everything else
 ```
 

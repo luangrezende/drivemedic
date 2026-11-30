@@ -114,6 +114,25 @@ disks appear under "Recycle Bin and Windows" only if they are installed. Someone
 Everything here uses the tools built into Windows (`defrag`, `fsutil`, `schtasks`, `Repair-Volume`, `compact`,
 `vssadmin`) and needs administrator rights.
 
+## Tweaks
+
+Windows settings for games, speed and privacy, grouped by what they are for, with one switch each. Each tweak says
+what it does and, when it matters, the catch (game recording stops working, the battery drains faster) and when it
+shows (right away, after signing out, after a restart).
+
+- **Presets**: Recommended, Gaming and Privacy turn on a group of tweaks at once. Tweaks marked "Trade-off" are never
+  part of a preset; turn them on yourself if you want them. On a laptop the Gaming preset leaves the power plan alone.
+- **Undo**: turning a switch off puts back the value that was there before DriveMedic changed it. "Undo everything"
+  does that for every tweak the app changed. A tweak you turned on yourself in Windows goes back to the Windows
+  default.
+- **Restore point**: as administrator, the app creates a Windows restore point before the first change of the
+  session. Windows makes at most one a day, so a second one the same day is skipped (the app says so).
+- **Administrator**: tweaks that change the whole PC (GPU scheduling, fast startup, background apps, diagnostic data,
+  activity history) need administrator rights; without them their switches are locked.
+
+Only documented Windows settings are offered. There is nothing here that trades security, stability or updates for a
+benchmark number: no timer, boot, memory, network or driver hacks, and no services turned off.
+
 ## Space
 
 The folders that take the most space, largest first, with the files sitting directly in the folder as their own row.
@@ -154,5 +173,6 @@ Everything lives in `%LOCALAPPDATA%\DriveMedic`:
 | `plan.json` | The last plan saved by `dmedic scan`. |
 | `quarantine\` | Files sent to quarantine. |
 | `disk-health.json` | The last state seen by the automatic alert. |
+| `tweaks.json` | The values each tweak replaced, so it can be undone. |
 
 Deleting the folder resets the app. Turn off the alert first if it is on.

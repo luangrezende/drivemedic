@@ -2,7 +2,7 @@
 
 Windows PC tool: diagnostics (errors, crashes and anomalies Windows recorded), disk and SSD health (S.M.A.R.T.), speed
 test, firmware, optimization, space map and cleanup with a local AI (Ollama). Avalonia app and CLI over the same Core.
-Scope: diagnosing the PC (read only) plus disks and SSDs.
+Scope: diagnosing the PC (read only), disks and SSDs, and reversible Windows tweaks.
 
 ## Commands
 - Open the app: `run.cmd` (builds into `build-temp\run`; closes the running copy only if the build succeeds; copies to
@@ -13,7 +13,7 @@ Scope: diagnosing the PC (read only) plus disks and SSDs.
 - Lint: warnings are errors; `dotnet format DriveMedic.slnx --verify-no-changes` (CI runs it)
 - CLI: `dotnet run --project src/DriveMedic.Cli -- scan [--no-ai] [--details]`, `-- apply --dry-run`,
   `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`,
-  `-- diagnose [--days 30] [--no-ai]`, `--lang pt-BR`
+  `-- diagnose [--days 30] [--no-ai]`, `-- tweaks [--on ids|--off ids|--preset X|--undo-all]`, `--lang pt-BR`
 - Release: bump `<Version>` in `Directory.Build.props`, add the `CHANGELOG.md` section, push tag `v<version>`
   (`.github/workflows/release.yml` builds the zip and the GitHub release)
 
@@ -26,8 +26,8 @@ Scope: diagnosing the PC (read only) plus disks and SSDs.
   Never references UI.
 - `src/DriveMedic.Desktop`: Avalonia 12, CommunityToolkit.Mvvm, compiled bindings. `Views/Styles.axaml` and
   `AppStyles.axaml` come from ai-engine-tools (shared look); app-specific styles only in `CleanerStyles.axaml`.
-- Pages: Diagnostics (start page), Disks, Cleanup, Results, Optimize, Space, History, Settings.
-  Diagnostics/Disks/Optimize/Space have their own view models and load on first visit.
+- Pages: Diagnostics (start page), Disks, Cleanup, Results, Optimize, Tweaks, Space, History, Settings.
+  Diagnostics/Disks/Optimize/Tweaks/Space have their own view models and load on first visit.
 - `legacy-python/`: the old Python version, local reference only (not in git).
 - Named PC Cleaner until 2.0.0 (repo `pc-cleaner`). Data lives in `%LOCALAPPDATA%\DriveMedic`; `AppPaths.ForUser` moves
   the old `%LOCALAPPDATA%\PCCleaner` there on first start.
@@ -54,6 +54,11 @@ Scope: diagnosing the PC (read only) plus disks and SSDs.
 - Diagnostics is read only: `Get-WinEvent -FilterXPath` with provider + event id pairs (a FilterHashtable query fails
   on an unknown provider), reading only event data, never the localized message; devices from `Win32_PnPEntity`
   (codes 22 and 45 are not faults); battery from `root\wmi`. Rules and thresholds live in `IssueRules`.
+- Tweaks (`Tweaks/TweakCatalog`): only documented, reversible Windows settings (registry values and the power plan);
+  never timer/BCD/memory/network/driver hacks, mitigations off or services disabled. Before a change, the previous
+  values go to `%LOCALAPPDATA%\DriveMedic\tweaks.json` (first backup kept); undo restores them, or the Windows default
+  when the app did not apply it; a missing value counts as the default. A failed write rolls back. As administrator a
+  restore point comes first. Presets never include `Careful` tweaks, nor `AvoidOnBattery` ones on a laptop.
 - Read Windows tool output language-independently (numbers, JSON, Win32 APIs, our own markers via `PowerShell.Lines`).
 
 ## AI Engine Tools

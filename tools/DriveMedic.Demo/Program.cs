@@ -49,7 +49,7 @@ internal sealed class Tour(string dir)
     {
         L.Use(L.English);
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
-        var vm = new MainViewModel(box.App, box.Env, new FakeRunner(), isAdmin: false, prepareAi: false);
+        var vm = new MainViewModel(box.App, box.Env, new FakeRunner(), isAdmin: false, prepareAi: false, registry: new FakeRegistry());
         window = new MainWindow { DataContext = vm, Width = 1180, Height = 780 };
         window.Show();
         DemoData.Fill(vm, withSpeed: false);
@@ -123,6 +123,13 @@ internal sealed class Tour(string dir)
         Hold(2.2);
         vm.SelectedNav = vm.NavOptimize;
         Hold(2.4);
+
+        // Tweaks: one switch per Windows setting, presets, and everything can be undone.
+        vm.Tweaks.Show(DemoData.Tweaks());
+        vm.SelectedNav = vm.NavTweaks;
+        Hold(2.4);
+        Scroll(to: 480, seconds: 1.2);
+        Hold(1.6);
 
         window.Close();
         return index;

@@ -103,5 +103,14 @@
   "WARNING": "AVISO",
   "TIP": "DICA",
   "  dmedic diagnose [--days 30] [--no-ai]": "  dmedic diagnose [--days 30] [--no-ai]",
-  "      errors, crashes and anomalies Windows recorded, with what to do about each one": "      erros, travamentos e anomalias que o Windows registrou, com o que fazer em cada um"
+  "      errors, crashes and anomalies Windows recorded, with what to do about each one": "      erros, travamentos e anomalias que o Windows registrou, com o que fazer em cada um",
+  "  dmedic tweaks [--on ids | --off ids | --preset recommended|gaming|privacy | --undo-all]": "  dmedic tweaks [--on ids | --off ids | --preset recommended|gaming|privacy | --undo-all]",
+  "      Windows settings for games, speed and privacy; without options, lists them": "      configurações do Windows para jogos, velocidade e privacidade; sem opções, lista todas",
+  "Unknown preset: {0}. Use: {1}": "Pronto desconhecido: {0}. Use: {1}",
+  "No tweak matches. Run \"dmedic tweaks\" to see the ids.": "Nenhum ajuste corresponde. Rode \"dmedic tweaks\" para ver os ids.",
+  "Some changes show after you sign out or restart.": "Algumas mudanças aparecem depois de sair da conta ou reiniciar.",
+  "trade-off": "contrapartida",
+  "needs administrator": "precisa de administrador",
+  "changed by DriveMedic": "mudado pelo DriveMedic",
+  "Presets: {0}": "Prontos: {0}"
 }

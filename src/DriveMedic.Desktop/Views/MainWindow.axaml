@@ -79,6 +79,7 @@
           <views:OverviewView IsVisible="{Binding IsOverview}" />
           <Panel IsVisible="{Binding IsOptimize}"><views:OptimizeView DataContext="{Binding Optimize}" /></Panel>
           <Panel IsVisible="{Binding IsSpace}"><views:SpaceView DataContext="{Binding Space}" /></Panel>
+          <Panel IsVisible="{Binding IsTweaks}"><views:TweaksView DataContext="{Binding Tweaks}" /></Panel>
           <views:ResultsView IsVisible="{Binding IsResults}" />
           <views:HistoryView IsVisible="{Binding IsHistory}" />
           <views:SettingsView IsVisible="{Binding IsSettings}" />

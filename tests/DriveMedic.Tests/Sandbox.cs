@@ -1,5 +1,6 @@
 using DriveMedic.Core;
 using DriveMedic.Core.Scanning;
+using DriveMedic.Core.Tweaks;
 
 namespace DriveMedic.Tests;
 
@@ -95,4 +96,27 @@ internal sealed class FakeRunner : ICommandRunner
         Started.Add(exe);
         OnStart?.Invoke(exe);
     }
+}
+
+/// <summary>An in-memory registry; <see cref="FailOnSet"/> makes the n-th write fail like a denied key.</summary>
+internal sealed class FakeRegistry : IRegistryStore
+{
+    public Dictionary<(RegHive, string, string), RegValue> Values { get; } = [];
+
+    public int? FailOnSet { get; set; }
+
+    private int sets;
+
+    public RegValue? Get(RegHive hive, string key, string name) => Values.GetValueOrDefault((hive, key, name));
+
+    public void Set(RegHive hive, string key, string name, RegValue value)
+    {
+        if (++sets == FailOnSet)
+        {
+            throw new UnauthorizedAccessException("Access is denied.");
+        }
+        Values[(hive, key, name)] = value;
+    }
+
+    public void Delete(RegHive hive, string key, string name) => Values.Remove((hive, key, name));
 }

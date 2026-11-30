@@ -2,6 +2,7 @@ using DriveMedic.Core;
 using DriveMedic.Core.Diagnostics;
 using DriveMedic.Core.Disks;
 using DriveMedic.Core.Localization;
+using DriveMedic.Core.Tweaks;
 using DriveMedic.Desktop.ViewModels;
 
 namespace DriveMedic.Tests;
@@ -43,6 +44,15 @@ internal static class DemoData
             new SpaceEntry(Path.Combine(Profile, longName), longName, 7L << 30, 9_000, true, true),
             new SpaceEntry(Profile, L.T("Loose files in this folder"), 200L << 20, 31, false, false),
         ]);
+    }
+
+    /// <summary>The Tweaks page on a PC without administrator rights: a few tweaks already on, some changed by the app,
+    /// and the machine-wide ones locked.</summary>
+    public static IReadOnlyList<TweakStatus> Tweaks()
+    {
+        string[] on = ["game-mode", "show-file-extensions", "advertising-id-off", "startup-delay-off", "menu-delay"];
+        string[] byApp = ["advertising-id-off", "startup-delay-off", "menu-delay"];
+        return [.. TweakCatalog.All().Select(t => new TweakStatus(t, on.Contains(t.Id), !t.NeedsAdmin, byApp.Contains(t.Id)))];
     }
 
     /// <summary>What the Diagnostics page shows on a PC with a few real-world troubles (sample events, localized by the rules).</summary>

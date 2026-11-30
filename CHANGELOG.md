@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Tweaks page and `dmedic tweaks`: Windows settings for games, speed and privacy, one switch each, with Recommended,
+  Gaming and Privacy presets. Only documented settings that can be undone; the previous values are saved and a
+  restore point is created first.
+
 ## [2.2.0] - 2026-11-30
 
 ### Added

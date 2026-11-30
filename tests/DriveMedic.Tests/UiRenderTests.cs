@@ -49,6 +49,11 @@ public sealed class UiRenderTests
             vm.Diagnostics.Show(DemoData.Diagnostics());
             vm.SelectedNav = vm.NavDiagnostics;
         }),
+        ("10-tweaks", vm =>
+        {
+            vm.Tweaks.Show(DemoData.Tweaks());
+            vm.SelectedNav = vm.NavTweaks;
+        }),
     ];
 
     [Fact]
@@ -73,7 +78,7 @@ public sealed class UiRenderTests
                 {
                     // Text in XAML is resolved when a view loads, so each language gets its own window (as in the app).
                     L.Use(language.Code);
-                    var vm = new MainViewModel(box.App, box.Env, new FakeRunner(), isAdmin: false, prepareAi: false);
+                    var vm = new MainViewModel(box.App, box.Env, new FakeRunner(), isAdmin: false, prepareAi: false, registry: new FakeRegistry());
                     var window = new MainWindow { DataContext = vm, Width = 1180, Height = 780 };
                     window.Show();
                     DemoData.Fill(vm);

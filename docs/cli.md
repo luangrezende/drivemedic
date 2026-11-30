@@ -111,6 +111,22 @@ Everything except `--dry-run` needs administrator rights.
 
 What takes the most space inside a folder (default `C:\`), largest first, including the files that sit directly in it.
 
+## Tweaks
+
+### `dmedic tweaks`
+
+Without options, lists every tweak with its id, whether it is on, and notes (trade-off, needs administrator, changed
+by DriveMedic). With an option, changes them; as administrator a restore point is created before turning anything on.
+
+| Option | Meaning |
+|---|---|
+| `--preset recommended\|gaming\|privacy` | Turn on the tweaks of a preset (never the ones with a trade-off). |
+| `--on id1,id2` | Turn on these tweaks. |
+| `--off id1,id2` | Undo these tweaks (the previous value, or the Windows default). |
+| `--undo-all` | Undo every tweak DriveMedic changed. |
+
+Tweaks that change the whole PC need administrator rights.
+
 ## Exit codes
 
 | Code | Meaning |
