@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-11-30
+
 ### Added
 
 - Updates: each row has its own Update button with a confirmation on the row, a short summary of what changed in the
