@@ -155,8 +155,8 @@ function Get-ProfileVariables([string]$OllamaDir) {
     return [ordered]@{
         USERPROFILE     = $stickHome
         HOME            = $stickHome
-        LOCALAPPDATA    = Join-Path $stickHome 'local'
-        APPDATA         = Join-Path $stickHome 'roaming'
+        LOCALAPPDATA    = Join-Path $stickHome 'AppData\Local'
+        APPDATA         = Join-Path $stickHome 'AppData\Roaming'
         TEMP            = $temp
         TMP             = $temp
         CUDA_CACHE_PATH = Join-Path $stickHome 'cuda-cache'
@@ -261,12 +261,17 @@ if ($format -eq 'FAT32') {
     Write-Warning 'The target drive is FAT32: files above 4 GB do not fit, and AI model files often are bigger. Format the stick exFAT or NTFS.'
 }
 
-# Not a single file: a single-file app unpacks its native libraries to %TEMP% on the customer's PC.
+# Single file, but the native libraries stay beside the exe: bundling them too (as the release zip does) would unpack
+# them to %TEMP% on the customer's PC.
 foreach ($project in 'Overtune.Desktop', 'Overtune.Cli') {
     Write-Host "Publishing $project..."
-    & dotnet publish (Join-Path $repo "src\$project") -c Release -r win-x64 --self-contained -p:DebugType=none -nologo -v quiet -o $Output
+    & dotnet publish (Join-Path $repo "src\$project") -c Release -r win-x64 --self-contained `
+        -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:EnableCompressionInSingleFile=true `
+        -p:DebugType=none -nologo -v quiet -o $Output
     if ($LASTEXITCODE -ne 0) { throw "Publishing $project failed." }
 }
+# Debug symbols of the native graphics libraries (about 100 MB) that the NuGet packages ship; nothing on a stick reads them.
+Get-ChildItem -LiteralPath $Output -Filter '*.pdb' -File | Remove-Item
 Set-Content -LiteralPath (Join-Path $Output $MarkerName) -Value $MarkerText -Encoding UTF8
 if ($smartctl) { Copy-Smartctl $smartctl (Join-Path $Output 'smartctl') }
 

@@ -310,6 +310,35 @@ public sealed class PortableTests
     }
 
     [Fact]
+    public async Task Bundled_ollama_children_that_ask_windows_for_app_data_get_the_stick_folders_too()
+    {
+        // GPU drivers find their cache folders through the shell (known folders), not the variables; Windows derives
+        // those from USERPROFILE, so both ways must land in the same place on the stick.
+        using var box = new Sandbox();
+        var layout = Stick(box, withOllama: true);
+        var variables = BundledOllama.ProfileVariables(layout).ToDictionary(v => v.Name, v => v.Value);
+        var info = new ProcessStartInfo("powershell.exe",
+            "-NoProfile -NonInteractive -Command \"[Environment]::GetFolderPath('LocalApplicationData'); [Environment]::GetFolderPath('ApplicationData')\"")
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            CreateNoWindow = true,
+        };
+        foreach (var (name, value) in variables)
+        {
+            info.Environment[name] = value;
+            Directory.CreateDirectory(value);
+        }
+
+        using var child = Process.Start(info)!;
+        var output = await child.StandardOutput.ReadToEndAsync();
+        await child.WaitForExitAsync();
+
+        var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        Assert.Equal([variables["LOCALAPPDATA"], variables["APPDATA"]], lines, StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Portable_mode_reads_disk_health_with_the_smartctl_on_the_stick_and_never_runs_winget()
     {
         using var box = new Sandbox();

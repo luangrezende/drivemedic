@@ -17,15 +17,18 @@
 
 Portable (USB) folder: `tools\make-portable.cmd -OllamaVersion latest [-AmdGpu] [-Model qwen2.5:3b]` (or a tag such
 as `v0.40.19`), or `-OllamaFrom "%LOCALAPPDATA%\Programs\Ollama"` to copy a local install (offline). It publishes the app
-and the CLI self-contained (not single-file, which would unpack native libraries to `%TEMP%` on the customer's PC) into
-`artifacts\portable\Overtune`, adds `portable.txt`, the `ollama` folder and the `smartctl` folder, and prints the sizes.
+and the CLI self-contained as single files, but with the three native graphics libraries left beside them
+(`IncludeNativeLibrariesForSelfExtract=false`; bundling them, as the release zip does, would unpack them to `%TEMP%` on
+the customer's PC) and their `.pdb` files removed, into `artifacts\portable\Overtune`, adds `portable.txt`, the `ollama` folder and the `smartctl` folder, and prints the sizes.
 Each download is checked against the `sha256sum.txt` of that release and the build stops on a mismatch. `-AmdGpu` adds
 the ROCm runners (AMD graphics cards); `-Model` pulls the model into `ollama\models`. `smartctl.exe` (and `drivedb.h`)
 come from the smartmontools installed on the build PC, or `-SmartctlFrom`; smartmontools is GPL-2, so a stick handed to
 others must also offer its source (smartmontools.org). The script warns on a FAT32 target (use exFAT or NTFS) and stops
 when the output path is too long for the Ollama files (260 characters). In the code, `PortableLayout` detects the
 marker, `AppPaths.Resolve` moves the data folder, `BundledOllama` starts `ollama serve` inside a kill-on-close Job
-object with its profile folders on the stick (`ProfileVariables`, mirrored by `Get-ProfileVariables` in the script),
+object with its profile folders on the stick (`ProfileVariables`, mirrored by `Get-ProfileVariables` in the script;
+`LOCALAPPDATA` and `APPDATA` are `home\AppData\Local` and `home\AppData\Roaming`, the folders Windows derives from
+`USERPROFILE`, so drivers that ask the shell for known folders land in the same place),
 `OllamaSetup` gets a `PortableAi` so it never installs, and `DiskService` gets the layout so it uses the bundled
 smartctl and never runs winget for it.
 

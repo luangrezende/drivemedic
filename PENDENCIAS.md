@@ -13,16 +13,7 @@
 - Solução sugerida: a definir
 - Origem: redesenho do resumo (direção A)
 
-### PEND-021 — Modo portátil: driver de GPU AMD/Intel pode gravar cache no perfil do PC do cliente
-- Prioridade: P4
-- Categoria: geral
-- Data: 2026-11-30
-- Local: src/Overtune.Core/Ai/BundledOllama.cs
-- Problema: o filho já roda com USERPROFILE, HOME, LOCALAPPDATA, APPDATA, TEMP, TMP e CUDA_CACHE_PATH no pendrive (`ProfileVariables`), mas um driver que resolve pastas pela API de known folders (não por variável) ainda grava no perfil real; não auditado em PC com AMD/Intel
-- Impacto: pode sobrar cache de driver no PC do cliente
-- Evidência: E2E nesta máquina (NVIDIA): servidor sobe com o ambiente redirecionado e grava só em ollama\home; ~/.ollama real sem mudança
-- Solução sugerida: rodar o pendrive num PC AMD/Intel e comparar %LOCALAPPDATA% antes/depois
-- Origem: modo portátil
+## Resolvidas
 
 ### PEND-022 — Modo portátil: pasta com centenas de arquivos
 - Prioridade: P4
@@ -31,11 +22,22 @@
 - Local: tools/make-portable.ps1
 - Problema: sem arquivo único (single-file extrairia bibliotecas nativas para %TEMP% do cliente) a pasta fica com muitos arquivos
 - Impacto: confusão visual, sem efeito funcional
-- Evidência: o campo "Ollama address" já fica desabilitado com aviso quando há Ollama incluído; resta só o número de arquivos
+- Evidência: make-portable: PublishSingleFile + IncludeNativeLibrariesForSelfExtract=false + native .pdb removed; folder 231 -> 6 files (+ollama, smartctl), app 207 -> 95 MB; %TEMP%\.net unchanged after running Overtune.exe and otune.exe; UI and bundled Ollama checked
 - Solução sugerida: single-file com DOTNET_BUNDLE_EXTRACT_BASE_DIR em data\
 - Origem: modo portátil
+- Resolvido: 2026-11-30
 
-## Resolvidas
+### PEND-021 — Modo portátil: driver de GPU AMD/Intel pode gravar cache no perfil do PC do cliente
+- Prioridade: P4
+- Categoria: geral
+- Data: 2026-11-30
+- Local: src/Overtune.Core/Ai/BundledOllama.cs
+- Problema: o filho já roda com USERPROFILE, HOME, LOCALAPPDATA, APPDATA, TEMP, TMP e CUDA_CACHE_PATH no pendrive (`ProfileVariables`), mas um driver que resolve pastas pela API de known folders (não por variável) ainda grava no perfil real; não auditado em PC com AMD/Intel
+- Impacto: pode sobrar cache de driver no PC do cliente
+- Evidência: ProfileVariables/Get-ProfileVariables: LOCALAPPDATA/APPDATA = home\AppData\Local|Roaming (where SHGetKnownFolderPath resolves from USERPROFILE); test Bundled_ollama_children_that_ask_windows_for_app_data_get_the_stick_folders_too fails with old paths, passes now; dotnet test 315/315
+- Solução sugerida: rodar o pendrive num PC AMD/Intel e comparar %LOCALAPPDATA% antes/depois
+- Origem: modo portátil
+- Resolvido: 2026-11-30
 
 ### PEND-020 — Modo portátil: caminho de download do Ollama oficial sem teste ponta a ponta
 - Prioridade: P4

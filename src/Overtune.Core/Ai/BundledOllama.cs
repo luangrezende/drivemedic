@@ -60,7 +60,9 @@ public sealed class BundledOllama
     }
 
     /// <summary>Profile folders of the child, all on the stick: "ollama serve" writes its identity key under the user
-    /// profile, and temp files and GPU compute caches that honor these variables would otherwise land on the customer's PC.</summary>
+    /// profile, and temp files and GPU driver caches would otherwise land on the customer's PC. App data uses the
+    /// layout Windows derives from USERPROFILE, so code that asks the shell (SHGetKnownFolderPath, as graphics
+    /// drivers do) and code that reads the variables get the same folder on the stick.</summary>
     public static IReadOnlyList<(string Name, string Value)> ProfileVariables(PortableLayout layout)
     {
         var home = layout.OllamaHome;
@@ -69,8 +71,8 @@ public sealed class BundledOllama
         [
             ("USERPROFILE", home),
             ("HOME", home),
-            ("LOCALAPPDATA", Path.Combine(home, "local")),
-            ("APPDATA", Path.Combine(home, "roaming")),
+            ("LOCALAPPDATA", Path.Combine(home, "AppData", "Local")),
+            ("APPDATA", Path.Combine(home, "AppData", "Roaming")),
             ("TEMP", temp),
             ("TMP", temp),
             ("CUDA_CACHE_PATH", Path.Combine(home, "cuda-cache")),
