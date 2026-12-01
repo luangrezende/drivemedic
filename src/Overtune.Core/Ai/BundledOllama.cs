@@ -52,10 +52,29 @@ public sealed class BundledOllama
         };
         info.Environment[ModelsVariable] = layout.ModelsDir;
         info.Environment[HostVariable] = $"127.0.0.1:{Port}";
-        // "ollama serve" writes its identity key under the user profile; point it at the stick instead of the customer's PC.
-        info.Environment["USERPROFILE"] = layout.OllamaHome;
-        info.Environment["HOME"] = layout.OllamaHome;
+        foreach (var (name, value) in ProfileVariables(layout))
+        {
+            info.Environment[name] = value;
+        }
         return info;
+    }
+
+    /// <summary>Profile folders of the child, all on the stick: "ollama serve" writes its identity key under the user
+    /// profile, and temp files and GPU compute caches that honor these variables would otherwise land on the customer's PC.</summary>
+    public static IReadOnlyList<(string Name, string Value)> ProfileVariables(PortableLayout layout)
+    {
+        var home = layout.OllamaHome;
+        var temp = Path.Combine(home, "temp");
+        return
+        [
+            ("USERPROFILE", home),
+            ("HOME", home),
+            ("LOCALAPPDATA", Path.Combine(home, "local")),
+            ("APPDATA", Path.Combine(home, "roaming")),
+            ("TEMP", temp),
+            ("TMP", temp),
+            ("CUDA_CACHE_PATH", Path.Combine(home, "cuda-cache")),
+        ];
     }
 
     /// <summary>Starts the server unless this app already did and it is still alive.</summary>
@@ -66,7 +85,10 @@ public sealed class BundledOllama
             return;
         }
         Directory.CreateDirectory(layout.ModelsDir);
-        Directory.CreateDirectory(layout.OllamaHome);
+        foreach (var (_, dir) in ProfileVariables(layout))
+        {
+            Directory.CreateDirectory(dir);
+        }
         process = launcher(CreateStartInfo());
         if (process is not null)
         {

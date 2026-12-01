@@ -71,7 +71,8 @@
           <Expander Header="{l:T 'Advanced'}">
             <StackPanel Spacing="8">
               <TextBlock Classes="label" Text="{l:T 'OLLAMA ADDRESS'}" />
-              <TextBox Classes="field" Text="{Binding OllamaUrl}" AutomationProperties.Name="{l:T 'Ollama address'}" />
+              <TextBox Classes="field" Text="{Binding OllamaUrl}" IsEnabled="{Binding OllamaUrlEditable}" AutomationProperties.Name="{l:T 'Ollama address'}" />
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding OllamaUrlNote}" IsVisible="{Binding HasBundledAi}" />
               <TextBlock Classes="label" Text="{l:T 'MODEL (EMPTY = PICKS ONE ON ITS OWN)'}" />
               <TextBox Classes="field" Text="{Binding Model}" PlaceholderText="{l:T 'e.g. qwen2.5:7b'}" AutomationProperties.Name="{l:T 'Model'}" />
             </StackPanel>

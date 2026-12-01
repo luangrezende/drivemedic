@@ -15,14 +15,19 @@
 | Open the app | `run.cmd` |
 | CLI | `dotnet run --project src/Overtune.Cli -- scan --no-ai --details` |
 
-Portable (USB) folder: `tools\make-portable.cmd -OllamaVersion v0.13.0 [-Model qwen2.5:3b]`, or
-`-OllamaFrom "%LOCALAPPDATA%\Programs\Ollama"` to copy a local install (offline). It publishes the app and the CLI
-self-contained (not single-file, which would unpack native libraries to `%TEMP%` on the customer's PC) into
-`artifacts\portable\Overtune`, adds `portable.txt` and the `ollama` folder, and prints the sizes. A download is checked
-against the `sha256sum.txt` of that release and the build stops on a mismatch. `-Model` pulls the model into
-`ollama\models`. The script warns on a FAT32 target; use exFAT or NTFS. In the code, `PortableLayout` detects the
-marker, `AppPaths.Resolve` moves the data folder, and `BundledOllama` starts `ollama serve` inside a kill-on-close Job
-object; `OllamaSetup` gets a `PortableAi` so it never installs.
+Portable (USB) folder: `tools\make-portable.cmd -OllamaVersion latest [-AmdGpu] [-Model qwen2.5:3b]` (or a tag such
+as `v0.40.19`), or `-OllamaFrom "%LOCALAPPDATA%\Programs\Ollama"` to copy a local install (offline). It publishes the app
+and the CLI self-contained (not single-file, which would unpack native libraries to `%TEMP%` on the customer's PC) into
+`artifacts\portable\Overtune`, adds `portable.txt`, the `ollama` folder and the `smartctl` folder, and prints the sizes.
+Each download is checked against the `sha256sum.txt` of that release and the build stops on a mismatch. `-AmdGpu` adds
+the ROCm runners (AMD graphics cards); `-Model` pulls the model into `ollama\models`. `smartctl.exe` (and `drivedb.h`)
+come from the smartmontools installed on the build PC, or `-SmartctlFrom`; smartmontools is GPL-2, so a stick handed to
+others must also offer its source (smartmontools.org). The script warns on a FAT32 target (use exFAT or NTFS) and stops
+when the output path is too long for the Ollama files (260 characters). In the code, `PortableLayout` detects the
+marker, `AppPaths.Resolve` moves the data folder, `BundledOllama` starts `ollama serve` inside a kill-on-close Job
+object with its profile folders on the stick (`ProfileVariables`, mirrored by `Get-ProfileVariables` in the script),
+`OllamaSetup` gets a `PortableAi` so it never installs, and `DiskService` gets the layout so it uses the bundled
+smartctl and never runs winget for it.
 
 Warnings are errors (`TreatWarningsAsErrors`, `AnalysisLevel latest`).
 

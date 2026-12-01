@@ -13,6 +13,30 @@
 - Solução sugerida: a definir
 - Origem: redesenho do resumo (direção A)
 
+### PEND-021 — Modo portátil: driver de GPU AMD/Intel pode gravar cache no perfil do PC do cliente
+- Prioridade: P4
+- Categoria: geral
+- Data: 2026-11-30
+- Local: src/Overtune.Core/Ai/BundledOllama.cs
+- Problema: o filho já roda com USERPROFILE, HOME, LOCALAPPDATA, APPDATA, TEMP, TMP e CUDA_CACHE_PATH no pendrive (`ProfileVariables`), mas um driver que resolve pastas pela API de known folders (não por variável) ainda grava no perfil real; não auditado em PC com AMD/Intel
+- Impacto: pode sobrar cache de driver no PC do cliente
+- Evidência: E2E nesta máquina (NVIDIA): servidor sobe com o ambiente redirecionado e grava só em ollama\home; ~/.ollama real sem mudança
+- Solução sugerida: rodar o pendrive num PC AMD/Intel e comparar %LOCALAPPDATA% antes/depois
+- Origem: modo portátil
+
+### PEND-022 — Modo portátil: pasta com centenas de arquivos
+- Prioridade: P4
+- Categoria: geral
+- Data: 2026-11-30
+- Local: tools/make-portable.ps1
+- Problema: sem arquivo único (single-file extrairia bibliotecas nativas para %TEMP% do cliente) a pasta fica com muitos arquivos
+- Impacto: confusão visual, sem efeito funcional
+- Evidência: o campo "Ollama address" já fica desabilitado com aviso quando há Ollama incluído; resta só o número de arquivos
+- Solução sugerida: single-file com DOTNET_BUNDLE_EXTRACT_BASE_DIR em data\
+- Origem: modo portátil
+
+## Resolvidas
+
 ### PEND-020 — Modo portátil: caminho de download do Ollama oficial sem teste ponta a ponta
 - Prioridade: P4
 - Categoria: geral
@@ -20,33 +44,10 @@
 - Local: tools/make-portable.ps1
 - Problema: `-OllamaVersion` (download do zip e sha256sum.txt do release) só tem a conferência de hash testada em unidade; o download real não foi exercitado para não baixar GBs
 - Impacto: um formato de release diferente (nome do zip, layout) só aparece na primeira montagem real
-- Evidência: E2E feito com `-OllamaFrom`; testes de Assert-FileHash em PortableTests
-- Solução sugerida: rodar uma vez `make-portable.cmd -OllamaVersion <tag>` e ajustar se preciso
+- Evidência: a lista oficial usa `./nome` e o script recusava todo release; corrigido com teste no formato real; `make-portable.cmd -OllamaVersion latest` montou a pasta com v0.40.19 (SHA256 conferido, ollama.exe --version ok)
+- Solução sugerida: a definir
 - Origem: modo portátil
-
-### PEND-021 — Modo portátil: Ollama pode gravar cache de GPU no perfil do PC do cliente
-- Prioridade: P3
-- Categoria: geral
-- Data: 2026-11-30
-- Local: src/Overtune.Core/Ai/BundledOllama.cs
-- Problema: o servidor roda com USERPROFILE/HOME apontando para o pendrive, mas caches de driver de GPU (shaders, ComputeCache) usam o perfil real e não foram auditados em PCs com outras GPUs
-- Impacto: pode sobrar cache de driver no PC do cliente
-- Evidência: E2E nesta máquina (NVIDIA): %LOCALAPPDATA%\Overtune, %LOCALAPPDATA%\Ollama e ~/.ollama sem mudança
-- Solução sugerida: testar em PC com AMD/Intel e, se preciso, redirecionar LOCALAPPDATA/APPDATA do filho
-- Origem: modo portátil
-
-### PEND-022 — Modo portátil: pasta com centenas de arquivos e Settings ainda mostra o endereço do Ollama
-- Prioridade: P4
-- Categoria: geral
-- Data: 2026-11-30
-- Local: tools/make-portable.ps1, src/Overtune.Desktop/Views/SettingsView.axaml
-- Problema: sem arquivo único (single-file extrairia bibliotecas nativas para %TEMP% do cliente) a pasta fica com muitos arquivos; e com o Ollama incluído o campo "Ollama address" é ignorado sem aviso
-- Impacto: confusão visual, sem efeito funcional
-- Evidência: PortableAi.UrlFor ignora Settings.OllamaUrl quando há Ollama incluído
-- Solução sugerida: single-file com DOTNET_BUNDLE_EXTRACT_BASE_DIR em data\; desabilitar o campo em modo portátil
-- Origem: modo portátil
-
-## Resolvidas
+- Resolvido: 2026-11-30
 
 ### PEND-018 — Actions de CI/release em Node 20 e sem SHA fixo
 - Prioridade: P3

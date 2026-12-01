@@ -260,8 +260,8 @@ During a scan it only uses what is already installed and never downloads.
 
 Portable mode runs the whole tool, including the local AI, from a USB stick on a customer's PC without installing
 anything there. A technician builds the stick once with `tools\make-portable.cmd` (see the development guide); it
-holds `Overtune.exe`, `otune.exe` (both self-contained, no .NET needed), an empty file called `portable.txt` and an
-`ollama` folder.
+holds `Overtune.exe`, `otune.exe` (both self-contained, no .NET needed), an empty file called `portable.txt`, an
+`ollama` folder and a `smartctl` folder.
 
 - **The marker.** While `portable.txt` is next to the exe, portable mode is on. Delete the file to use the copy as a
   normal one.
@@ -272,7 +272,10 @@ holds `Overtune.exe`, `otune.exe` (both self-contained, no .NET needed), an empt
   on a free local port, with its models in `ollama\models`, so an Ollama already installed on the PC is not touched.
   It stops when Overtune closes, even if Overtune crashes. Overtune never installs Ollama in this mode; a missing
   model is downloaded only into `ollama\models`, with the same consent as usual. Without the `ollama` folder, a scan
-  uses only an AI that is already running, and downloads nothing.
+  uses only an AI that is already running, and downloads nothing. The server's own files (its key, temp files, the
+  GPU compute cache) go to `ollama\home`, not to the PC's profile, and the "Ollama address" setting is not used.
+- **Disk health.** Power-on hours, data written and errors come from `smartctl\smartctl.exe` on the stick, so
+  smartmontools is never installed on the PC. Without that folder, Disks shows only what Windows reports and says so.
 - **Left out on purpose.** The daily disk health alert (a scheduled task) and "Always open as administrator" stay
   off, and the pages say so. "Reopen as administrator" still works.
 - **Drive format.** A model file can be larger than 4 GB, which FAT32 cannot hold. Format the stick exFAT or NTFS.

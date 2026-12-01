@@ -69,7 +69,7 @@ public sealed class DiagnosticsService(ICommandRunner runner, bool isAdmin)
         IReadOnlyList<DiskHealthFact> disks = [];
         try
         {
-            var scan = await new DiskService(runner, isAdmin).ScanAsync(allowInstall: false, null, ct).ConfigureAwait(false);
+            var scan = await new DiskService(runner, isAdmin, PortableLayout.Current).ScanAsync(allowInstall: false, null, ct).ConfigureAwait(false);
             disks = [.. scan.Disks.Select(s => new DiskHealthFact(L.F("Disk {0} ({1})", s.Disk.Number, s.Disk.Model), s.Health.Level,
                 s.Health.Notes.Where(n => n.Level >= HealthLevel.Attention).Select(n => n.Text).FirstOrDefault() ?? s.Health.Headline))];
         }

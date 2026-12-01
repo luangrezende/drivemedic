@@ -9,6 +9,16 @@
   a child process on its own free port, with its models on the stick, and ends with the app. `tools\make-portable.cmd`
   builds the folder (`-OllamaVersion` with a SHA256 check, or `-OllamaFrom` for a local copy; optional `-Model`).
   The daily disk health alert and "Always open as administrator" are off in this mode.
+- Portable mode: disk health reads S.M.A.R.T. with a `smartctl` folder on the stick and never installs smartmontools on
+  the PC. The bundled Ollama keeps its temp, app data and GPU compute cache folders on the stick, and Settings shows
+  that the Ollama address is not used. `make-portable.cmd` takes `-OllamaVersion latest`, `-AmdGpu` (ROCm runners) and
+  `-SmartctlFrom`.
+
+### Fixed
+
+- `make-portable.cmd -OllamaVersion` rejected every official release: their `sha256sum.txt` lists `./name`.
+- `make-portable.cmd -Model` left the bundled Ollama's private identity key in the folder, so every stick copied from it
+  shared one; the build now removes `ollama\home` and each stick makes its own.
 
 ## [2.6.0] - 2026-11-30
 

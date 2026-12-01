@@ -106,5 +106,6 @@
   "{0:N0} unstable sector(s) waiting to be swapped.": "{0:N0} setor(es) instáveis esperando para serem trocados.",
   "{0} found, but nothing was selected automatically.": "Foram encontrados {0}, mas nada veio marcado automaticamente.",
   "{0} is not available in winget. Download it from the vendor's website.": "O {0} não está no winget. Baixe pelo site do fabricante.",
-  "{0} went up from {1:N0} to {2:N0}": "{0} subiram de {1:N0} para {2:N0}"
+  "{0} went up from {1:N0} to {2:N0}": "{0} subiram de {1:N0} para {2:N0}",
+  "Showing only what Windows reports. Portable mode installs nothing: put smartctl.exe in the 'smartctl' folder next to Overtune.exe.": "Mostrando só o que o Windows informa. O modo portátil não instala nada: coloque o smartctl.exe na pasta 'smartctl' ao lado do Overtune.exe."
 }

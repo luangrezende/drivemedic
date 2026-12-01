@@ -377,5 +377,6 @@
   "Every action works. Windows asks for permission each time Overtune opens.": "Todas as ações funcionam. O Windows pede permissão sempre que o Overtune abre.",
   "Close": "Fechar",
   "Processor {0}, memory {1}, disk {2}": "Processador {0}, memória {1}, disco {2}",
-  "Not available in portable mode: Overtune never changes how it opens on this PC.": "Indisponível no modo portátil: o Overtune nunca muda como abre neste PC."
+  "Not available in portable mode: Overtune never changes how it opens on this PC.": "Indisponível no modo portátil: o Overtune nunca muda como abre neste PC.",
+  "Portable mode uses the Ollama in the 'ollama' folder next to Overtune.exe, so this address is not used.": "O modo portátil usa o Ollama da pasta 'ollama' ao lado do Overtune.exe, então este endereço não é usado."
 }

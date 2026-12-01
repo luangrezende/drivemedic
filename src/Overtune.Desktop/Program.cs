@@ -47,7 +47,7 @@ internal static class Program
         var runner = new CommandRunner();
         try
         {
-            var messages = await new HealthWatch(runner, PortableLayout.Current is not null).CheckAsync(new DiskService(runner, Elevation.IsAdmin()),
+            var messages = await new HealthWatch(runner, PortableLayout.Current is not null).CheckAsync(new DiskService(runner, Elevation.IsAdmin(), PortableLayout.Current),
                 HealthWatch.StatePath(AppPaths.Default), cts.Token);
             return messages.Count > 0 ? 2 : 0;
         }

@@ -20,6 +20,9 @@ public sealed record PortableLayout(string AppDir)
     /// <summary>Stands in for the user profile of the bundled Ollama, which writes its identity key there.</summary>
     public string OllamaHome => System.IO.Path.Combine(OllamaDir, "home");
 
+    /// <summary>The S.M.A.R.T. reader shipped on the stick (smartmontools' smartctl.exe), so nothing is installed for it.</summary>
+    public string SmartctlExe => System.IO.Path.Combine(AppDir, "smartctl", "smartctl.exe");
+
     public static PortableLayout? Detect(string? appDir)
     {
         if (string.IsNullOrWhiteSpace(appDir))

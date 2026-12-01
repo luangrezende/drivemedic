@@ -714,6 +714,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string AlwaysAdminNote => IsPortable ? L.T("Not available in portable mode: Overtune never changes how it opens on this PC.") : "";
 
+    /// <summary>Portable mode with the Ollama on the stick: the address setting is not used (<see cref="PortableAi.UrlFor(string)"/>).</summary>
+    public bool HasBundledAi { get; } = PortableAi.Current?.Bundled is not null;
+
+    public bool OllamaUrlEditable => !HasBundledAi;
+
+    public string OllamaUrlNote => HasBundledAi ? L.T("Portable mode uses the Ollama in the 'ollama' folder next to Overtune.exe, so this address is not used.") : "";
+
     private bool loadingSettings;
 
     partial void OnAlwaysAdminChanged(bool value)

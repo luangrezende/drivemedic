@@ -96,7 +96,7 @@ valid), starts the server and downloads a model sized for the PC. You can turn i
 ## Portable (USB) mode
 
 A technician can run Overtune, local AI included, from a USB stick on a customer's PC without installing anything:
-`tools\make-portable.cmd` builds the folder (self-contained apps, a `portable.txt` marker and a bundled Ollama). See
+`tools\make-portable.cmd` builds the folder (self-contained apps, a `portable.txt` marker, a bundled Ollama and the disk health reader `smartctl`). See
 [Portable (USB) mode](docs/user-guide.md#portable-usb-mode).
 
 ## Command line

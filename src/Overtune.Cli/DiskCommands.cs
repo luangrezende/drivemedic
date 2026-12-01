@@ -9,7 +9,7 @@ internal static class DiskCommands
     public static async Task<int> HealthAsync(Options options, CancellationToken ct)
     {
         var runner = new CommandRunner();
-        var service = new DiskService(runner, Elevation.IsAdmin());
+        var service = new DiskService(runner, Elevation.IsAdmin(), PortableLayout.Current);
         if (options.Has("check"))
         {
             // Same as the scheduled task: compares with the last state and only warns if it got worse.

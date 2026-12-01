@@ -266,8 +266,8 @@ Durante uma análise ele só usa o que já está instalado e nunca baixa nada.
 
 O modo portátil roda a ferramenta inteira, inclusive a IA local, a partir de um pendrive no PC do cliente, sem instalar
 nada nele. O técnico monta o pendrive uma vez com `tools\make-portable.cmd` (veja o guia de desenvolvimento); ele leva
-`Overtune.exe`, `otune.exe` (os dois autossuficientes, sem precisar do .NET), um arquivo vazio chamado `portable.txt` e
-uma pasta `ollama`.
+`Overtune.exe`, `otune.exe` (os dois autossuficientes, sem precisar do .NET), um arquivo vazio chamado `portable.txt`,
+uma pasta `ollama` e uma pasta `smartctl`.
 
 - **A marca.** Com o `portable.txt` ao lado do exe, o modo portátil está ligado. Apague o arquivo para usar a cópia
   como uma normal.
@@ -278,7 +278,10 @@ uma pasta `ollama`.
   porta local livre, com os modelos em `ollama\models`; um Ollama já instalado no PC não é tocado. Ele para quando o
   Overtune fecha, mesmo que o Overtune caia. Neste modo o Overtune nunca instala o Ollama; um modelo que falte é baixado
   só para `ollama\models`, com o mesmo consentimento de sempre. Sem a pasta `ollama`, a análise usa só uma IA que já
-  esteja rodando e não baixa nada.
+  esteja rodando e não baixa nada. Os arquivos do próprio servidor (a chave, temporários, o cache de computação da
+  placa de vídeo) vão para `ollama\home`, não para o perfil do PC, e a configuração "Endereço do Ollama" não é usada.
+- **Saúde dos discos.** Horas ligado, dados gravados e erros vêm do `smartctl\smartctl.exe` do pendrive, então o
+  smartmontools nunca é instalado no PC. Sem essa pasta, Discos mostra só o que o Windows informa e avisa.
 - **Fica de fora de propósito.** O aviso diário de saúde dos discos (uma tarefa agendada) e "Abrir sempre como
   administrador" ficam desligados, e as páginas avisam. "Reabrir como administrador" continua funcionando.
 - **Formato da unidade.** Um arquivo de modelo pode passar de 4 GB, que o FAT32 não comporta. Formate o pendrive em

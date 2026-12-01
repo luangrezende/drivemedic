@@ -4,7 +4,8 @@ using Overtune.Core.Scanning;
 namespace Overtune.Core.Disks;
 
 /// <summary>Reads S.M.A.R.T. with smartctl (smartmontools), which understands NVMe, SATA and most USB enclosures.</summary>
-public sealed class SmartCtl(ICommandRunner runner)
+/// <param name="bundled">Portable mode: the smartctl.exe on the stick, tried first.</param>
+public sealed class SmartCtl(ICommandRunner runner, string? bundled = null)
 {
     private const long GiB = 1024L * 1024 * 1024;
 
@@ -20,6 +21,10 @@ public sealed class SmartCtl(ICommandRunner runner)
             InstalledPath,
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "smartmontools", "bin", "smartctl.exe"),
         ];
+        if (bundled is not null && runner.Exists(bundled))
+        {
+            return bundled;
+        }
         return candidates.FirstOrDefault(runner.Exists) ?? (runner.Exists("smartctl") ? "smartctl" : null);
     }
 

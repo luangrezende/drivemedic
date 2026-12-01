@@ -233,14 +233,128 @@ public sealed class PortableTests
         Assert.Contains("No SHA256 entry", result.Output, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task The_packaging_script_reads_the_dot_slash_names_of_the_official_ollama_release_list()
+    {
+        using var box = new Sandbox();
+        var file = box.File("ollama-windows-amd64.zip", 64);
+        var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+
+        // Same layout as github.com/ollama/ollama/releases/download/<tag>/sha256sum.txt.
+        var result = await CheckHashAsync(file, $"{new string('d', 64)}  ./ollama-windows-amd64-rocm.zip\n{hash}  ./ollama-windows-amd64.zip");
+
+        Assert.True(result.Ok, result.Output);
+    }
+
+    [Fact]
+    public async Task The_packaging_script_gives_the_ollama_child_the_same_stick_folders_as_the_app()
+    {
+        using var box = new Sandbox();
+        var layout = Stick(box, withOllama: true);
+
+        var result = await RunScriptAsync($"$v = Get-ProfileVariables '{layout.OllamaDir}'; foreach ($k in $v.Keys) {{ \"$k=$($v[$k])\" }}");
+
+        Assert.True(result.Ok, result.Output);
+        var fromScript = result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        Assert.Equal(BundledOllama.ProfileVariables(layout).Select(v => $"{v.Name}={v.Value}"), fromScript);
+    }
+
+    [Fact]
+    public async Task The_packaging_script_leaves_no_ollama_identity_key_in_the_folder_it_hands_out()
+    {
+        using var box = new Sandbox();
+        var layout = Stick(box, withOllama: true);
+        box.File(Path.Combine("stick", "ollama", "home", ".ollama", "id_ed25519"), 387);
+        box.File(Path.Combine("stick", "ollama", "models", "blob"), 8);
+
+        var result = await RunScriptAsync($"Clear-StickHome '{layout.OllamaDir}'");
+
+        Assert.True(result.Ok, result.Output);
+        Assert.False(Directory.Exists(layout.OllamaHome));
+        Assert.True(File.Exists(Path.Combine(layout.ModelsDir, "blob")));
+    }
+
+    [Fact]
+    public void Bundled_ollama_keeps_temp_and_app_data_folders_on_the_stick()
+    {
+        using var box = new Sandbox();
+        var layout = Stick(box, withOllama: true);
+
+        var info = BundledOllama.TryCreate(layout, () => 51234)!.CreateStartInfo();
+
+        foreach (var name in new[] { "LOCALAPPDATA", "APPDATA", "TEMP", "TMP", "CUDA_CACHE_PATH" })
+        {
+            Assert.StartsWith(layout.OllamaHome + Path.DirectorySeparatorChar, info.Environment[name], StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public async Task Portable_mode_reads_disk_health_with_the_smartctl_on_the_stick_and_never_runs_winget()
+    {
+        using var box = new Sandbox();
+        var layout = Stick(box, withOllama: false);
+        var runner = PcWithOneNvme(smartctl: layout.SmartctlExe);
+        runner.Existing.UnionWith(["winget", layout.SmartctlExe, SmartCtl.InstalledPath]);
+
+        var scan = await new DiskService(runner, isAdmin: true, layout).ScanAsync(allowInstall: true, null, CancellationToken.None);
+
+        Assert.DoesNotContain(runner.Commands, c => c.StartsWith("winget", StringComparison.Ordinal));
+        Assert.Contains(runner.Commands, c => c.StartsWith(layout.SmartctlExe + " -a -j", StringComparison.Ordinal));
+        Assert.Equal(2900, Assert.Single(scan.Disks).Smart!.PowerOnHours);
+        Assert.Null(scan.SmartNote);
+    }
+
+    [Fact]
+    public async Task Portable_mode_without_smartctl_installs_nothing_and_says_where_to_put_it()
+    {
+        using var box = new Sandbox();
+        var layout = Stick(box, withOllama: false);
+        var runner = PcWithOneNvme(smartctl: SmartCtl.InstalledPath);
+        runner.Existing.Add("winget");
+
+        var scan = await new DiskService(runner, isAdmin: true, layout).ScanAsync(allowInstall: true, null, CancellationToken.None);
+
+        Assert.DoesNotContain(runner.Commands, c => c.StartsWith("winget", StringComparison.Ordinal));
+        Assert.Null(Assert.Single(scan.Disks).Smart);
+        Assert.Contains("'smartctl' folder", scan.SmartNote, StringComparison.Ordinal);
+    }
+
+    private static FakeRunner PcWithOneNvme(string smartctl)
+    {
+        var runner = new FakeRunner();
+        runner.Respond = (exe, args) =>
+        {
+            if (exe == "powershell.exe" && FakeRunner.Script(args).Contains("Get-PhysicalDisk", StringComparison.Ordinal))
+            {
+                return new CommandResult(0, DiskFixtures.InventoryRealPc, false);
+            }
+            if (exe == "winget" && args.Contains(SmartCtl.WingetId, StringComparison.Ordinal))
+            {
+                runner.Existing.Add(SmartCtl.InstalledPath);
+                return new CommandResult(0, "Successfully installed", false);
+            }
+            return exe == smartctl
+                ? new CommandResult(0, args.StartsWith("--scan", StringComparison.Ordinal) ? DiskFixtures.ScanNvme : DiskFixtures.SmartNvme, false)
+                : null;
+        };
+        return runner;
+    }
+
     private static Task<CommandResult> CheckHashAsync(string file, string checksums)
     {
-        var script = Path.Combine(RepoRoot(), "tools", "make-portable.ps1");
         var list = file + ".sha256sum.txt";
         File.WriteAllText(list, checksums);
-        var command = $". '{script}'; Assert-FileHash -Path '{file}' -ChecksumText (Get-Content -Raw -LiteralPath '{list}') -FileName 'ollama-windows-amd64.zip'";
+        return RunScriptAsync($"Assert-FileHash -Path '{file}' -ChecksumText (Get-Content -Raw -LiteralPath '{list}') -FileName 'ollama-windows-amd64.zip'");
+    }
+
+    /// <summary>Runs a command after dot-sourcing the packaging script (only its functions load).</summary>
+    private static Task<CommandResult> RunScriptAsync(string command)
+    {
+        var script = Path.Combine(RepoRoot(), "tools", "make-portable.ps1");
+        // Progress records reach stderr as CLIXML and would mix with the output.
+        var full = $"$ProgressPreference = 'SilentlyContinue'; . '{script}'; {command}";
         return new CommandRunner().RunAsync("powershell.exe",
-            "-NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(command)),
+            "-NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(full)),
             TimeSpan.FromMinutes(1), CancellationToken.None);
     }
 

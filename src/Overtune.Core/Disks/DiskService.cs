@@ -6,7 +6,8 @@ namespace Overtune.Core.Disks;
 public sealed record DiskScan(IReadOnlyList<DiskStatus> Disks, string? SmartNote);
 
 /// <summary>Disk health and updates. If the S.M.A.R.T. reader (smartmontools) is missing, it installs it through winget.</summary>
-public sealed class DiskService(ICommandRunner runner, bool isAdmin)
+/// <param name="portable">Portable mode: uses the smartctl.exe on the stick and never installs smartmontools on the PC.</param>
+public sealed class DiskService(ICommandRunner runner, bool isAdmin, PortableLayout? portable = null)
 {
     private static readonly string[] StartMenus =
     [
@@ -23,11 +24,11 @@ public sealed class DiskService(ICommandRunner runner, bool isAdmin)
             return new DiskScan([], L.T("Windows did not return any disks. Try opening as administrator."));
         }
 
-        var smartctl = new SmartCtl(runner);
+        var smartctl = new SmartCtl(runner, portable?.SmartctlExe);
         var exe = smartctl.Find();
         string? note = null;
         var tried = false;
-        if (exe is null && allowInstall && isAdmin && runner.Exists("winget"))
+        if (exe is null && allowInstall && isAdmin && portable is null && runner.Exists("winget"))
         {
             tried = true;
             progress?.Report(L.T("Installing the disk health reader (smartmontools), just once..."));
@@ -44,7 +45,9 @@ public sealed class DiskService(ICommandRunner runner, bool isAdmin)
         }
         else if (exe is null)
         {
-            note = tried
+            note = portable is not null
+                ? L.T("Showing only what Windows reports. Portable mode installs nothing: put smartctl.exe in the 'smartctl' folder next to Overtune.exe.")
+                : tried
                 ? L.T("Showing only what Windows reports: the health reader (smartmontools) could not be installed.")
                 : L.T("Showing only what Windows reports. Power-on hours, data written and errors come from the health reader (smartmontools), which is not installed yet.");
         }

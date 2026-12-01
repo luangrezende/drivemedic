@@ -99,7 +99,7 @@ em Configurações.
 ## Modo portátil (pendrive)
 
 O técnico pode rodar o Overtune, com a IA local, a partir de um pendrive no PC do cliente sem instalar nada:
-`tools\make-portable.cmd` monta a pasta (apps autossuficientes, a marca `portable.txt` e um Ollama incluído). Veja
+`tools\make-portable.cmd` monta a pasta (apps autossuficientes, a marca `portable.txt`, um Ollama incluído e o leitor de saúde dos discos `smartctl`). Veja
 [Modo portátil (pendrive)](docs/user-guide.pt-BR.md#modo-portátil-pendrive).
 
 ## Linha de comando

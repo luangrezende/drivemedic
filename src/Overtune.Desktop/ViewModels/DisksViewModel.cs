@@ -12,7 +12,7 @@ namespace Overtune.Desktop.ViewModels;
 /// <summary>Disks page: health of each disk, volume space and firmware updates.</summary>
 public sealed partial class DisksViewModel(ICommandRunner runner, bool isAdmin, AppPaths paths, bool portable = false) : ObservableObject
 {
-    private readonly DiskService service = new(runner, isAdmin);
+    private readonly DiskService service = new(runner, isAdmin, portable ? PortableLayout.Current : null);
     private readonly HealthWatch watch = new(runner, portable);
     private DiskScan? last;
     private bool loaded;
