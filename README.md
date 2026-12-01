@@ -12,7 +12,7 @@ nothing is deleted until you confirm it.
 
 ![Overtune: the dashboard, diagnostics, the monitor, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization, Windows tweaks and app removal](docs/images/demo.gif)
 
-## Download
+## Quick start
 
 Unzip `Overtune-win-x64.zip` anywhere and run `Overtune.exe`. Windows 10 or 11, 64-bit; nothing else to install. Run
 it as administrator to see disk health in full and use the system cleanups. In English and Brazilian Portuguese.
@@ -63,5 +63,7 @@ otune help              everything else
 - [User guide](docs/user-guide.md): every page in detail, the AI and where data is kept.
 - [Command line](docs/cli.md): all commands and options.
 - [Development](docs/development.md): build from source (`run.cmd`, .NET 10 SDK), tests, architecture and releases.
+
+## License
 
 [MIT](LICENSE)

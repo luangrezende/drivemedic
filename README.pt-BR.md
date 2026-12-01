@@ -12,7 +12,7 @@ desfeita, e nada é apagado sem a sua confirmação.
 
 ![Overtune: resumo, diagnóstico, monitor, saúde dos discos, teste de velocidade, análise de limpeza revisada pela IA local, mapa de espaço, otimização, ajustes do Windows e remoção de apps](docs/images/demo.gif)
 
-## Download
+## Início rápido
 
 Descompacte o `Overtune-win-x64.zip` em qualquer pasta e abra o `Overtune.exe`. Windows 10 ou 11, 64 bits; não precisa
 instalar mais nada. Rode como administrador para ver a saúde dos discos completa e usar as limpezas do sistema. Em
@@ -67,5 +67,7 @@ otune help              todo o resto
 - [Linha de comando](docs/cli.md) (em inglês): todos os comandos e opções.
 - [Desenvolvimento](docs/development.md) (em inglês): compilar o código (`run.cmd`, SDK do .NET 10), testes,
   arquitetura e versões.
+
+## Licença
 
 [MIT](LICENSE)
