@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [2.7.2] - 2026-12-01
+
+### Changed
+
+- The portable folder holds 8 items instead of about 230: `Overtune.exe` and `otune.exe` are single files, with only
+  the three graphics libraries beside them, so nothing is unpacked to the PC's temp folder. About 100 MB smaller.
+
+### Fixed
+
+- Portable mode: graphics drivers that ask Windows where app data goes (instead of reading `LOCALAPPDATA`) now write
+  their caches to the stick too.
+
 ## [2.7.1] - 2026-11-30
 
 ### Added
