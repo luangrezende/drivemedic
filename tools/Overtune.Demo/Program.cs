@@ -49,15 +49,18 @@ internal sealed class Tour(string dir)
     {
         L.Use(L.English);
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
-        var vm = new MainViewModel(box.App, box.Env, new FakeRunner(), isAdmin: false, prepareAi: false, registry: new FakeRegistry());
+        var runner = new FakeRunner();
+        var vm = new MainViewModel(box.App, box.Env, runner, isAdmin: false, prepareAi: false, registry: new FakeRegistry());
         window = new MainWindow { DataContext = vm, Width = 1180, Height = 780 };
         window.Show();
         DemoData.Fill(vm, withSpeed: false);
         vm.ShowAiProgress(new AiSetupProgress(AiSetupStage.Ready, L.F("Local AI ready ({0}).", "qwen2.5:3b")));
 
-        // Diagnostics: what Windows recorded, each issue with what to do about it.
-        vm.SelectedNav = vm.NavDiagnostics;
+        // Diagnostics: what Windows recorded, each issue with what to do about it. The sample report goes in before the
+        // page opens, as on every page here: opening a page that has nothing yet starts the real check of this PC.
+        vm.Diagnostics.Show(DemoData.Diagnostics());
         vm.Diagnostics.IsLoading = true;
+        vm.SelectedNav = vm.NavDiagnostics;
         foreach (var step in new[] { "Reading what Windows recorded...", "Checking the disks..." })
         {
             vm.Diagnostics.Status = step;
@@ -159,6 +162,11 @@ internal sealed class Tour(string dir)
         Hold(3.0);
 
         window.Close();
+        if (runner.Commands.Count > 0)
+        {
+            throw new InvalidOperationException($"A page ran {runner.Commands.Count} real command(s) instead of showing sample data: "
+                + string.Join(", ", runner.Commands.Select(c => c.Split(' ')[0]).Distinct()));
+        }
         return index;
     }
 

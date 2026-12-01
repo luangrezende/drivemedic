@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The README GIF opened with an event log error and the free space of the PC that recorded it, instead of the sample
+  data.
+
 ## [2.7.2] - 2026-12-01
 
 ### Changed
