@@ -16,3 +16,7 @@ legacy-python/
 .claude/settings.local.json
 .claude/.ai-engine/
 CLAUDE.local.md
+
+# local notes for Claude Code (kept out of the public repo)
+CLAUDE.md
+PENDENCIAS.md
