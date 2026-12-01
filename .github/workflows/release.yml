@@ -37,7 +37,8 @@ jobs:
           }
           New-Item -ItemType Directory release | Out-Null
           Copy-Item publish/Overtune.exe, publish/otune.exe, LICENSE, README.md release/
-          Compress-Archive -Path release/* -DestinationPath "Overtune-$version-win-x64.zip"
+          # Same name in every version: the README button links to releases/latest/download/Overtune-win-x64.zip.
+          Compress-Archive -Path release/* -DestinationPath Overtune-win-x64.zip
 
       - name: Release notes
         shell: pwsh
@@ -54,5 +55,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = '${{ github.ref_name }}'.TrimStart('v')
-          gh release create '${{ github.ref_name }}' "Overtune-$version-win-x64.zip" `
+          gh release create '${{ github.ref_name }}' Overtune-win-x64.zip `
             --title "Overtune $version" --notes-file release-notes.md

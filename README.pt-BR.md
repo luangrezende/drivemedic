@@ -8,12 +8,18 @@ o PC lento, cerca de 50 ajustes de desempenho, jogos e privacidade, remoção de
 (S.M.A.R.T.), velocidade, firmware, otimização, mapa de espaço e limpeza revisada por uma IA local. Toda mudança pode
 ser desfeita, e nada é apagado sem a sua confirmação. Antes se chamava PC Cleaner.
 
+<p align="center">
+  <a href="https://github.com/luangrezende/overtune/releases/latest/download/Overtune-win-x64.zip"><img src="https://img.shields.io/badge/Baixar_para_Windows-C8102E?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar para Windows" height="48"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/luangrezende/overtune?style=for-the-badge&label=vers%C3%A3o&color=1f1f1f" alt="Última versão" height="48"></a>
+</p>
+
 ![Overtune: resumo, diagnóstico, monitor, saúde dos discos, teste de velocidade, análise de limpeza revisada pela IA local, mapa de espaço, otimização, ajustes do Windows e remoção de apps](docs/images/demo.gif)
 
 ## Download
 
-Baixe `Overtune-<versão>-win-x64.zip` na [última versão](../../releases/latest), descompacte em qualquer pasta e
-abra `Overtune.exe`. O zip também traz `otune.exe`, a versão de linha de comando.
+**[Baixar o Overtune para Windows](https://github.com/luangrezende/overtune/releases/latest/download/Overtune-win-x64.zip)** (`Overtune-win-x64.zip`, sempre a versão mais nova; as anteriores ficam
+na [página de versões](../../releases)). Descompacte em qualquer pasta e abra `Overtune.exe`. O zip também traz
+`otune.exe`, a versão de linha de comando.
 
 - Windows 10 ou 11, 64 bits. O runtime do .NET vem junto; não precisa instalar mais nada.
 - Rode como administrador para ver tudo. Sem isso o app funciona, mas mostra só o que o Windows informa sobre a saúde

@@ -8,12 +8,18 @@ performance, gaming and privacy tweaks, removal of preinstalled apps, disk healt
 optimization, a space map and cleanup reviewed by a local AI. Every change can be undone, and nothing is deleted until
 you confirm it. Formerly PC Cleaner.
 
+<p align="center">
+  <a href="https://github.com/luangrezende/overtune/releases/latest/download/Overtune-win-x64.zip"><img src="https://img.shields.io/badge/Download_for_Windows-C8102E?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="48"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/luangrezende/overtune?style=for-the-badge&label=version&color=1f1f1f" alt="Latest version" height="48"></a>
+</p>
+
 ![Overtune: the dashboard, diagnostics, the monitor, disk health, a speed test, a cleanup scan reviewed by the local AI, the space map, optimization, Windows tweaks and app removal](docs/images/demo.gif)
 
 ## Download
 
-Get `Overtune-<version>-win-x64.zip` from the [latest release](../../releases/latest), unzip it anywhere and run
-`Overtune.exe`. The zip also has `otune.exe`, the command-line version.
+**[Download Overtune for Windows](https://github.com/luangrezende/overtune/releases/latest/download/Overtune-win-x64.zip)** (`Overtune-win-x64.zip`, always the latest version; older ones are on
+the [releases page](../../releases)). Unzip it anywhere and run `Overtune.exe`. The zip also has `otune.exe`, the
+command-line version.
 
 - Windows 10 or 11, 64-bit. The .NET runtime is included; nothing else to install.
 - Run as administrator for the full picture. Without it, the app still works but shows only what Windows reports about

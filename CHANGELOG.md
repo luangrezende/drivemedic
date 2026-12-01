@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-11-30
+
 ### Added
 
 - Portable (USB) mode: with a `portable.txt` file next to the exe, all data goes to a `data` folder beside it and
@@ -13,6 +15,11 @@
   the PC. The bundled Ollama keeps its temp, app data and GPU compute cache folders on the stick, and Settings shows
   that the Ollama address is not used. `make-portable.cmd` takes `-OllamaVersion latest`, `-AmdGpu` (ROCm runners) and
   `-SmartctlFrom`.
+
+### Changed
+
+- The release zip is now `Overtune-win-x64.zip`, the same name in every version, so the Download button in the README
+  always gets the latest one directly.
 
 ### Fixed
 
