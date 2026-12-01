@@ -9,7 +9,11 @@ public sealed class AppPaths(string root)
     /// <summary>Folders used while the app was called DriveMedic (2.x) and PC Cleaner (before 2.0.0), newest first.</summary>
     public static readonly IReadOnlyList<string> LegacyFolderNames = ["DriveMedic", "PCCleaner"];
 
-    public static AppPaths Default { get; } = ForUser(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+    public static AppPaths Default { get; } = Resolve(PortableLayout.Current, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+
+    /// <summary>Portable mode keeps the data next to the exe and never reads or migrates anything in the user profile.</summary>
+    public static AppPaths Resolve(PortableLayout? portable, string localAppData) =>
+        portable is null ? ForUser(localAppData) : new AppPaths(portable.DataDir);
 
     /// <summary>The data folder under <paramref name="localAppData"/>, moving the newest folder of an old name there
     /// the first time so settings and history carry over. If the move fails, the old folder keeps being used.</summary>

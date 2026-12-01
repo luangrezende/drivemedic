@@ -19,7 +19,9 @@ public sealed record AiSetupResult(bool Ready, string? Model, string Message);
 
 /// <summary>Gets the local AI ready without the user doing anything: installs Ollama, starts the server and downloads a
 /// model suited to the PC. Each step only happens if missing; with everything installed it costs one HTTP call.</summary>
-public sealed class OllamaSetup(OllamaClient client, HttpClient http, ICommandRunner runner, KnownFolders env)
+/// <param name="portable">Set in portable mode: only the Ollama bundled on the stick is started, nothing is installed
+/// and models go to the stick. Null for a normal install.</param>
+public sealed class OllamaSetup(OllamaClient client, HttpClient http, ICommandRunner runner, KnownFolders env, PortableAi? portable = null)
 {
     public const string SmallModel = "qwen2.5:3b";
     public const string MediumModel = "qwen2.5:7b";
@@ -35,31 +37,19 @@ public sealed class OllamaSetup(OllamaClient client, HttpClient http, ICommandRu
         CancellationToken ct)
     {
         progress?.Report(new(AiSetupStage.Checking, L.T("Looking for the local AI...")));
+        if (portable is not null && portable.Bundled is null)
+        {
+            // Without the bundled Ollama there is nothing to download into; models would land on the customer's PC.
+            allowDownloads = false;
+        }
         if (!await client.IsRunningAsync(ct).ConfigureAwait(false))
         {
-            var exe = FindOllama();
-            if (exe is null)
+            var problem = portable is not null
+                ? await StartBundledAsync(progress, ct).ConfigureAwait(false)
+                : await InstallAndStartAsync(allowDownloads, progress, ct).ConfigureAwait(false);
+            if (problem is not null)
             {
-                if (!allowDownloads)
-                {
-                    return Unavailable(progress, L.T("Ollama is not installed yet."));
-                }
-                if (FreeBytes() < InstallNeeds)
-                {
-                    return Unavailable(progress, L.F("Not enough space to install the AI (needs {0} free). Clean up first; it installs afterwards.", Bytes.Format(InstallNeeds)));
-                }
-                var problem = await InstallAsync(progress, ct).ConfigureAwait(false);
-                exe = FindOllama();
-                if (exe is null)
-                {
-                    return Unavailable(progress, problem ?? L.T("The Ollama installation did not finish."));
-                }
-            }
-            progress?.Report(new(AiSetupStage.Starting, L.T("Starting the local AI...")));
-            Start(exe);
-            if (!await WaitRunningAsync(TimeSpan.FromSeconds(40), ct).ConfigureAwait(false))
-            {
-                return Unavailable(progress, L.T("Ollama was opened but did not respond. Try restarting the PC."));
+                return Unavailable(progress, problem);
             }
         }
 
@@ -91,6 +81,56 @@ public sealed class OllamaSetup(OllamaClient client, HttpClient http, ICommandRu
         client.Model = pick;
         progress?.Report(new(AiSetupStage.Ready, L.F("Local AI ready ({0}).", pick)));
         return new AiSetupResult(true, pick, L.F("Local AI ready ({0}).", pick));
+    }
+
+    /// <summary>Finds, installs (if allowed) and starts Ollama on a normal PC. Returns why it failed, or null.</summary>
+    private async Task<string?> InstallAndStartAsync(bool allowDownloads, IProgress<AiSetupProgress>? progress, CancellationToken ct)
+    {
+        var exe = FindOllama();
+        if (exe is null)
+        {
+            if (!allowDownloads)
+            {
+                return L.T("Ollama is not installed yet.");
+            }
+            if (FreeBytes() < InstallNeeds)
+            {
+                return L.F("Not enough space to install the AI (needs {0} free). Clean up first; it installs afterwards.", Bytes.Format(InstallNeeds));
+            }
+            var problem = await InstallAsync(progress, ct).ConfigureAwait(false);
+            exe = FindOllama();
+            if (exe is null)
+            {
+                return problem ?? L.T("The Ollama installation did not finish.");
+            }
+        }
+        progress?.Report(new(AiSetupStage.Starting, L.T("Starting the local AI...")));
+        Start(exe);
+        return await WaitRunningAsync(TimeSpan.FromSeconds(40), ct).ConfigureAwait(false)
+            ? null
+            : L.T("Ollama was opened but did not respond. Try restarting the PC.");
+    }
+
+    /// <summary>Portable mode: starts the Ollama from the stick as a child of this app. Never installs or opens an
+    /// Ollama of the customer's PC. Returns why it failed, or null.</summary>
+    private async Task<string?> StartBundledAsync(IProgress<AiSetupProgress>? progress, CancellationToken ct)
+    {
+        if (portable?.Bundled is not { } bundled)
+        {
+            return L.T("Portable mode: no local AI is running. Put Ollama in the 'ollama' folder next to Overtune.exe.");
+        }
+        progress?.Report(new(AiSetupStage.Starting, L.T("Starting the local AI...")));
+        try
+        {
+            bundled.Start();
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            return L.F("Could not start the bundled AI: {0}", e.Message);
+        }
+        return await WaitRunningAsync(TimeSpan.FromSeconds(40), ct).ConfigureAwait(false)
+            ? null
+            : L.T("The bundled AI was started but did not respond.");
     }
 
     /// <summary>Model to download: the 7B one only with spare memory and disk; otherwise the 3B one; with no space, none.</summary>
@@ -238,7 +278,8 @@ public sealed class OllamaSetup(OllamaClient client, HttpClient http, ICommandRu
         return new AiSetupResult(false, null, message);
     }
 
-    private long FreeBytes() => FileOps.FreeSpace(env.SystemDrive);
+    // In portable mode models land on the stick, so its free space is what counts.
+    private long FreeBytes() => FileOps.FreeSpace(portable?.Bundled?.ModelsDir ?? env.SystemDrive);
 
     private static long TotalMemory() => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
 }

@@ -11,7 +11,8 @@ public sealed record DiskSnapshot(string Key, string Name, HealthLevel Level, in
 
 /// <summary>Background warning: a scheduled task runs the check every day, compares it with the last saved state
 /// and shows a Windows notification only when something got worse.</summary>
-public sealed class HealthWatch(ICommandRunner runner)
+/// <param name="portable">Portable mode never leaves a scheduled task on the customer's PC: nothing is registered, moved or queried.</param>
+public sealed class HealthWatch(ICommandRunner runner, bool portable = false)
 {
     public const string TaskFolder = @"\Overtune\";
 
@@ -150,6 +151,10 @@ public sealed class HealthWatch(ICommandRunner runner)
 
     public async Task<bool?> IsScheduledAsync(CancellationToken ct)
     {
+        if (portable)
+        {
+            return false;
+        }
         var r = await PowerShell.RunAsync(runner,
             $"if (Get-ScheduledTask -TaskPath {Quote(TaskFolder)} -TaskName {Quote(TaskName)} -ErrorAction SilentlyContinue) {{ 'SCHEDULED' }} else {{ 'NOT-SCHEDULED' }}",
             TimeSpan.FromSeconds(30), ct).ConfigureAwait(false);
@@ -162,7 +167,11 @@ public sealed class HealthWatch(ICommandRunner runner)
     /// <summary>Every day at noon; if the PC was off, it runs as soon as possible. With administrator rights it runs
     /// elevated to read the full S.M.A.R.T.</summary>
     public Task<CommandResult> ScheduleAsync(string exePath, bool elevated, CancellationToken ct) =>
-        PowerShell.RunAsync(runner, ScheduleScript(exePath, elevated), TimeSpan.FromSeconds(60), ct);
+        portable ? NotInPortable() : PowerShell.RunAsync(runner, ScheduleScript(exePath, elevated), TimeSpan.FromSeconds(60), ct);
+
+    public static string PortableNote => L.T("Not available in portable mode: it would leave a scheduled task on this PC.");
+
+    private static Task<CommandResult> NotInPortable() => Task.FromResult(new CommandResult(1, PortableNote, false));
 
     internal static string ScheduleScript(string exePath, bool elevated) => $"""
         $ErrorActionPreference = 'Stop'
@@ -174,6 +183,10 @@ public sealed class HealthWatch(ICommandRunner runner)
     /// moved, null when there was nothing to move, false when it failed (the old task is then left as it was).</summary>
     public async Task<bool?> MoveLegacyTaskAsync(string exePath, CancellationToken ct)
     {
+        if (portable)
+        {
+            return null;
+        }
         var r = await PowerShell.RunAsync(runner, MoveLegacyScript(exePath), TimeSpan.FromSeconds(60), ct).ConfigureAwait(false);
         var lines = PowerShell.Lines(r.Output);
         return lines.Contains("MOVED") ? true
@@ -201,7 +214,7 @@ public sealed class HealthWatch(ICommandRunner runner)
         """;
 
     public Task<CommandResult> UnscheduleAsync(CancellationToken ct) =>
-        PowerShell.RunAsync(runner,
+        portable ? NotInPortable() : PowerShell.RunAsync(runner,
             $"$ErrorActionPreference = 'Stop'; Unregister-ScheduledTask -TaskPath {Quote(TaskFolder)} -TaskName {Quote(TaskName)} -Confirm:$false",
             TimeSpan.FromSeconds(30), ct);
 

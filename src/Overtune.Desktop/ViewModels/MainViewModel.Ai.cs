@@ -56,7 +56,7 @@ public sealed partial class MainViewModel
             try
             {
                 using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-                var setup = new OllamaSetup(new OllamaClient(http, Settings.OllamaUrl), http, runner ?? new CommandRunner(), env);
+                var setup = new OllamaSetup(new OllamaClient(http, PortableAi.UrlFor(Settings.OllamaUrl)), http, runner ?? new CommandRunner(), env, PortableAi.Current);
                 var result = await setup.EnsureReadyAsync(Settings.Model, allowDownloads: true,
                     new SyncProgress<AiSetupProgress>(p => Ui(() => ShowAiProgress(p))), CancellationToken.None).ConfigureAwait(false);
                 Ui(() => AiReady = result.Ready);

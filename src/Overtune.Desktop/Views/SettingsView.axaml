@@ -31,8 +31,9 @@
             <TextBlock Classes="section" Text="{l:T 'Always open as administrator'}" />
             <TextBlock Classes="muted caption" TextWrapping="Wrap"
                        Text="{l:T 'Every action works. Windows asks for permission each time Overtune opens.'}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding AlwaysAdminNote}" IsVisible="{Binding IsPortable}" />
           </StackPanel>
-          <ToggleSwitch Grid.Column="1" IsChecked="{Binding AlwaysAdmin}" VerticalAlignment="Center"
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding AlwaysAdmin}" IsEnabled="{Binding AlwaysAdminAvailable}" VerticalAlignment="Center"
                         AutomationProperties.Name="{l:T 'Always open as administrator'}" />
         </Grid>
       </Border>

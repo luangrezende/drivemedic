@@ -52,7 +52,7 @@ async Task<int> PrepareAiAsync(CancellationToken ct)
 {
     using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
     var runner = new CommandRunner();
-    var setup = new OllamaSetup(new OllamaClient(http, settings.OllamaUrl), http, runner, KnownFolders.Real);
+    var setup = new OllamaSetup(new OllamaClient(http, PortableAi.UrlFor(settings.OllamaUrl)), http, runner, KnownFolders.Real, PortableAi.Current);
     var last = "";
     var result = await setup.EnsureReadyAsync(settings.Model, allowDownloads: true, new SyncProgress<AiSetupProgress>(p =>
     {

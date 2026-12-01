@@ -84,7 +84,7 @@ public sealed class OllamaSetupTests
     }
 
     /// <summary>A fake Ollama: /api/version, /api/tags and /api/pull.</summary>
-    private sealed class FakeOllama : HttpMessageHandler
+    internal sealed class FakeOllama : HttpMessageHandler
     {
         public bool Running { get; set; }
 
@@ -92,8 +92,12 @@ public sealed class OllamaSetupTests
 
         public List<string> Pulled { get; } = [];
 
+        /// <summary>Host of every request, including the ones refused while stopped.</summary>
+        public List<string> Hosts { get; } = [];
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            Hosts.Add(request.RequestUri!.Host);
             if (!Running)
             {
                 throw new HttpRequestException("connection refused");

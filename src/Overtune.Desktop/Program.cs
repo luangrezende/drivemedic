@@ -26,7 +26,8 @@ internal static class Program
         try
         {
             // "Always open as administrator": hand over to an elevated copy; if UAC is declined, open as is.
-            if (AdminRelaunch.ShouldElevateAtStart(Elevation.IsAdmin(), Settings.Load(AppPaths.Default).AlwaysAdmin, args) && AdminRelaunch.Start())
+            if (AdminRelaunch.ShouldElevateAtStart(Elevation.IsAdmin(), Settings.Load(AppPaths.Default).AlwaysAdmin, args,
+                    PortableLayout.Current is not null) && AdminRelaunch.Start())
             {
                 return 0;
             }
@@ -46,7 +47,7 @@ internal static class Program
         var runner = new CommandRunner();
         try
         {
-            var messages = await new HealthWatch(runner).CheckAsync(new DiskService(runner, Elevation.IsAdmin()),
+            var messages = await new HealthWatch(runner, PortableLayout.Current is not null).CheckAsync(new DiskService(runner, Elevation.IsAdmin()),
                 HealthWatch.StatePath(AppPaths.Default), cts.Token);
             return messages.Count > 0 ? 2 : 0;
         }

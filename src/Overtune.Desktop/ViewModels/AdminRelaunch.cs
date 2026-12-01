@@ -38,9 +38,10 @@ internal static class AdminRelaunch
     }
 
     /// <summary>Whether the app should reopen itself as administrator when it starts: the setting is on, it is not
-    /// elevated yet, and this is not already the elevated copy (no loop if elevation does not stick).</summary>
-    public static bool ShouldElevateAtStart(bool isAdmin, bool alwaysAdmin, IReadOnlyList<string> args) =>
-        alwaysAdmin && !isAdmin && !args.Contains(Argument, StringComparer.OrdinalIgnoreCase);
+    /// elevated yet, and this is not already the elevated copy (no loop if elevation does not stick). Portable mode
+    /// ignores the setting: the stick must not decide how it opens on someone else's PC.</summary>
+    public static bool ShouldElevateAtStart(bool isAdmin, bool alwaysAdmin, IReadOnlyList<string> args, bool portable = false) =>
+        alwaysAdmin && !portable && !isAdmin && !args.Contains(Argument, StringComparer.OrdinalIgnoreCase);
 }
 
 /// <summary>One window at a time. The elevated copy started by <see cref="AdminRelaunch"/> waits for the previous

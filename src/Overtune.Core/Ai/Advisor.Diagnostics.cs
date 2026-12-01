@@ -17,10 +17,10 @@ public sealed partial class Advisor
             return (LocalIssueSummary(issues), null);
         }
         using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-        var ollama = new OllamaClient(http, settings.OllamaUrl);
+        var ollama = new OllamaClient(http, PortableAi.UrlFor(settings.OllamaUrl));
         try
         {
-            var ready = await new OllamaSetup(ollama, http, runner, env).EnsureReadyAsync(settings.Model, allowDownloads: false, null, ct).ConfigureAwait(false);
+            var ready = await new OllamaSetup(ollama, http, runner, env, PortableAi.Current).EnsureReadyAsync(settings.Model, allowDownloads: false, null, ct).ConfigureAwait(false);
             if (ready.Ready)
             {
                 var advisor = new Advisor(ollama);

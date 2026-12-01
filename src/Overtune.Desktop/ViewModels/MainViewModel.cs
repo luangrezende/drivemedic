@@ -49,7 +49,7 @@ public sealed partial class MainViewModel : ObservableObject
         Nav = [NavDashboard, NavDiagnostics, NavMonitor, NavDiskSection, NavTweaks, NavUpdates, NavApps, NavSettings];
         DiskTabs = [NavDisks, NavClean, NavResults, NavOptimize, NavSpace, NavHistory];
         var commands = runner ?? new CommandRunner();
-        Disks = new DisksViewModel(commands, IsAdmin, paths);
+        Disks = new DisksViewModel(commands, IsAdmin, paths, PortableLayout.Current is not null);
         Optimize = new OptimizeViewModel(commands, IsAdmin);
         Space = new SpaceViewModel(commands, env.SystemDrive);
         Tweaks = new TweaksViewModel(new TweakService(registry ?? new WindowsRegistry(), commands, TweakService.DefaultJournal(paths), IsAdmin),
@@ -706,6 +706,13 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Saved as soon as it changes: it applies the next time the app opens.</summary>
     [ObservableProperty]
     private bool alwaysAdmin;
+
+    /// <summary>Portable (USB) mode: nothing may stay behind on the customer's PC, so "always administrator" is off.</summary>
+    public bool IsPortable { get; } = PortableLayout.Current is not null;
+
+    public bool AlwaysAdminAvailable => !IsPortable;
+
+    public string AlwaysAdminNote => IsPortable ? L.T("Not available in portable mode: Overtune never changes how it opens on this PC.") : "";
 
     private bool loadingSettings;
 

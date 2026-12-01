@@ -108,10 +108,10 @@ public sealed class ScanEngine(ScanContext ctx, HttpClient? http = null)
         var client = http ?? new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         try
         {
-            var ollama = new OllamaClient(client, ctx.Settings.OllamaUrl);
+            var ollama = new OllamaClient(client, PortableAi.UrlFor(ctx.Settings.OllamaUrl));
             progress?.Report(new ScanProgress(L.T("Looking for the local AI (Ollama)..."), 0.86));
             // A scan only starts what already exists; installing and downloading a model is up to the full OllamaSetup (app or CLI).
-            var ready = await new OllamaSetup(ollama, client, ctx.Runner, ctx.Env)
+            var ready = await new OllamaSetup(ollama, client, ctx.Runner, ctx.Env, PortableAi.Current)
                 .EnsureReadyAsync(ctx.Settings.Model, allowDownloads: false, null, ct).ConfigureAwait(false);
             if (!ready.Ready)
             {

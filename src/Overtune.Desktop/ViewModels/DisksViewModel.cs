@@ -10,10 +10,10 @@ using Overtune.Core.Scanning;
 namespace Overtune.Desktop.ViewModels;
 
 /// <summary>Disks page: health of each disk, volume space and firmware updates.</summary>
-public sealed partial class DisksViewModel(ICommandRunner runner, bool isAdmin, AppPaths paths) : ObservableObject
+public sealed partial class DisksViewModel(ICommandRunner runner, bool isAdmin, AppPaths paths, bool portable = false) : ObservableObject
 {
     private readonly DiskService service = new(runner, isAdmin);
-    private readonly HealthWatch watch = new(runner);
+    private readonly HealthWatch watch = new(runner, portable);
     private DiskScan? last;
     private bool loaded;
 
@@ -36,7 +36,7 @@ public sealed partial class DisksViewModel(ICommandRunner runner, bool isAdmin, 
 
     public bool AlertOff => AlertEnabled != true;
 
-    public string AlertText => AlertEnabled switch
+    public string AlertText => portable ? HealthWatch.PortableNote : AlertEnabled switch
     {
         true => L.T("Alert on: disks are checked daily and you get a notification if one gets worse."),
         false => L.T("Alert off. Turn it on to be notified when a disk gets worse."),
@@ -45,7 +45,7 @@ public sealed partial class DisksViewModel(ICommandRunner runner, bool isAdmin, 
 
     public string AlertButton => AlertEnabled == true ? L.T("Turn off alert") : L.T("Turn on alert");
 
-    private bool CanToggleAlert => !AlertBusy && AlertEnabled is not null;
+    private bool CanToggleAlert => !portable && !AlertBusy && AlertEnabled is not null;
 
     [RelayCommand(CanExecute = nameof(CanToggleAlert))]
     private async Task ToggleAlertAsync()
@@ -139,7 +139,7 @@ public sealed partial class DisksViewModel(ICommandRunner runner, bool isAdmin, 
             var progress = new SyncProgress<string>(m => Dispatcher.UIThread.Post(() => LoadingText = m));
             var alert = Task.Run(async () =>
             {
-                if (Environment.ProcessPath is { } exe)
+                if (!portable && Environment.ProcessPath is { } exe)
                 {
                     await watch.MoveLegacyTaskAsync(exe, CancellationToken.None);
                 }
