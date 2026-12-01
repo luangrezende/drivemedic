@@ -20,12 +20,14 @@
 
 - The release zip is now `Overtune-win-x64.zip`, the same name in every version, so the Download button in the README
   always gets the latest one directly.
+- A shorter README: what it does in one line per page, a Download button, and the details in the user guide.
 
 ### Fixed
 
 - `make-portable.cmd -OllamaVersion` rejected every official release: their `sha256sum.txt` lists `./name`.
 - `make-portable.cmd -Model` left the bundled Ollama's private identity key in the folder, so every stick copied from it
   shared one; the build now removes `ollama\home` and each stick makes its own.
+- `make-portable.cmd` started from a PowerShell 7 terminal could not find built-in cmdlets such as `Get-FileHash`.
 
 ## [2.6.0] - 2026-11-30
 
