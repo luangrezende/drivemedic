@@ -16,6 +16,8 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
   `-- health [--no-install|--check]`, `-- optimize --dry-run`, `-- speed --letter C`, `-- space [folder]`,
   `-- diagnose [--days 30] [--no-ai]`, `-- tweaks [--on ids|--off ids|--preset X|--undo-all]`, `-- monitor [--minutes N] [--history]`,
   `-- apps [--remove ids|--suggested]`, `-- updates [--update ids|--all]`, `--lang pt-BR`
+- Portable (USB) folder: `tools\make-portable.cmd -OllamaVersion vX.Y.Z [-Model name]` or `-OllamaFrom <folder>` into
+  `artifacts\portable\Overtune`
 - Release: bump `<Version>` in `Directory.Build.props`, add the `CHANGELOG.md` section, push tag `v<version>`
   (`.github/workflows/release.yml` builds the zip and the GitHub release)
 
@@ -41,6 +43,12 @@ Scope: diagnosing the PC (read only), making it faster with reversible changes, 
 - One window at a time: mutex `Local\Overtune.Desktop` (`SingleInstance`). "Reopen as administrator" and the
   `AlwaysAdmin` setting start an elevated copy with `--elevated`, which waits up to 30 s for the previous window to close
   and never asks to elevate again.
+- Portable mode (`Portable.cs`, `Ai/BundledOllama.cs`): `portable.txt` next to the exe puts `AppPaths` in `<exe>\data`
+  (`AppPaths.Resolve`, no legacy migration), skips the `\Overtune\Disk health` task (`HealthWatch(portable)`) and the
+  `AlwaysAdmin` relaunch, and `OllamaSetup(portable: PortableAi)` never installs or opens an installed Ollama. The
+  bundled `<exe>\ollama\ollama.exe serve` runs inside a kill-on-close Job object on a free port with
+  `OLLAMA_MODELS`, `OLLAMA_HOST` and `USERPROFILE` pointing at the stick; every Ollama address goes through
+  `PortableAi.UrlFor`.
 - `legacy-python/`: the old Python version, local reference only (not in git).
 - Named PC Cleaner until 2.0.0 (repo `pc-cleaner`) and DriveMedic in 2.x (repo `drivemedic`, CLI `dmedic`). Data
   lives in `%LOCALAPPDATA%\Overtune`; `AppPaths.ForUser` moves `%LOCALAPPDATA%\DriveMedic` (or the older `PCCleaner`)

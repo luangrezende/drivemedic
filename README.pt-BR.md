@@ -96,6 +96,12 @@ PC. Ele se configura sozinho: na primeira abertura o app instala o Ollama se fal
 quando a assinatura digital é válida), sobe o servidor e baixa um modelo do tamanho certo para o PC. Dá para desligar
 em Configurações.
 
+## Modo portátil (pendrive)
+
+O técnico pode rodar o Overtune, com a IA local, a partir de um pendrive no PC do cliente sem instalar nada:
+`tools\make-portable.cmd` monta a pasta (apps autossuficientes, a marca `portable.txt` e um Ollama incluído). Veja
+[Modo portátil (pendrive)](docs/user-guide.pt-BR.md#modo-portátil-pendrive).
+
 ## Linha de comando
 
 ```

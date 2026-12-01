@@ -256,6 +256,30 @@ its digital signature), starts it and downloads a model that fits the PC: qwen2.
 enough free space, otherwise 3B. If there is no room for the model, it waits for the first cleanup and tries again.
 During a scan it only uses what is already installed and never downloads.
 
+## Portable (USB) mode
+
+Portable mode runs the whole tool, including the local AI, from a USB stick on a customer's PC without installing
+anything there. A technician builds the stick once with `tools\make-portable.cmd` (see the development guide); it
+holds `Overtune.exe`, `otune.exe` (both self-contained, no .NET needed), an empty file called `portable.txt` and an
+`ollama` folder.
+
+- **The marker.** While `portable.txt` is next to the exe, portable mode is on. Delete the file to use the copy as a
+  normal one.
+- **Data.** Settings, history, quarantine and everything in "Where data is kept" go to the `data` folder next to the
+  exe, never to `%LOCALAPPDATA%`. The paths follow the exe, so the drive letter may change between PCs. The old
+  DriveMedic / PC Cleaner folders on the PC are not read or moved.
+- **Local AI.** If `ollama\ollama.exe` (with its `lib` folder) is there, Overtune starts it as its own child process
+  on a free local port, with its models in `ollama\models`, so an Ollama already installed on the PC is not touched.
+  It stops when Overtune closes, even if Overtune crashes. Overtune never installs Ollama in this mode; a missing
+  model is downloaded only into `ollama\models`, with the same consent as usual. Without the `ollama` folder, a scan
+  uses only an AI that is already running, and downloads nothing.
+- **Left out on purpose.** The daily disk health alert (a scheduled task) and "Always open as administrator" stay
+  off, and the pages say so. "Reopen as administrator" still works.
+- **Drive format.** A model file can be larger than 4 GB, which FAT32 cannot hold. Format the stick exFAT or NTFS.
+
+What you ask Overtune to change on the PC (tweaks, removed apps, cleanup) is still changed on that PC; portable mode
+only keeps Overtune's own files, installs and tasks off it.
+
 ## Where data is kept
 
 Everything lives in `%LOCALAPPDATA%\Overtune`:

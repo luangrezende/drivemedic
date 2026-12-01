@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Portable (USB) mode: with a `portable.txt` file next to the exe, all data goes to a `data` folder beside it and
+  nothing is installed or scheduled on the PC. An `ollama` folder with the official Windows zip contents is started as
+  a child process on its own free port, with its models on the stick, and ends with the app. `tools\make-portable.cmd`
+  builds the folder (`-OllamaVersion` with a SHA256 check, or `-OllamaFrom` for a local copy; optional `-Model`).
+  The daily disk health alert and "Always open as administrator" are off in this mode.
+
 ## [2.6.0] - 2026-11-30
 
 ### Added

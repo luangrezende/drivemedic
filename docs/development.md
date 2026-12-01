@@ -15,6 +15,15 @@
 | Open the app | `run.cmd` |
 | CLI | `dotnet run --project src/Overtune.Cli -- scan --no-ai --details` |
 
+Portable (USB) folder: `tools\make-portable.cmd -OllamaVersion v0.13.0 [-Model qwen2.5:3b]`, or
+`-OllamaFrom "%LOCALAPPDATA%\Programs\Ollama"` to copy a local install (offline). It publishes the app and the CLI
+self-contained (not single-file, which would unpack native libraries to `%TEMP%` on the customer's PC) into
+`artifacts\portable\Overtune`, adds `portable.txt` and the `ollama` folder, and prints the sizes. A download is checked
+against the `sha256sum.txt` of that release and the build stops on a mismatch. `-Model` pulls the model into
+`ollama\models`. The script warns on a FAT32 target; use exFAT or NTFS. In the code, `PortableLayout` detects the
+marker, `AppPaths.Resolve` moves the data folder, and `BundledOllama` starts `ollama serve` inside a kill-on-close Job
+object; `OllamaSetup` gets a `PortableAi` so it never installs.
+
 Warnings are errors (`TreatWarningsAsErrors`, `AnalysisLevel latest`).
 
 `run.cmd` builds the app and the CLI in Release into `build-temp\run`, and only if that succeeds closes the running app,

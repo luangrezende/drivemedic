@@ -262,6 +262,31 @@ conferir a assinatura digital), sobe o servidor e baixa um modelo que cabe no PC
 espaço livre suficiente, senão o 3B. Se não houver espaço para o modelo, ele espera a primeira limpeza e tenta de novo.
 Durante uma análise ele só usa o que já está instalado e nunca baixa nada.
 
+## Modo portátil (pendrive)
+
+O modo portátil roda a ferramenta inteira, inclusive a IA local, a partir de um pendrive no PC do cliente, sem instalar
+nada nele. O técnico monta o pendrive uma vez com `tools\make-portable.cmd` (veja o guia de desenvolvimento); ele leva
+`Overtune.exe`, `otune.exe` (os dois autossuficientes, sem precisar do .NET), um arquivo vazio chamado `portable.txt` e
+uma pasta `ollama`.
+
+- **A marca.** Com o `portable.txt` ao lado do exe, o modo portátil está ligado. Apague o arquivo para usar a cópia
+  como uma normal.
+- **Dados.** Configurações, histórico, quarentena e tudo de "Onde ficam os dados" vão para a pasta `data` ao lado do
+  exe, nunca para `%LOCALAPPDATA%`. Os caminhos seguem o exe, então a letra da unidade pode mudar de um PC para outro.
+  As pastas antigas do DriveMedic / PC Cleaner no PC não são lidas nem movidas.
+- **IA local.** Se `ollama\ollama.exe` (com a pasta `lib`) estiver lá, o Overtune o inicia como processo filho, numa
+  porta local livre, com os modelos em `ollama\models`; um Ollama já instalado no PC não é tocado. Ele para quando o
+  Overtune fecha, mesmo que o Overtune caia. Neste modo o Overtune nunca instala o Ollama; um modelo que falte é baixado
+  só para `ollama\models`, com o mesmo consentimento de sempre. Sem a pasta `ollama`, a análise usa só uma IA que já
+  esteja rodando e não baixa nada.
+- **Fica de fora de propósito.** O aviso diário de saúde dos discos (uma tarefa agendada) e "Abrir sempre como
+  administrador" ficam desligados, e as páginas avisam. "Reabrir como administrador" continua funcionando.
+- **Formato da unidade.** Um arquivo de modelo pode passar de 4 GB, que o FAT32 não comporta. Formate o pendrive em
+  exFAT ou NTFS.
+
+O que você pede ao Overtune para mudar no PC (ajustes, apps removidos, limpeza) continua mudando nesse PC; o modo
+portátil só mantém os arquivos, instalações e tarefas do próprio Overtune fora dele.
+
 ## Onde ficam os dados
 
 Tudo fica em `%LOCALAPPDATA%\Overtune`:

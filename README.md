@@ -93,6 +93,12 @@ the PC. It sets itself up: on first
 start the app installs Ollama if it is missing (winget, or the official installer only when its digital signature is
 valid), starts the server and downloads a model sized for the PC. You can turn it off in Settings.
 
+## Portable (USB) mode
+
+A technician can run Overtune, local AI included, from a USB stick on a customer's PC without installing anything:
+`tools\make-portable.cmd` builds the folder (self-contained apps, a `portable.txt` marker and a bundled Ollama). See
+[Portable (USB) mode](docs/user-guide.md#portable-usb-mode).
+
 ## Command line
 
 ```
