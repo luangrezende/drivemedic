@@ -247,6 +247,27 @@ public sealed class PortableTests
     }
 
     [Fact]
+    public async Task The_packaging_script_checks_hashes_when_started_from_powershell_7()
+    {
+        using var box = new Sandbox();
+        var file = box.File("ollama-windows-amd64.zip", 64);
+        var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+        File.WriteAllText(file + ".sha256sum.txt", $"{hash}  ./ollama-windows-amd64.zip");
+        // What Windows PowerShell inherits from pwsh: a Utility module it cannot load, ahead of its own.
+        var modules = box.Dir("pwsh7-modules");
+        var utility = Directory.CreateDirectory(Path.Combine(modules, "Microsoft.PowerShell.Utility")).FullName;
+        File.WriteAllText(Path.Combine(utility, "Microsoft.PowerShell.Utility.psd1"),
+            "@{ ModuleVersion = '7.0.0.0'; GUID = '1da87e53-152b-403e-98dc-74d7b4d63d59'; PowerShellVersion = '7.0'; " +
+            "CompatiblePSEditions = @('Core'); CmdletsToExport = @('Get-FileHash'); NestedModules = 'Microsoft.PowerShell.Commands.Utility.dll' }");
+
+        var result = await RunScriptAsync(
+            $"Assert-FileHash -Path '{file}' -ChecksumText (Get-Content -Raw -LiteralPath '{file}.sha256sum.txt') -FileName 'ollama-windows-amd64.zip'",
+            before: $"$env:PSModulePath = '{modules};' + $env:PSModulePath");
+
+        Assert.True(result.Ok, result.Output);
+    }
+
+    [Fact]
     public async Task The_packaging_script_gives_the_ollama_child_the_same_stick_folders_as_the_app()
     {
         using var box = new Sandbox();
@@ -348,11 +369,11 @@ public sealed class PortableTests
     }
 
     /// <summary>Runs a command after dot-sourcing the packaging script (only its functions load).</summary>
-    private static Task<CommandResult> RunScriptAsync(string command)
+    private static Task<CommandResult> RunScriptAsync(string command, string before = "")
     {
         var script = Path.Combine(RepoRoot(), "tools", "make-portable.ps1");
         // Progress records reach stderr as CLIXML and would mix with the output.
-        var full = $"$ProgressPreference = 'SilentlyContinue'; . '{script}'; {command}";
+        var full = $"$ProgressPreference = 'SilentlyContinue'; {before}; . '{script}'; {command}";
         return new CommandRunner().RunAsync("powershell.exe",
             "-NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(full)),
             TimeSpan.FromMinutes(1), CancellationToken.None);

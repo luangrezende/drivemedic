@@ -36,6 +36,16 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Started from PowerShell 7 (a pwsh terminal, GitHub Actions), Windows PowerShell inherits its module path and then
+# cannot load its own built-in cmdlets (Get-FileHash, Write-Host...). Use the Windows PowerShell module path.
+if ($PSVersionTable.PSEdition -ne 'Core') {
+    $env:PSModulePath = @(
+        (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WindowsPowerShell\Modules'),
+        [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine')
+    ) -join ';'
+}
+
 $MarkerName = 'portable.txt'
 $MarkerText = @'
 Overtune portable mode.
