@@ -38,6 +38,31 @@ it as administrator to see disk health in full and use the system cleanups. In E
 | **Cleanup** | **Tweaks** | **Updates** |
 | ![Cleanup](docs/images/cleanup.png) | ![Tweaks](docs/images/tweaks.png) | ![Updates](docs/images/updates.png) |
 
+## How it works
+
+```mermaid
+flowchart LR
+    scan["Scanners find items and delete nothing"]
+    ai["Local AI advisor via Ollama: names, sizes and dates only"]
+    review["You review and confirm"]
+    safety["Safety check refuses protected paths"]
+    exec["Executor"]
+    bin["Recycle Bin or quarantine"]
+    journal["Journal of every action"]
+    undo["Undo puts items back"]
+    scan --> ai
+    ai -->|"suggestions"| review
+    review --> safety
+    safety --> exec
+    exec --> bin
+    exec --> journal
+    journal --> undo
+    undo -->|"restores"| bin
+```
+
+Scanning only reports. The advisor is optional and only suggests; it never runs anything. Tweaks follow a similar
+path: they save the previous values and, as administrator, create a restore point before changing anything.
+
 ## Safety
 
 - Scanning never deletes anything. Your own files go to the Recycle Bin by default, or to a quarantine you can undo.
